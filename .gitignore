@@ -1,0 +1,30 @@
+# ===== 密钥与环境 =====
+.env
+*.pem
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ===== 模型与索引（可重建，不入库）=====
+tfidf_model.pkl
+chroma_db/
+faiss_index/
+
+# ===== 日志与运行时数据 =====
+logs/
+*.log
+
+# ===== 前端构建产物 =====
+node_modules/
+intelli-policy/dist/
+
+# ===== IDE =====
+.vscode/
+.idea/
+
+# ===== 系统 =====
+.DS_Store
+Thumbs.db
