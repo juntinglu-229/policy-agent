@@ -797,53 +797,48 @@ async def stream_query(
     
     async def generate():
         try:
-            
-            # 阶段1：发送开始信号
-            yield f"data: {json.dumps({'type': 'start', 'message': '开始处理问题...'}, ensure_ascii=False)}\n\n"
-            await asyncio.sleep(0.1)
-            
-            # 阶段2：意图识别
-            yield f"data: {json.dumps({'type': 'intent', 'message': '正在识别问题意图...'}, ensure_ascii=False)}\n\n"
-            await asyncio.sleep(0.2)
-            
-            # 阶段3：检索知识库
-            if user_location:
-                location_msg = f"正在检索{user_location.get('city', '')}相关政策..."
-            else:
-                location_msg = '正在检索相关政策...'
-            yield f"data: {json.dumps({'type': 'retrieval', 'message': location_msg}, ensure_ascii=False)}\n\n"
-            await asyncio.sleep(0.2)
-            
-            # 阶段4：生成答案（在单独线程中执行）
-            yield f"data: {json.dumps({'type': 'generating', 'message': '正在生成答案...'}, ensure_ascii=False)}\n\n"
-            
-            # 在线程池中执行同步查询
-            import concurrent.futures
-            with concurrent.futures.ThreadPoolExecutor() as executor:
-                future = executor.submit(agent.query, question, True, user_location)
-                result = future.result()
-            
-            # 逐字发送答案（模拟打字机效果）
-            answer = result["answer"]
-            chunk_size = 10  # 每次10个字符
-            for i in range(0, len(answer), chunk_size):
-                chunk = answer[i:i+chunk_size]
-                yield f"data: {json.dumps({'type': 'chunk', 'content': chunk}, ensure_ascii=False)}\n\n"
-                await asyncio.sleep(0.05)  # 模拟打字延迟
-            
-            # 阶段5：发送完整结果
-            yield f"data: {json.dumps({'type': 'complete', 'result': result}, ensure_ascii=False)}\n\n"
-            
+            # 真流式：把同步 generator 放到线程里，通过 asyncio.Queue 回传，不阻塞事件循环
+            import asyncio
+
+            q = asyncio.Queue()
+
+            def produce():
+                for event in agent.query_stream(question, user_location):
+                    q.put_nowait(event)
+                q.put_nowait(None)  # 结束标记
+
+            loop = asyncio.get_event_loop()
+            # 在默认线程池跑 producer
+            fut = loop.run_in_executor(None, produce)
+
+            while True:
+                try:
+                    event = await asyncio.wait_for(q.get(), timeout=300)  # 5分钟超时
+                except asyncio.TimeoutError:
+                    yield f"data: {json.dumps({'type': 'error', 'message': '处理超时'}, ensure_ascii=False)}\n\n"
+                    break
+
+                if event is None:
+                    break
+
+                if event["type"] == "chunk":
+                    yield f"data: {json.dumps({'type': 'chunk', 'content': event['content']}, ensure_ascii=False)}\n\n"
+                elif event["type"] == "complete":
+                    yield f"data: {json.dumps({'type': 'complete', 'result': event['result']}, ensure_ascii=False)}\n\n"
+                else:
+                    yield f"data: {json.dumps({'type': event['type'], 'message': event.get('message','')}, ensure_ascii=False)}\n\n"
+
+            await fut
+
             # 处理完成后移除请求标记
             if request_hash in request_processing:
                 del request_processing[request_hash]
-            
+
         except Exception as e:
-            # 出错时也移除请求标记
             if request_hash in request_processing:
                 del request_processing[request_hash]
             yield f"data: {json.dumps({'type': 'error', 'message': str(e)}, ensure_ascii=False)}\n\n"
-    
+
     return StreamingResponse(generate(), media_type="text/event-stream")
 
 # 挂载API路由

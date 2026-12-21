@@ -149,6 +149,167 @@ class PolicyAgent:
                 "error": str(e),
             }
 
+    def query_stream(self, question: str, user_location: Optional[Dict] = None):
+        """
+        流式查询：生成阶段逐 token yield，其他阶段复用图的编排逻辑。
+        用法：
+            for event in agent.query_stream(q):
+                if event["type"] == "chunk":
+                    print(event["content"], end="")
+                elif event["type"] == "complete":
+                    result = event["result"]
+        """
+        from nodes.state import AgentState
+        from nodes.intent_node import intent_node
+        from nodes.query_rewrite_node import query_rewrite_node
+        from nodes.retrieve_node import retrieve_node
+        from nodes.tool_node import tool_node
+        from llm_client import LLMClient
+
+        if self._graph is None:
+            self.initialize()
+
+        self.metrics["total_queries"] += 1
+        start = time.time()
+
+        # ── 初始 state ────────────────────────────────────────
+        state: AgentState = {
+            "question": question,
+            "original_question": question,
+            "user_location": user_location,
+            "intent_type": None,
+            "intent_confidence": 0.0,
+            "should_reject": False,
+            "rejection_reason": None,
+            "retrieved_docs": [],
+            "retrieval_latency_ms": 0.0,
+            "tool_name": None,
+            "tool_result": None,
+            "tool_success": False,
+            "answer": "",
+            "sources": [],
+            "confidence": 0.0,
+            "conversation_summary": self._conversation_summary,
+            "timings": {},
+            "token_usage": {},
+            "node_path": [],
+            "error": None,
+        }
+
+        try:
+            # ── 阶段1：意图识别 ──────────────────────────────
+            yield {"type": "intent", "message": "正在识别意图..."}
+            state.update(intent_node(state))
+
+            if state["should_reject"]:
+                state.update({
+                    "answer": "抱歉，您的问题涉及不当内容，无法为您解答。",
+                    "confidence": 0.0,
+                })
+                yield {"type": "complete", "result": self._finalize(state, question, start)}
+                return
+
+            intent = state["intent_type"]
+
+            # ── 阶段2：工具 或 检索 ─────────────────────────
+            if intent in ("CALCULATION", "RECOMMENDATION"):
+                yield {"type": "tool", "message": "正在调用工具计算..."}
+                state.update(tool_node(state))
+                if not state["tool_success"]:
+                    # 工具失败降级到检索
+                    yield {"type": "retrieval", "message": "工具未命中，转为检索..."}
+                    state.update(retrieve_node(state))
+            else:
+                yield {"type": "retrieval", "message": "正在检索政策..."}
+                # Query Rewrite（检索类先改写）
+                rewrite_result = query_rewrite_node(state)
+                if rewrite_result.get("question"):
+                    state.update(rewrite_result)
+                state.update(retrieve_node(state))
+
+            # ── 阶段3：流式生成 ──────────────────────────────
+            yield {"type": "generating", "message": "正在生成答案..."}
+            llm = LLMClient()
+            messages = self._build_generate_messages(state)
+            answer_parts = []
+            for chunk in llm.chat_stream(messages):
+                answer_parts.append(chunk)
+                yield {"type": "chunk", "content": chunk}
+
+            state["answer"] = "".join(answer_parts)
+            state["confidence"] = state.get("confidence", 0.0) or 0.85
+
+            # ── 阶段4：完成 ──────────────────────────────────
+            yield {"type": "complete", "result": self._finalize(state, question, start)}
+
+        except Exception as e:
+            self.metrics["failed_queries"] += 1
+            yield {"type": "error", "message": str(e)}
+
+    def _build_generate_messages(self, state: dict) -> list:
+        """根据 state 构建 LLM 生成消息（复用于流式和非流式）"""
+        from prompt_builder import PromptBuilder
+        from langchain_core.documents import Document
+
+        builder = PromptBuilder()
+        intent = state.get("intent_type", "POLICY_QA")
+        tool_result = state.get("tool_result")
+        docs = [
+            Document(page_content=d["content"], metadata={"source": d.get("source", "")})
+            for d in state.get("retrieved_docs", [])
+        ]
+
+        if intent == "CALCULATION" and tool_result:
+            messages = builder.build_calculation_prompt(state["question"], tool_result)
+        elif intent == "RECOMMENDATION" and tool_result:
+            messages = builder.build_recommendation_prompt(state["question"], tool_result)
+        elif intent == "COMPLEX":
+            messages = builder.build_complex_prompt(state["question"], {"综合政策": docs})
+        else:
+            messages = builder.build_policy_qa_prompt(state["question"], docs)
+
+        # 注入多轮记忆
+        summary = state.get("conversation_summary", "")
+        if summary and messages:
+            messages[0]["content"] = f"【对话历史】\n{summary}\n\n" + messages[0]["content"]
+        return messages
+
+    def _finalize(self, state: dict, question: str, start: float) -> Dict:
+        """把流式 state 转成 query() 同款返回结构"""
+        latency = (time.time() - start) * 1000
+        self.metrics["latency_history_ms"].append(latency)
+        self._update_avg_latency(latency)
+
+        rejected = state.get("should_reject", False)
+        if rejected:
+            self.metrics["rejected_queries"] += 1
+        else:
+            self.metrics["successful_queries"] += 1
+
+        self._conversation_summary = state.get("conversation_summary", "")
+        self.conversation_history.append({
+            "question": question,
+            "answer": state.get("answer", ""),
+            "intent_type": state.get("intent_type"),
+            "confidence": state.get("confidence", 0.0),
+            "node_path": state.get("node_path", []),
+            "timestamp": time.time(),
+        })
+
+        return {
+            "answer": state.get("answer", ""),
+            "confidence": state.get("confidence", 0.0),
+            "intent_type": state.get("intent_type"),
+            "rejected": rejected,
+            "sources": state.get("sources", []),
+            "recommendation": state.get("tool_result")
+                if state.get("tool_name") == "recommend_plan" else None,
+            "algorithm": "dp" if state.get("tool_name") == "recommend_plan" else None,
+            "is_optimal": True if state.get("tool_name") == "recommend_plan" else None,
+            "node_path": state.get("node_path", []),
+            "timings": state.get("timings", {}),
+        }
+
     def batch_query(self, questions: List[str]) -> List[Dict]:
         """批量处理（串行，保持多轮记忆连贯）"""
         return [self.query(q) for q in questions]

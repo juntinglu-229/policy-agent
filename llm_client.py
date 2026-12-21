@@ -172,6 +172,25 @@ class LLMClient:
         else:
             return response.choices[0].message.content
     
+    def chat_stream(self, messages: list, temperature: float = 0.7, max_tokens: int = 2000):
+        """
+        流式对话：返回 generator，逐 token yield 文本片段。
+        用法：
+            for chunk in llm.chat_stream(messages):
+                print(chunk, end="")
+        """
+        response = self.client.chat.completions.create(
+            model=config.OPENAI_MODEL,
+            messages=messages,
+            stream=True,
+            temperature=temperature,
+            max_tokens=max_tokens,
+        )
+        for chunk in response:
+            delta = chunk.choices[0].delta
+            if delta and delta.content:
+                yield delta.content
+
     def generate_answer(self, question: str, context: str) -> str:
         """基于检索上下文生成答案"""
         messages = [
@@ -185,7 +204,7 @@ class LLMClient:
 
 如果上述内容无法回答该问题,请明确告知用户。"""}
         ]
-        
+
         return self.chat(messages)
 
 
