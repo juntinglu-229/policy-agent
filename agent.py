@@ -65,6 +65,7 @@ class PolicyAgent:
         # ── 构造初始 State ────────────────────────────────────
         init_state: AgentState = {
             "question": question,
+            "original_question": question,   # 保留原始问题
             "user_location": user_location,
             "intent_type": None,
             "intent_confidence": 0.0,

@@ -18,6 +18,9 @@ class AgentState(TypedDict):
     should_reject: bool
     rejection_reason: Optional[str]
 
+    # === 查询改写 ===
+    original_question: Optional[str]        # 保留原始问题（rewrite 前）
+
     # === 检索结果 ===
     retrieved_docs: List[dict]              # [{content, source, score}, ...]
     retrieval_latency_ms: float

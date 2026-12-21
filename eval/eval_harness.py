@@ -38,35 +38,43 @@ def load_dataset(path: str, ids: Optional[List[str]] = None,
 # ── 检索层评测 ──────────────────────────────────────────────
 def eval_retrieval(kb, cases: List[Dict], top_k: int = 5) -> Dict:
     """
-    检索层单独评测，不走 LLM。
-    指标：
-      recall@k  = 命中至少一个标注源文件的案例数 / 总案例数
-      MRR       = 1/rank（第一个命中的排名倒数）的均值
+    检索层单独评测。
+    命中判断：检索结果里只要有任意文档包含 expected_contains 关键词，即算命中。
+    （原来靠文件名匹配，但部分 PDF 核心内容在图片层导致同主题跨文件；
+      改为内容关键词匹配更准确）
     """
     total = 0
     hits = 0
     reciprocal_ranks = []
+    file_hits = 0   # 保留文件名匹配统计（作为参考）
 
     for case in cases:
-        sources = case.get("source_files", [])
-        if not sources:
+        expected_kw = case.get("expected_contains", "")
+        expected_srcs = case.get("source_files", [])
+        if not expected_kw and not expected_srcs:
             continue
         total += 1
 
         results = kb.search_with_score(case["question"], top_k=top_k)
-        retrieved_sources = [d.metadata.get("source", "") for d, _ in results]
 
-        # recall@k
-        hit = any(any(sf in rs for rs in retrieved_sources) for sf in sources)
-        if hit:
-            hits += 1
-
-        # MRR
+        # 主要判断：内容关键词命中
+        content_hit = False
         rank = None
-        for i, rs in enumerate(retrieved_sources, 1):
-            if any(sf in rs for sf in sources):
-                rank = i
-                break
+        for i, (doc, _) in enumerate(results, 1):
+            text = doc.page_content.lower()
+            if expected_kw and expected_kw.lower() in text:
+                content_hit = True
+                if rank is None:
+                    rank = i
+
+        # 参考判断：文件名匹配
+        retrieved_sources = [d.metadata.get("source", "") for d, _ in results]
+        src_hit = any(any(sf in rs for rs in retrieved_sources) for sf in expected_srcs)
+        if src_hit:
+            file_hits += 1
+
+        if content_hit:
+            hits += 1
         reciprocal_ranks.append(1.0 / rank if rank else 0.0)
 
     recall_at_k = hits / total if total > 0 else 0.0
@@ -77,6 +85,7 @@ def eval_retrieval(kb, cases: List[Dict], top_k: int = 5) -> Dict:
         "mrr": round(mrr, 4),
         "total_with_sources": total,
         "hits": hits,
+        "file_hits": file_hits,   # 文件名匹配数（参考）
         "top_k": top_k,
     }
 

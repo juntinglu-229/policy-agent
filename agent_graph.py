@@ -39,6 +39,7 @@ from langgraph.graph import StateGraph, END
 
 from nodes.state import AgentState
 from nodes.intent_node import intent_node, CONFIDENCE_THRESHOLD
+from nodes.query_rewrite_node import query_rewrite_node
 from nodes.retrieve_node import retrieve_node
 from nodes.tool_node import tool_node
 from nodes.generate_node import generate_node
@@ -105,6 +106,7 @@ def build_graph() -> StateGraph:
 
     # ── 注册节点 ────────────────────────────────────────────────
     g.add_node("intent",   intent_node)
+    g.add_node("rewrite",  query_rewrite_node)
     g.add_node("retrieve", retrieve_node)
     g.add_node("tool",     tool_node)
     g.add_node("generate", generate_node)
@@ -119,8 +121,9 @@ def build_graph() -> StateGraph:
     g.add_conditional_edges(
         "intent",
         route_after_intent,
-        {"retrieve": "retrieve", "tool": "tool", "fallback": "fallback"},
+        {"retrieve": "rewrite", "tool": "tool", "fallback": "fallback"},  # retrieve 类先经过 rewrite
     )
+    g.add_edge("rewrite", "retrieve")  # rewrite 后固定走 retrieve
     g.add_conditional_edges(
         "retrieve",
         route_after_retrieve,
