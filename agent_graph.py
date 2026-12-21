@@ -46,18 +46,20 @@ from nodes.generate_node import generate_node
 from nodes.format_node import format_node
 from nodes.fallback_node import fallback_node
 from nodes.memory_node import memory_node
+from nodes.plan_execute_node import plan_and_execute_node
 
 
 # ═══════════════════════════════════════════════════════════════
 # 条件路由函数
 # ═══════════════════════════════════════════════════════════════
 
-def route_after_intent(state: AgentState) -> Literal["retrieve", "tool", "fallback"]:
+def route_after_intent(state: AgentState) -> Literal["retrieve", "tool", "plan_execute", "fallback"]:
     """
     意图识别后决定下一跳：
-    - 安全拒绝 / 置信度太低  → fallback（不赌分支）
+    - 安全拒绝 / 置信度太低  → fallback
     - CALCULATION / RECOMMENDATION → tool（Function Calling）
-    - 其余意图 → retrieve（混合检索）
+    - COMPLEX → plan_execute（多 Agent Plan-and-Execute）
+    - 其余意图 → retrieve（混合检索 + Query Rewrite）
     """
     if state.get("should_reject"):
         return "fallback"
@@ -68,6 +70,8 @@ def route_after_intent(state: AgentState) -> Literal["retrieve", "tool", "fallba
     intent = state.get("intent_type", "POLICY_QA")
     if intent in ("CALCULATION", "RECOMMENDATION"):
         return "tool"
+    if intent == "COMPLEX":
+        return "plan_execute"
     return "retrieve"
 
 
@@ -97,6 +101,14 @@ def route_after_generate(state: AgentState) -> Literal["format", "fallback"]:
     return "format"
 
 
+def route_after_plan_execute(state: AgentState) -> Literal["format", "fallback"]:
+    """Plan-and-Execute 后：有答案 → format，失败 → fallback"""
+    answer = state.get("answer", "")
+    if state.get("error") or not answer or len(answer) < 10:
+        return "fallback"
+    return "format"
+
+
 # ═══════════════════════════════════════════════════════════════
 # 构建图
 # ═══════════════════════════════════════════════════════════════
@@ -105,14 +117,15 @@ def build_graph() -> StateGraph:
     g = StateGraph(AgentState)
 
     # ── 注册节点 ────────────────────────────────────────────────
-    g.add_node("intent",   intent_node)
-    g.add_node("rewrite",  query_rewrite_node)
-    g.add_node("retrieve", retrieve_node)
-    g.add_node("tool",     tool_node)
-    g.add_node("generate", generate_node)
-    g.add_node("format",   format_node)
-    g.add_node("fallback", fallback_node)
-    g.add_node("memory",   memory_node)
+    g.add_node("intent",        intent_node)
+    g.add_node("rewrite",       query_rewrite_node)
+    g.add_node("retrieve",      retrieve_node)
+    g.add_node("tool",          tool_node)
+    g.add_node("plan_execute",  plan_and_execute_node)
+    g.add_node("generate",      generate_node)
+    g.add_node("format",        format_node)
+    g.add_node("fallback",      fallback_node)
+    g.add_node("memory",        memory_node)
 
     # ── 入口 ────────────────────────────────────────────────────
     g.set_entry_point("intent")
@@ -121,9 +134,15 @@ def build_graph() -> StateGraph:
     g.add_conditional_edges(
         "intent",
         route_after_intent,
-        {"retrieve": "rewrite", "tool": "tool", "fallback": "fallback"},  # retrieve 类先经过 rewrite
+        {
+            "retrieve":     "rewrite",        # 普通检索先改写
+            "tool":         "tool",
+            "plan_execute": "plan_execute",   # COMPLEX 直接到多Agent节点
+            "fallback":     "fallback",
+        },
     )
-    g.add_edge("rewrite", "retrieve")  # rewrite 后固定走 retrieve
+    g.add_edge("rewrite", "retrieve")
+
     g.add_conditional_edges(
         "retrieve",
         route_after_retrieve,
@@ -137,6 +156,11 @@ def build_graph() -> StateGraph:
     g.add_conditional_edges(
         "generate",
         route_after_generate,
+        {"format": "format", "fallback": "fallback"},
+    )
+    g.add_conditional_edges(
+        "plan_execute",
+        route_after_plan_execute,
         {"format": "format", "fallback": "fallback"},
     )
 
