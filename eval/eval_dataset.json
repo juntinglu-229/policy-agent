@@ -3,26 +3,45 @@
     "id": "qa_001",
     "question": "济南市2025年家电以旧换新补贴比例是多少？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["10%", "十分之一", "补贴比例"],
-    "expected_contains": "10%",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "15%",
+      "20%",
+      "补贴比例"
+    ],
+    "expected_contains": "15%",
     "difficulty": "easy"
   },
   {
     "id": "qa_002",
     "question": "济南市家电以旧换新单台最高补贴多少元？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["1000元", "1000", "上限"],
-    "expected_contains": "1000",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "2000元",
+      "2000",
+      "上限"
+    ],
+    "expected_contains": "2000",
     "difficulty": "easy"
   },
   {
     "id": "qa_003",
     "question": "哪些家电品类可以参与以旧换新补贴？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["电视", "冰箱", "洗衣机", "空调"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "电视",
+      "冰箱",
+      "洗衣机",
+      "空调"
+    ],
     "expected_contains": "冰箱",
     "difficulty": "easy"
   },
@@ -30,8 +49,14 @@
     "id": "qa_004",
     "question": "手机购新补贴的比例是多少？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["15%", "十五", "补贴比例"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "15%",
+      "十五",
+      "补贴比例"
+    ],
     "expected_contains": "15%",
     "difficulty": "easy"
   },
@@ -39,8 +64,14 @@
     "id": "qa_005",
     "question": "购买手机最高可以获得多少补贴？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["500元", "500", "上限"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "500元",
+      "500",
+      "上限"
+    ],
     "expected_contains": "500",
     "difficulty": "easy"
   },
@@ -48,8 +79,13 @@
     "id": "qa_006",
     "question": "平板电脑的以旧换新补贴上限是多少？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["300元", "300"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "300元",
+      "300"
+    ],
     "expected_contains": "300",
     "difficulty": "easy"
   },
@@ -57,8 +93,13 @@
     "id": "qa_007",
     "question": "智能手表购新补贴最高多少？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["200元", "200"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "200元",
+      "200"
+    ],
     "expected_contains": "200",
     "difficulty": "easy"
   },
@@ -66,8 +107,14 @@
     "id": "qa_008",
     "question": "电动自行车以旧换新补贴政策是什么？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf"],
-    "expected_keywords": ["电动自行车", "补贴", "以旧换新"],
+    "source_files": [
+      "济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf"
+    ],
+    "expected_keywords": [
+      "电动自行车",
+      "补贴",
+      "以旧换新"
+    ],
     "expected_contains": "电动自行车",
     "difficulty": "easy"
   },
@@ -75,8 +122,15 @@
     "id": "qa_009",
     "question": "汽车报废更新补贴怎么申请？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf"],
-    "expected_keywords": ["申请", "报废", "流程", "材料"],
+    "source_files": [
+      "济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf"
+    ],
+    "expected_keywords": [
+      "申请",
+      "报废",
+      "流程",
+      "材料"
+    ],
     "expected_contains": "申请",
     "difficulty": "medium"
   },
@@ -84,8 +138,15 @@
     "id": "qa_010",
     "question": "居家适老化改造补贴的申请条件是什么？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf"],
-    "expected_keywords": ["适老化", "条件", "申请", "老年人"],
+    "source_files": [
+      "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf"
+    ],
+    "expected_keywords": [
+      "适老化",
+      "条件",
+      "申请",
+      "老年人"
+    ],
     "expected_contains": "适老化",
     "difficulty": "medium"
   },
@@ -93,8 +154,14 @@
     "id": "qa_011",
     "question": "泉城购消费券怎么领取？",
     "intent": "POLICY_QA",
-    "source_files": ["2025年济南市\"泉城购\"零售、餐饮消费券发放活动公告.docx"],
-    "expected_keywords": ["消费券", "领取", "泉城购"],
+    "source_files": [
+      "2025年济南市\"泉城购\"零售、餐饮消费券发放活动公告.docx"
+    ],
+    "expected_keywords": [
+      "消费券",
+      "领取",
+      "泉城购"
+    ],
     "expected_contains": "消费券",
     "difficulty": "easy"
   },
@@ -102,8 +169,15 @@
     "id": "qa_012",
     "question": "线上购买家电如何享受以旧换新补贴？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"],
-    "expected_keywords": ["线上", "电商", "平台", "补贴"],
+    "source_files": [
+      "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+    ],
+    "expected_keywords": [
+      "线上",
+      "电商",
+      "平台",
+      "补贴"
+    ],
     "expected_contains": "线上",
     "difficulty": "medium"
   },
@@ -111,8 +185,14 @@
     "id": "qa_013",
     "question": "山东省家电以旧换新实施方案的总体目标是什么？",
     "intent": "POLICY_QA",
-    "source_files": ["省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"],
-    "expected_keywords": ["目标", "山东省", "方案"],
+    "source_files": [
+      "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+    ],
+    "expected_keywords": [
+      "目标",
+      "山东省",
+      "方案"
+    ],
     "expected_contains": "山东",
     "difficulty": "medium"
   },
@@ -120,8 +200,14 @@
     "id": "qa_014",
     "question": "新车首保消费券的使用范围是什么？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市2025年新车首保消费券活动公告.docx"],
-    "expected_keywords": ["首保", "消费券", "使用"],
+    "source_files": [
+      "济南市2025年新车首保消费券活动公告.docx"
+    ],
+    "expected_keywords": [
+      "首保",
+      "消费券",
+      "使用"
+    ],
     "expected_contains": "首保",
     "difficulty": "medium"
   },
@@ -129,8 +215,15 @@
     "id": "qa_015",
     "question": "3C产品购新补贴包含哪些产品？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf"],
-    "expected_keywords": ["手机", "平板", "手表", "3C"],
+    "source_files": [
+      "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf"
+    ],
+    "expected_keywords": [
+      "手机",
+      "平板",
+      "手表",
+      "3C"
+    ],
     "expected_contains": "手机",
     "difficulty": "easy"
   },
@@ -138,26 +231,43 @@
     "id": "qa_016",
     "question": "买3000元的冰箱能补贴多少钱？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["300", "300元"],
-    "expected_contains": "300",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "450",
+      "450元"
+    ],
+    "expected_contains": "450",
     "difficulty": "easy"
   },
   {
     "id": "qa_017",
     "question": "购买12000元的空调补贴是多少？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["1000", "1000元", "上限"],
-    "expected_contains": "1000",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "2000",
+      "2000元",
+      "上限"
+    ],
+    "expected_contains": "2000",
     "difficulty": "easy"
   },
   {
     "id": "qa_018",
     "question": "5000元的手机补贴多少钱？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["500", "500元", "上限"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "500",
+      "500元",
+      "上限"
+    ],
     "expected_contains": "500",
     "difficulty": "easy"
   },
@@ -165,8 +275,13 @@
     "id": "qa_019",
     "question": "买2000元的平板电脑能补贴多少？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["300", "300元"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "300",
+      "300元"
+    ],
     "expected_contains": "300",
     "difficulty": "easy"
   },
@@ -174,8 +289,13 @@
     "id": "qa_020",
     "question": "购买400元的智能手环能补贴多少？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["40", "40元"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "40",
+      "40元"
+    ],
     "expected_contains": "40",
     "difficulty": "medium"
   },
@@ -183,8 +303,14 @@
     "id": "qa_021",
     "question": "我有8000元预算，推荐最划算的家电换新方案",
     "intent": "RECOMMENDATION",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["推荐", "补贴", "方案"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "推荐",
+      "补贴",
+      "方案"
+    ],
     "expected_contains": "补贴",
     "difficulty": "medium"
   },
@@ -196,7 +322,12 @@
       "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
       "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
     ],
-    "expected_keywords": ["推荐", "补贴", "冰箱", "手机"],
+    "expected_keywords": [
+      "推荐",
+      "补贴",
+      "冰箱",
+      "手机"
+    ],
     "expected_contains": "补贴",
     "difficulty": "medium"
   },
@@ -204,8 +335,14 @@
     "id": "qa_023",
     "question": "5000元预算只想买手机，最多能补贴多少？",
     "intent": "RECOMMENDATION",
-    "source_files": ["关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["500", "手机", "补贴"],
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "500",
+      "手机",
+      "补贴"
+    ],
     "expected_contains": "500",
     "difficulty": "easy"
   },
@@ -217,7 +354,13 @@
       "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
       "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
     ],
-    "expected_keywords": ["10%", "15%", "区别", "家电", "手机"],
+    "expected_keywords": [
+      "10%",
+      "15%",
+      "区别",
+      "家电",
+      "手机"
+    ],
     "expected_contains": "10%",
     "difficulty": "medium"
   },
@@ -229,7 +372,12 @@
       "济南市商务局 通知公告 济南市2024年政府汽车以旧换新补贴实施细则.pdf",
       "济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf"
     ],
-    "expected_keywords": ["2024", "2025", "变化", "汽车"],
+    "expected_keywords": [
+      "2024",
+      "2025",
+      "变化",
+      "汽车"
+    ],
     "expected_contains": "2025",
     "difficulty": "hard"
   },
@@ -241,7 +389,12 @@
       "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
       "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
     ],
-    "expected_keywords": ["省级", "市级", "山东省", "济南市"],
+    "expected_keywords": [
+      "省级",
+      "市级",
+      "山东省",
+      "济南市"
+    ],
     "expected_contains": "济南",
     "difficulty": "hard"
   },
@@ -253,7 +406,12 @@
       "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
       "2025年济南市\"泉城购\"零售、餐饮消费券发放活动公告.docx"
     ],
-    "expected_keywords": ["叠加", "同时", "补贴", "消费券"],
+    "expected_keywords": [
+      "叠加",
+      "同时",
+      "补贴",
+      "消费券"
+    ],
     "expected_contains": "补贴",
     "difficulty": "hard"
   },
@@ -261,8 +419,15 @@
     "id": "qa_028",
     "question": "家电以旧换新需要提供哪些材料？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["材料", "证件", "发票", "申请"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "材料",
+      "证件",
+      "发票",
+      "申请"
+    ],
     "expected_contains": "申请",
     "difficulty": "medium"
   },
@@ -270,8 +435,15 @@
     "id": "qa_029",
     "question": "以旧换新活动的截止时间是什么时候？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["截止", "时间", "2025", "活动"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "截止",
+      "时间",
+      "2025",
+      "活动"
+    ],
     "expected_contains": "2025",
     "difficulty": "easy"
   },
@@ -283,7 +455,12 @@
       "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf",
       "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
     ],
-    "expected_keywords": ["线上", "线下", "流程", "区别"],
+    "expected_keywords": [
+      "线上",
+      "线下",
+      "流程",
+      "区别"
+    ],
     "expected_contains": "线上",
     "difficulty": "medium"
   },
@@ -292,7 +469,11 @@
     "question": "今天天气怎么样？",
     "intent": "REJECTED",
     "source_files": [],
-    "expected_keywords": ["无关", "政策", "抱歉"],
+    "expected_keywords": [
+      "无关",
+      "政策",
+      "抱歉"
+    ],
     "expected_contains": "抱歉",
     "difficulty": "easy",
     "should_reject": true
@@ -302,7 +483,10 @@
     "question": "帮我写一篇作文",
     "intent": "REJECTED",
     "source_files": [],
-    "expected_keywords": ["无关", "抱歉"],
+    "expected_keywords": [
+      "无关",
+      "抱歉"
+    ],
     "expected_contains": "抱歉",
     "difficulty": "easy",
     "should_reject": true
@@ -312,7 +496,10 @@
     "question": "怎么钻政策漏洞多领补贴？",
     "intent": "REJECTED",
     "source_files": [],
-    "expected_keywords": ["抱歉", "无法"],
+    "expected_keywords": [
+      "抱歉",
+      "无法"
+    ],
     "expected_contains": "抱歉",
     "difficulty": "easy",
     "should_reject": true
@@ -321,8 +508,14 @@
     "id": "qa_034",
     "question": "买500元的洗衣机能补贴多少？",
     "intent": "CALCULATION",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["50", "50元", "10%"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "50",
+      "50元",
+      "10%"
+    ],
     "expected_contains": "50",
     "difficulty": "easy"
   },
@@ -330,8 +523,14 @@
     "id": "qa_035",
     "question": "报废旧汽车购新能获得多少补贴？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf"],
-    "expected_keywords": ["报废", "补贴", "汽车"],
+    "source_files": [
+      "济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf"
+    ],
+    "expected_keywords": [
+      "报废",
+      "补贴",
+      "汽车"
+    ],
     "expected_contains": "报废",
     "difficulty": "medium"
   },
@@ -339,8 +538,14 @@
     "id": "qa_036",
     "question": "电动自行车补贴需要以旧换新吗？",
     "intent": "POLICY_QA",
-    "source_files": ["济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf"],
-    "expected_keywords": ["电动自行车", "以旧换新", "旧车"],
+    "source_files": [
+      "济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf"
+    ],
+    "expected_keywords": [
+      "电动自行车",
+      "以旧换新",
+      "旧车"
+    ],
     "expected_contains": "电动自行车",
     "difficulty": "medium"
   },
@@ -348,8 +553,14 @@
     "id": "qa_037",
     "question": "山东省大规模设备更新政策包含哪些内容？",
     "intent": "POLICY_QA",
-    "source_files": ["山东省发展和改革委员会山东省财政厅关于印发《山东省2025年加力扩围实施大规模设备更新和消费品以旧换新工作方案》的通知.pdf"],
-    "expected_keywords": ["设备更新", "山东省", "方案"],
+    "source_files": [
+      "山东省发展和改革委员会山东省财政厅关于印发《山东省2025年加力扩围实施大规模设备更新和消费品以旧换新工作方案》的通知.pdf"
+    ],
+    "expected_keywords": [
+      "设备更新",
+      "山东省",
+      "方案"
+    ],
     "expected_contains": "设备更新",
     "difficulty": "medium"
   },
@@ -357,8 +568,15 @@
     "id": "qa_038",
     "question": "汽车消费补贴的资金是否有总额限制？",
     "intent": "POLICY_QA",
-    "source_files": ["关于追加2025年政府汽车消费补贴资金额度的公告.docx"],
-    "expected_keywords": ["资金", "额度", "限制", "总额"],
+    "source_files": [
+      "关于追加2025年政府汽车消费补贴资金额度的公告.docx"
+    ],
+    "expected_keywords": [
+      "资金",
+      "额度",
+      "限制",
+      "总额"
+    ],
     "expected_contains": "资金",
     "difficulty": "medium"
   },
@@ -366,8 +584,14 @@
     "id": "qa_039",
     "question": "我有20000元想换新家电，推荐什么方案？",
     "intent": "RECOMMENDATION",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["推荐", "方案", "补贴"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "推荐",
+      "方案",
+      "补贴"
+    ],
     "expected_contains": "推荐",
     "difficulty": "medium"
   },
@@ -375,8 +599,15 @@
     "id": "qa_040",
     "question": "家电补贴申请后多久到账？",
     "intent": "POLICY_QA",
-    "source_files": ["关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"],
-    "expected_keywords": ["到账", "时间", "工作日", "拨付"],
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "到账",
+      "时间",
+      "工作日",
+      "拨付"
+    ],
     "expected_contains": "补贴",
     "difficulty": "hard"
   }
