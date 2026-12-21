@@ -20,9 +20,9 @@ import hashlib
 
 # 创建FastAPI应用
 app = FastAPI(
-    title="企业级政策咨询智能体API", 
+    title="问政济南 - 政务政策咨询智能体 API",
     version="2.0.0",
-    description="支持双层意图识别、混合检索、工具链计算、智能推荐"
+    description="基于 LangGraph 多智能体编排：双层意图识别、混合检索、工具链计算、智能推荐"
 )
 
 # 配置CORS - 优化版

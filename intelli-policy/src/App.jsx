@@ -24,17 +24,15 @@ import {
   Database,
   Boxes,
   GitCompare,
-  MapPin
+  MapPin,
+  Github
 } from 'lucide-react';
 import { VisualizationPanel } from './Charts';
 import { KeywordExtractor, PolicyComparator, DataValidator } from './Plugins';
 
 /**
- * 智策通 (IntelliPolicy) - 旗舰演示版 V2.0
- * * 更新日志：
- * 1. 新增：视频播放模态框，点击“查看演示视频”弹出。
- * 2. 新增：首页长滚动布局，增加“核心技术”、“解决方案”、“团队介绍”板块。
- * 3. 交互：顶部导航栏点击可平滑滚动至对应区域。
+ * 问政济南 (WenzhengJinan) - 政务政策咨询智能体
+ * 基于 LangGraph 多智能体编排 + RAG 检索增强，提供以旧换新政策的问答、测算与推荐。
  */
 
 // --- 模拟数据 (保持不变) ---
@@ -46,9 +44,9 @@ const MOCK_POLICIES = [
 ];
 
 const CHAT_SCRIPTS = {
-  "default": "您好！我是您的智能政策顾问 **“智策通”**。\n\n我已实时连接至 **国家政务服务平台** 及 **济南市大数据局** 政策库。\n您可以问我：\n\n🔹 **想换台空调，一级能效能补多少钱？**\n🔹 **名下旧车报废更新的流程是什么？**\n🔹 **我有1万元预算，怎么买家电组合最划算？**",
-  "补贴标准": "已为您检索到 **《济南市2025年消费品以旧换新实施细则》** 第四章内容：\n\n🏠 **家电类补贴标准**：\n- **一级能效**：补贴产品最终销售价格的 **20%**\n- **二级能效**：补贴产品最终销售价格的 **15%**\n\n💰 **补贴上限**：每位消费者每类产品可补贴1件，单件最高不超过 **2000元**。\n\n💡 **智策通提示**：该政策有效期截至2025年12月31日，建议尽早申请。",
-  "计算": "正在启动 **【多模态决策优化引擎】** 为您规划...\n\n✅ **最优省钱方案已生成**\n基于您的 **15,000元** 预算，通过对比全网比价与补贴规则，建议组合如下：\n\n1. **一级能效空调 x2** (总价6000，补贴20% → 省1200元)\n2. **一级能效冰箱 x1** (总价6000，补贴20% → 省1200元)\n3. **智能手机 x1** (总价3000，补贴15% → 省450元)\n\n📊 **方案收益分析**：\n- **预计获得总补贴：2,850元**\n- **实际净支出：12,150元**\n\n🚀 **结论**：此方案比普通购买多节省了约 **19%** 的资金，资金利用率极高！"
+  "default": "您好！我是您的智能政策顾问 **“问政济南”**。\n\n我已接入济南市消费品以旧换新相关政策知识库。\n您可以问我：\n\n🔹 **想换台空调，一级能效能补多少钱？**\n🔹 **名下旧车报废更新的流程是什么？**\n🔹 **我有1万元预算，怎么买家电组合最划算？**",
+  "补贴标准": "已为您检索到 **《济南市2025年消费品以旧换新实施细则》** 第四章内容：\n\n🏠 **家电类补贴标准**：\n- **一级能效**：补贴产品最终销售价格的 **20%**\n- **二级能效**：补贴产品最终销售价格的 **15%**\n\n💰 **补贴上限**：每位消费者每类产品可补贴1件，单件最高不超过 **2000元**。\n\n💡 **问政济南提示**：该政策有效期截至2025年12月31日，建议尽早申请。",
+  "计算": "正在启动 **【补贴优化计算引擎】** 为您规划...\n\n✅ **最优省钱方案已生成**\n基于您的 **15,000元** 预算，结合补贴规则，建议组合如下：\n\n1. **一级能效空调 x2** (总价6000，补贴20% → 省1200元)\n2. **一级能效冰箱 x1** (总价6000，补贴20% → 省1200元)\n3. **智能手机 x1** (总价3000，补贴15% → 省450元)\n\n📊 **方案收益分析**：\n- **预计获得总补贴：2,850元**\n- **实际净支出：12,150元**\n\n🚀 **结论**：此方案比普通购买多节省了约 **19%** 的资金，资金利用率极高！"
 };
 
 // --- 组件部分 ---
@@ -104,12 +102,12 @@ const LandingPage = ({ onStart }) => {
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white shadow-lg shadow-blue-500/30">
               <Cpu size={18} />
             </div>
-            <span className="font-bold text-xl text-slate-800 tracking-tight">IntelliPolicy</span>
+            <span className="font-bold text-xl text-slate-800 tracking-tight">WenzhengJinan</span>
           </div>
           <div className="flex gap-8 text-sm font-medium text-slate-600">
             <button onClick={() => scrollToSection('tech')} className="hover:text-blue-600 transition-colors">核心技术</button>
             <button onClick={() => scrollToSection('solutions')} className="hover:text-blue-600 transition-colors">解决方案</button>
-            <button onClick={() => scrollToSection('team')} className="hover:text-blue-600 transition-colors">关于团队</button>
+            <button onClick={() => scrollToSection('team')} className="hover:text-blue-600 transition-colors">核心能力</button>
           </div>
           <button 
             onClick={onStart}
@@ -127,11 +125,11 @@ const LandingPage = ({ onStart }) => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
           </span>
-          全球校园人工智能算法精英大赛 · 参赛作品
+          政务政策智能问答 · 以旧换新专项服务
         </div>
 
         <h1 className="text-6xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-6 animate-fade-in-up delay-100">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">智策通</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">问政济南</span>
         </h1>
         
         <h2 className="text-2xl md:text-3xl font-medium text-slate-600 mb-8 animate-fade-in-up delay-200">
@@ -139,7 +137,7 @@ const LandingPage = ({ onStart }) => {
         </h2>
 
         <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-300">
-          基于多模态大模型与 RAG 检索增强生成技术，<br/>
+          基于 LangGraph 多智能体编排与 RAG 检索增强生成技术，<br/>
           为您提供 7x24小时 精准、高效的以旧换新政策解读与最优购买决策支持。
         </p>
 
@@ -151,12 +149,12 @@ const LandingPage = ({ onStart }) => {
             立即开启咨询
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
-          <button 
-            onClick={() => setShowVideo(true)}
+          <button
+            onClick={() => window.open('https://github.com/juntinglu-229/policy-agent', '_blank')}
             className="inline-flex items-center justify-center px-8 py-4 text-lg font-medium text-slate-700 transition-all duration-200 bg-white border border-slate-200 rounded-full hover:bg-slate-50 hover:border-blue-300 hover:text-blue-600 group"
           >
-            <Play size={20} className="mr-2 fill-slate-700 group-hover:fill-blue-600 transition-colors" />
-            查看演示视频
+            <Github size={20} className="mr-2 fill-slate-700 group-hover:fill-blue-600 transition-colors" />
+            查看项目源码
           </button>
         </div>
       </section>
@@ -170,9 +168,9 @@ const LandingPage = ({ onStart }) => {
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Database, title: "RAG 检索增强", desc: "结合向量数据库与知识图谱，实现政策文档的精准召回与溯源。" },
-              { icon: Layers, title: "多Agent协同", desc: "Planner、Retrieval、Calculator 多智能体协作，解决复杂推理任务。" },
-              { icon: Zap, title: "实时增量更新", desc: "构建 T+0 数据同步管道，确保政策信息与官方发布分秒不差。" }
+              { icon: Database, title: "RAG 检索增强", desc: "语义向量 + BM25 双路召回，CrossEncoder 重排，实现政策文档精准溯源。" },
+              { icon: Layers, title: "多 Agent 协同", desc: "Planner、Executor、Synthesizer 多智能体协作，解决跨政策对比等复杂任务。" },
+              { icon: Zap, title: "增量更新", desc: "单文件增量入库，支持政策文件快速更新，无需重建全量索引。" }
             ].map((item, i) => (
               <div key={i} className="p-8 rounded-2xl bg-slate-50 hover:bg-blue-50/50 transition-colors border border-slate-100">
                 <div className="w-14 h-14 bg-white rounded-xl shadow-sm flex items-center justify-center text-blue-600 mb-6">
@@ -224,26 +222,25 @@ const LandingPage = ({ onStart }) => {
         </div>
       </section>
 
-      {/* 团队介绍板块 */}
+      {/* 核心能力板块 */}
       <section id="team" className="py-24 bg-white relative z-10 border-t border-slate-100">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h3 className="text-slate-400 font-bold tracking-wider uppercase mb-2">Our Team</h3>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">团队分工</h2>
+            <h3 className="text-slate-400 font-bold tracking-wider uppercase mb-2">Capabilities</h3>
+            <h2 className="text-3xl md:text-4xl font-extrabold text-slate-900">核心能力</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { role: "知识库与数据架构", task: "负责政策数据采集、增量更新闭环、表格/文本知识库构建。", icon: Database },
-              { role: "智能体核心编排", task: "工作流智能体设计、多Agent协作逻辑、意图识别与大模型调优。", icon: Cpu },
-              { role: "系统全栈开发", task: "前端交互设计、系统测试与调试、多轮交互验证与演示录制。", icon: Layers }
-            ].map((member, i) => (
+              { role: "知识库与数据层", task: "29 份政策文件、406 个文本块，FAISS 语义索引 + 增量同步机制。", icon: Database },
+              { role: "智能体编排层", task: "LangGraph 9 节点状态图，意图路由、工具调用、多 Agent 协作。", icon: Cpu },
+              { role: "应用与评测层", task: "FastAPI 服务、React 前端、40 条评测集与量化指标体系。", icon: Layers }
+            ].map((item, i) => (
               <div key={i} className="text-center p-6 rounded-2xl hover:bg-slate-50 transition-colors">
                 <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-600">
-                  <member.icon size={32} />
+                  <item.icon size={32} />
                 </div>
-                <h4 className="text-lg font-bold text-slate-800 mb-2">小组成员 {i+1}</h4>
-                <p className="text-blue-600 font-medium text-sm mb-4">{member.role}</p>
-                <p className="text-slate-500 text-sm leading-relaxed">{member.task}</p>
+                <h4 className="text-lg font-bold text-slate-800 mb-2">{item.role}</h4>
+                <p className="text-slate-500 text-sm leading-relaxed">{item.task}</p>
               </div>
             ))}
           </div>
@@ -256,7 +253,7 @@ const LandingPage = ({ onStart }) => {
           <span className="w-2 h-2 rounded-full bg-slate-700"></span>
           <span className="w-2 h-2 rounded-full bg-slate-700"></span>
         </div>
-        © 2025 IntelliPolicy Team. Powered by React & Tailwind CSS.
+        © 2025 问政济南. Powered by React & Tailwind CSS.
       </footer>
     </div>
   );
@@ -290,8 +287,8 @@ const MainApp = ({ onBack }) => {
             <Cpu size={20} className="text-white" />
           </div>
           <div className="ml-3">
-            <h1 className="font-bold text-lg text-slate-800 tracking-tight">智策通</h1>
-            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">IntelliPolicy</p>
+            <h1 className="font-bold text-lg text-slate-800 tracking-tight">问政济南</h1>
+            <p className="text-[10px] text-slate-400 font-medium uppercase tracking-wider">WenzhengJinan</p>
           </div>
         </div>
 
@@ -391,7 +388,7 @@ const MainApp = ({ onBack }) => {
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
               <Cpu size={18} className="text-white" />
             </div>
-            <span className="font-bold text-lg text-slate-800">智策通</span>
+            <span className="font-bold text-lg text-slate-800">问政济南</span>
           </div>
           <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="p-2 text-slate-600">
             {showMobileMenu ? <X size={24} /> : <div className="space-y-1.5"><div className="w-6 h-0.5 bg-current rounded-full"></div><div className="w-6 h-0.5 bg-current rounded-full"></div></div>}
@@ -965,7 +962,7 @@ const ChatModule = ({ onLocationChange }) => {
             </button>
           </div>
           <p className="text-center text-[10px] text-slate-300">
-            智策通 AI 可能生成不准确的信息，请以政府官方发布文件为准
+            问政济南 AI 可能生成不准确的信息，请以政府官方发布文件为准
           </p>
         </div>
       </div>
@@ -1239,7 +1236,7 @@ const PoliciesModule = () => {
               <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
                 <FileText className="text-blue-600" /> 政策文件库
               </h2>
-              <p className="text-slate-500 text-sm mt-1">已接入 4 个权威数据源，数据实时同步 (T+0)</p>
+              <p className="text-slate-500 text-sm mt-1">已接入 29 份济南市以旧换新政策文件</p>
             </div>
             <div className="relative w-full md:w-72">
               <input 
