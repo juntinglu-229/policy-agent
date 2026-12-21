@@ -97,24 +97,28 @@ class Plugin:
         return result
     
     def _extract_keywords(self, text: str, top_k: int) -> List[Dict]:
-        """提取关键词"""
-        # 简单分词（中文按字符，实际应使用jieba）
-        words = re.findall(r'[\u4e00-\u9fa5]{2,}|[a-zA-Z]+', text)
-        
-        # 过滤停用词
-        words = [w for w in words if w not in self.stop_words and len(w) >= 2]
-        
+        """提取关键词（jieba 分词，避免中文无空格导致的整串误判）"""
+        try:
+            import jieba
+            words = [w.strip() for w in jieba.cut(text) if len(w.strip()) >= 2]
+        except ImportError:
+            # jieba 不可用时回退到正则
+            words = re.findall(r'[\u4e00-\u9fa5]{2,}|[a-zA-Z]+', text)
+
+        # 过滤停用词和纯标点
+        words = [w for w in words if w not in self.stop_words and not w.isspace()]
+
         # 统计词频
         word_freq = Counter(words)
-        
+
         # 领域词汇加权
         for word in word_freq:
             if word in self.domain_keywords:
                 word_freq[word] *= 2
-        
+
         # 获取top_k
         top_words = word_freq.most_common(top_k)
-        
+
         return [
             {
                 "word": word,
