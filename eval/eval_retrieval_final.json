@@ -1,0 +1,12 @@
+{
+  "n_cases": 37,
+  "judgment": "expected_contains 内容关键词命中",
+  "metrics": {
+    "recall_at_1": 0.5946,
+    "mrr_at_1": 0.5946,
+    "recall_at_3": 0.7838,
+    "mrr_at_3": 0.6667,
+    "recall_at_5": 0.8919,
+    "mrr_at_5": 0.691
+  }
+}
