@@ -32,6 +32,13 @@ class PolicyAgent:
             "latency_history_ms": [],
             "avg_latency": 0.0,
         }
+        # 插件系统（供 app.py /plugins/* 接口使用，懒加载单个插件）
+        try:
+            from plugin_manager import PluginManager
+            self.plugin_manager = PluginManager()
+        except Exception as e:
+            print(f"提示: 插件系统初始化失败: {e}")
+            self.plugin_manager = None
 
     def initialize(self, force_rebuild: bool = False):
         """初始化知识库、编译图、预热所有模型单例"""
