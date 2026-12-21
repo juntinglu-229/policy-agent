@@ -174,15 +174,21 @@ class HybridRetriever:
             self._build_bm25_index()
     
     def _build_bm25_index(self):
-        """构建 BM25 索引"""
+        """构建 BM25 索引（直接从 FAISS docstore 取文档，不走 BGE 编码）"""
         try:
-            # 从 vectorstore 提取所有文档
-            all_docs = self.vector_store.similarity_search("", k=1000)  # 获取尽可能多的文档
+            # 直接从 FAISS docstore 取所有文档，不调 similarity_search（避免 BGE 编码）
+            if hasattr(self.vector_store, 'docstore') and hasattr(self.vector_store, 'index_to_docstore_id'):
+                ids = list(self.vector_store.index_to_docstore_id.values())
+                all_docs = [self.vector_store.docstore.search(doc_id) for doc_id in ids]
+                all_docs = [d for d in all_docs if d is not None]
+            else:
+                # 兜底：用空查询（慢，但兼容其他向量库）
+                all_docs = self.vector_store.similarity_search("以旧换新", k=375)
+
             if not all_docs:
                 return
-            
+
             self.bm25_documents = all_docs
-            # 中文分词
             tokenized_corpus = [list(jieba.cut(doc.page_content)) for doc in all_docs]
             self.bm25_index = BM25Okapi(tokenized_corpus)
             print(f"✓ BM25 索引构建完成，共 {len(all_docs)} 个文档")

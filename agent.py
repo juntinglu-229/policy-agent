@@ -34,11 +34,14 @@ class PolicyAgent:
         }
 
     def initialize(self, force_rebuild: bool = False):
-        """初始化知识库并编译图"""
+        """初始化知识库、编译图、预热所有模型单例"""
         print("编译 LangGraph StateGraph...")
-        # 预热知识库（触发 retrieve_node 里的单例加载）
-        from nodes.retrieve_node import _get_kb
+        # 预热：触发所有单例初始化（BGE + CrossEncoder + BM25），后续请求直接复用
+        from nodes.retrieve_node import _get_kb, _get_retriever
+        print("预热知识库...")
         _get_kb()
+        print("预热检索器（BGE + CrossEncoder + BM25）...")
+        _get_retriever()
         self._graph = get_graph()
         print("✓ PolicyAgent 初始化完成")
 
