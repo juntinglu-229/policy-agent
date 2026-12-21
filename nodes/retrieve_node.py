@@ -59,8 +59,25 @@ def retrieve_node(state: AgentState) -> dict:
         if _reranker_instance:
             ranked = _reranker_instance.rerank(question, raw_docs, top_k=config.RERANK_TOP_K)
             docs = [d for d, _ in ranked]
+            # 用重排后的文档 + CrossEncoder 分数（越高越相关）
+            retrieved = [
+                {
+                    "content": d.page_content,
+                    "source": d.metadata.get("source", "Unknown"),
+                    "score": float(s),
+                }
+                for d, s in ranked
+            ]
         else:
             docs = raw_docs[:config.RERANK_TOP_K]
+            retrieved = [
+                {
+                    "content": d.page_content,
+                    "source": d.metadata.get("source", "Unknown"),
+                    "score": float(s),
+                }
+                for d, s in scored[:config.RERANK_TOP_K]
+            ]
 
         # 地理位置重排（可选）
         if user_location and docs:
@@ -75,15 +92,6 @@ def retrieve_node(state: AgentState) -> dict:
                 docs = [r["original_doc"] for r in reranked]
             except Exception:
                 pass
-
-        retrieved = [
-            {
-                "content": d.page_content,
-                "source": d.metadata.get("source", "Unknown"),
-                "score": float(s),
-            }
-            for d, s in scored[:config.RERANK_TOP_K]
-        ]
 
         latency = (time.time() - t0) * 1000
         return {

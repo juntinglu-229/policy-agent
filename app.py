@@ -228,13 +228,15 @@ async def reverse_geocode(lat: float, lon: float):
 
 
 @api_router.post("/query", response_model=AnswerResponse)
-async def query(request: QuestionRequest):
+async def query(request: QuestionRequest, http_request: Request):
     """
     单个问题咨询（企业级）
     支持地理位置优化
     """
     if agent is None:
         raise HTTPException(status_code=503, detail="智能体未初始化")
+
+    await check_rate_limit(http_request)
     
     if not request.question.strip():
         raise HTTPException(status_code=400, detail="问题不能为空")
@@ -395,141 +397,6 @@ async def get_kb_stats():
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"获取知识库统计信息时出错: {str(e)}")
 
-
-# ========== 新增: 反馈相关API ==========
-class FeedbackRequest(BaseModel):
-    query: str
-    answer: str
-    rating: int  # 1-5
-    comment: Optional[str] = None
-    user_id: Optional[str] = None
-
-
-@api_router.post("/feedback")
-async def submit_feedback(feedback: FeedbackRequest):
-    """提交用户反馈"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.feedback_system:
-        raise HTTPException(status_code=501, detail="反馈系统未启用")
-    
-    try:
-        result = agent.feedback_system.collect_feedback(
-            query=feedback.query,
-            answer=feedback.answer,
-            rating=feedback.rating,
-            comment=feedback.comment,
-            user_id=feedback.user_id
-        )
-        return {
-            "message": "感谢您的反馈！",
-            "feedback_id": result["id"]
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"提交反馈时出错: {str(e)}")
-
-
-@api_router.get("/feedback/statistics")
-async def get_feedback_statistics():
-    """获取反馈统计"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.feedback_system:
-        raise HTTPException(status_code=501, detail="反馈系统未启用")
-    
-    try:
-        stats = agent.feedback_system.get_feedback_statistics()
-        suggestions = agent.feedback_system.get_improvement_suggestions()
-        return {
-            "statistics": stats,
-            "suggestions": suggestions
-        }
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取反馈统计时出错: {str(e)}")
-
-
-# ========== 新增: 监控相关API ==========
-@api_router.get("/monitoring/statistics")
-async def get_monitoring_statistics():
-    """获取监控统计数据"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.monitoring_system:
-        raise HTTPException(status_code=501, detail="监控系统未启用")
-    
-    try:
-        stats = agent.monitoring_system.get_statistics(minutes=60)
-        return stats
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取监控数据时出错: {str(e)}")
-
-
-@api_router.get("/monitoring/alerts")
-async def get_recent_alerts(limit: int = 10):
-    """获取最近告警"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.monitoring_system:
-        raise HTTPException(status_code=501, detail="监控系统未启用")
-    
-    try:
-        alerts = agent.monitoring_system.get_recent_alerts(limit=limit)
-        return {"alerts": alerts}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取告警信息时出错: {str(e)}")
-
-
-# ========== 新增: 外部API相关 ==========
-@api_router.get("/external/policy_check")
-async def check_policy_status(policy_name: str, region: str = "济南市"):
-    """实时核查政策状态"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.external_api:
-        raise HTTPException(status_code=501, detail="外部API服务未启用")
-    
-    try:
-        result = agent.external_api.check_policy_realtime(policy_name, region)
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"查询失败: {str(e)}")
-
-
-@api_router.get("/external/price")
-async def get_product_price(product: str, platform: str = "all"):
-    """查询商品价格"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.external_api:
-        raise HTTPException(status_code=501, detail="外部API服务未启用")
-    
-    try:
-        result = agent.external_api.get_product_price(product, platform)
-        return result
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"查询失败: {str(e)}")
-
-
-@api_router.get("/external/status")
-async def get_external_api_status():
-    """获取外部API状态"""
-    if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
-    
-    if not agent.external_api:
-        raise HTTPException(status_code=501, detail="外部API服务未启用")
-    
-    try:
-        status = agent.external_api.get_api_status()
-        return status
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"获取状态失败: {str(e)}")
 
 
 @api_router.get("/policies")

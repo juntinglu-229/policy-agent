@@ -46,7 +46,7 @@ class PolicyAgent:
         # 预热：触发所有单例初始化（BGE + CrossEncoder + BM25），后续请求直接复用
         from nodes.retrieve_node import _get_kb, _get_retriever
         print("预热知识库...")
-        _get_kb()
+        self.kb = _get_kb()          # 暴露给 app.py 的 /policies、/kb/* 等接口
         print("预热检索器（BGE + CrossEncoder + BM25）...")
         _get_retriever()
         self._graph = get_graph()

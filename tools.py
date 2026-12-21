@@ -12,9 +12,11 @@ from datetime import datetime
 _RULES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules", "subsidy_rules.json")
 
 # 兜底规则（规则文件缺失/损坏时使用，保证系统可用）
+# 注意：家电用能效等级分档，与 rules/subsidy_rules.json 保持一致（15%/20%/2000）
 _FALLBACK_RULES = {
     "家电": {
-        "rate": 0.10, "max_per_item": 1000, "min_purchase": 500,
+        "tiers": {"1级能效": 0.20, "2级能效": 0.15, "无能效": 0.15},
+        "max_per_item": 2000, "min_purchase": 500,
         "categories": ["电视", "冰箱", "洗衣机", "空调", "热水器"]
     },
     "数码": {

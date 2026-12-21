@@ -96,6 +96,30 @@ def tool_node(state: AgentState) -> dict:
         }
 
     except Exception as e:
+        # FC 失败 → 降级到正则提参 + 代码计算（保证数值不靠 LLM 生成）
+        try:
+            tool_name, result = _regex_fallback(question, intent)
+            # 判断正则兜底是否真的提出了有效参数
+            valid = (
+                result.get("subsidy", 0) is not None
+                or "selected_products" in result
+            )
+            if valid and (result.get("subsidy", 0) > 0 or "selected_products" in result):
+                result["fallback"] = "regex"
+                latency = (time.time() - t0) * 1000
+                return {
+                    "tool_name": tool_name,
+                    "tool_result": result,
+                    "tool_success": True,
+                    "confidence": 1.0,          # 代码计算，仍 100% 准确
+                    "node_path": path,
+                    "timings": {**state.get("timings", {}), "tool_ms": latency},
+                    "error": None,
+                }
+        except Exception as e2:
+            print(f"[tool_node] 正则兜底也失败: {e2}")
+
+        # 正则也失败（如问题里没有金额）→ 降级到 RAG
         latency = (time.time() - t0) * 1000
         return {
             "tool_name": None,
