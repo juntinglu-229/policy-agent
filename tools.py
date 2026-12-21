@@ -4,46 +4,82 @@
 """
 from typing import Dict, List, Tuple
 import json
+import os
 from datetime import datetime
 
 
+# 规则文件路径（相对项目根目录）
+_RULES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules", "subsidy_rules.json")
+
+# 兜底规则（规则文件缺失/损坏时使用，保证系统可用）
+_FALLBACK_RULES = {
+    "家电": {
+        "rate": 0.10, "max_per_item": 1000, "min_purchase": 500,
+        "categories": ["电视", "冰箱", "洗衣机", "空调", "热水器"]
+    },
+    "数码": {
+        "手机": {"rate": 0.15, "max": 500, "min_purchase": 1000},
+        "平板": {"rate": 0.15, "max": 300, "min_purchase": 800},
+        "手表": {"rate": 0.10, "max": 200, "min_purchase": 500}
+    },
+    "汽车": {
+        "燃油车": {"fixed": 10000, "condition": "报废旧车"},
+        "新能源": {"fixed": 15000, "condition": "报废旧车"}
+    }
+}
+
+
 class SubsidyCalculator:
-    """补贴计算器 - 精确计算补贴金额"""
-    
+    """补贴计算器 - 精确计算补贴金额，规则从 JSON 文件加载"""
+
     def __init__(self):
-        # 从表格知识库加载补贴规则
         self.rules = self._load_subsidy_rules()
-    
+        self.rules_meta = self._load_meta()
+
     def _load_subsidy_rules(self) -> Dict:
-        """加载补贴规则（实际应从数据库/文件加载）"""
-        return {
-            "家电": {
-                "rate": 0.10,  # 10%补贴
-                "max_per_item": 1000,  # 单台最高1000元
-                "min_purchase": 500,  # 最低购买金额
-                "categories": ["电视", "冰箱", "洗衣机", "空调", "热水器"]
-            },
-            "数码": {
-                "手机": {"rate": 0.15, "max": 500, "min_purchase": 1000},
-                "平板": {"rate": 0.15, "max": 300, "min_purchase": 800},
-                "手表": {"rate": 0.10, "max": 200, "min_purchase": 500}
-            },
-            "汽车": {
-                "燃油车": {"fixed": 10000, "condition": "报废旧车"},
-                "新能源": {"fixed": 15000, "condition": "报废旧车"}
-            }
-        }
-    
-    def calculate_appliance_subsidy(self, 
-                                   purchase_amount: float, 
-                                   category: str = None) -> Dict:
         """
-        计算家电补贴
-        
+        从 rules/subsidy_rules.json 加载补贴规则。
+        政策更新时只需改 JSON 文件，无需改代码、无需重新部署模型。
+        文件缺失/损坏时降级到内置兜底规则，保证计算不中断。
+        """
+        try:
+            if os.path.exists(_RULES_FILE):
+                with open(_RULES_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    rules = data.get("rules", {})
+                    if rules:
+                        return rules
+        except (json.JSONDecodeError, OSError) as e:
+            print(f"⚠️ 补贴规则文件加载失败，使用内置兜底规则: {e}")
+        return _FALLBACK_RULES
+
+    def _load_meta(self) -> Dict:
+        """加载规则元数据（版本、更新时间、来源说明）"""
+        try:
+            if os.path.exists(_RULES_FILE):
+                with open(_RULES_FILE, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                    return {
+                        "schema_version": data.get("schema_version"),
+                        "updated_at": data.get("updated_at"),
+                        "note": data.get("note"),
+                    }
+        except Exception:
+            pass
+        return {}
+    
+    def calculate_appliance_subsidy(self,
+                                   purchase_amount: float,
+                                   category: str = None,
+                                   energy_level: str = "2级能效") -> Dict:
+        """
+        计算家电补贴（支持能效等级，符合政策原文）
+
         Args:
             purchase_amount: 购买金额
             category: 产品类别
-            
+            energy_level: 能效等级（"1级能效"/"2级能效"/"无能效"），默认2级
+
         Returns:
             {
                 "subsidy": 补贴金额,
@@ -53,33 +89,39 @@ class SubsidyCalculator:
             }
         """
         rules = self.rules["家电"]
-        
-        if purchase_amount < rules["min_purchase"]:
+        tiers = rules.get("tiers", {})
+        rate = tiers.get(energy_level, tiers.get("2级能效", 0.15))
+        max_per_item = rules.get("max_per_item", 2000)
+        min_purchase = rules.get("min_purchase", 0)
+
+        if purchase_amount < min_purchase:
             return {
                 "subsidy": 0,
-                "calculation": f"购买金额¥{purchase_amount}未达到最低补贴标准¥{rules['min_purchase']}",
+                "calculation": f"购买金额¥{purchase_amount}未达到最低补贴标准¥{min_purchase}",
                 "max_subsidy": 0,
-                "actual_rate": 0
+                "actual_rate": 0,
+                "energy_level": energy_level,
             }
-        
+
         # 计算补贴金额
-        calculated = purchase_amount * rules["rate"]
-        subsidy = min(calculated, rules["max_per_item"])
-        
+        calculated = purchase_amount * rate
+        subsidy = min(calculated, max_per_item)
+
         calculation = f"""
-计算过程：
+计算过程（{energy_level}）：
 1. 购买金额：¥{purchase_amount}
-2. 补贴比例：{rules['rate']*100}%
-3. 理论补贴：¥{purchase_amount} × {rules['rate']*100}% = ¥{calculated:.2f}
-4. 单台上限：¥{rules['max_per_item']}
+2. 补贴比例：{rate*100:.0f}%（{energy_level}）
+3. 理论补贴：¥{purchase_amount} × {rate*100:.0f}% = ¥{calculated:.2f}
+4. 单件上限：¥{max_per_item}
 5. 实际补贴：¥{subsidy:.2f}（取理论值与上限的较小值）
 """
-        
+
         return {
             "subsidy": subsidy,
             "calculation": calculation.strip(),
-            "max_subsidy": rules["max_per_item"],
-            "actual_rate": subsidy / purchase_amount
+            "max_subsidy": max_per_item,
+            "actual_rate": subsidy / purchase_amount if purchase_amount > 0 else 0,
+            "energy_level": energy_level,
         }
     
     def calculate_digital_subsidy(self, 

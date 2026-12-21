@@ -31,6 +31,11 @@ TOOLS_SCHEMA = [
                         "type": "number",
                         "description": "购买金额（元）",
                     },
+                    "energy_level": {
+                        "type": "string",
+                        "enum": ["1级能效", "2级能效", "无能效"],
+                        "description": "能效等级（仅家电需要，1级补贴20%、2级15%、无能效15%，默认2级）",
+                    },
                 },
                 "required": ["product_type", "purchase_amount"],
             },
@@ -147,9 +152,10 @@ def _execute_tool(tool_name: str, params: dict) -> dict:
     if tool_name == "calculate_subsidy":
         product_type = params.get("product_type", "家电")
         amount = float(params.get("purchase_amount", 0))
+        energy_level = params.get("energy_level", "2级能效")
 
         if product_type == "家电":
-            result = calc.calculate_appliance_subsidy(amount)
+            result = calc.calculate_appliance_subsidy(amount, energy_level=energy_level)
         else:
             result = calc.calculate_digital_subsidy(product_type, amount)
         result["tool"] = "calculate_subsidy"
