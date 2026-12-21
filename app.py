@@ -263,18 +263,11 @@ async def query(request: QuestionRequest):
             user_location=user_location
         )
         latency = time.time() - start_time
-        
-        # 调试日志
-        print(f"\n[DEBUG] API 返回数据:")
-        print(f"  - recommendation: {result.get('recommendation', {}).get('selected_products', [])}")
-        print(f"  - total_subsidy: {result.get('recommendation', {}).get('total_subsidy', 0)}")
-        print(f"  - algorithm: {result.get('algorithm')}")
-        print(f"  - is_optimal: {result.get('is_optimal')}\n")
-        
+
         # 处理完成后移除请求标记
         if request_hash in request_processing:
             del request_processing[request_hash]
-        
+
         return AnswerResponse(
             question=request.question,
             answer=result["answer"],
