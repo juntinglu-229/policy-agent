@@ -21,10 +21,10 @@ except ImportError:
     sqlite3.sqlite_version = '3.35.0'
 
 from typing import List
-from langchain_community.vectorstores import FAISS  # 使用FAISS代替Chroma
+from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from document_loader import DocumentLoader
-from simple_embeddings import SimpleEmbeddings  # 使用简化向量模型
+from bge_embeddings import BGEEmbeddings   # 阶段2：换成 BGE 语义向量
 import config
 import json
 import hashlib
@@ -32,15 +32,12 @@ import hashlib
 
 class KnowledgeBase:
     """知识库管理"""
-    
+
     def __init__(self):
         print("正在加载向量模型...")
-        
-        # 使用简化的TF-IDF向量化器（无需下载模型）
-        self.embeddings = SimpleEmbeddings()
+        self.embeddings = BGEEmbeddings()  # BGE-small-zh-v1.5
         self.vectorstore = None
         self.doc_loader = DocumentLoader()
-        print("✓ 向量模型加载成功（使用TF-IDF）")
         self._registry_file = os.path.join(config.METADATA_KB_DIR, "policy_registry.json")
         self._boosts_file = os.path.join(config.METADATA_KB_DIR, "boosts.json")
     
@@ -67,19 +64,14 @@ class KnowledgeBase:
             chunks = self.doc_loader.split_documents(documents)
             print(f"切分成 {len(chunks)} 个文本块")
             
-            # 训练TF-IDF模型
+            # 构建向量数据库（BGE 无需 fit，直接 from_documents）
             if chunks:
-                print("正在训练向量模型...")
-                texts = [chunk.page_content for chunk in chunks]
-                self.embeddings.fit(texts)
-                
-                # 创建向量数据库（使用FAISS）
-                print("正在构建 FAISS 索引...")
+                print("正在构建 FAISS 索引（BGE 语义向量）...")
                 self.vectorstore = FAISS.from_documents(
                     documents=chunks,
                     embedding=self.embeddings
                 )
-                
+
                 # 保存索引
                 os.makedirs(config.CHROMA_DB_DIR, exist_ok=True)
                 self.vectorstore.save_local(faiss_index_path)

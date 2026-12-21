@@ -1,0 +1,12 @@
+{
+  "note": "TF-IDF基线，阶段2换语义向量后对比",
+  "metrics": {
+    "recall_at_1": 0.0,
+    "mrr_at_1": 0.0,
+    "recall_at_3": 0.0,
+    "mrr_at_3": 0.0,
+    "recall_at_5": 0.0,
+    "mrr_at_5": 0.0
+  },
+  "n_cases": 37
+}

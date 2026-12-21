@@ -1,0 +1,9 @@
+{
+  "note": "BGE-small-zh-v1.5，阶段2升级后",
+  "metrics": {
+    "recall_at_1": 0.2162,
+    "recall_at_3": 0.2973,
+    "recall_at_5": 0.3243
+  },
+  "n_cases": 37
+}
