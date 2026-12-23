@@ -328,6 +328,7 @@ class RecommendationEngine:
             "total_subsidy": total_subsidy,
             "final_cost": final_cost,
             "utilization_rate": utilization_rate,
+            "budget": budget,
             "algorithm_used": "dp_multi_objective",
             "is_optimal": True,
             "max_possible_subsidy": sum(p["subsidy"] for p in selected),

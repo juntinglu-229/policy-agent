@@ -409,11 +409,13 @@ async def list_policies(q: Optional[str] = None, top_k: int = 10):
     try:
         query = q.strip() if q else "以旧换新"
         results = agent.kb.search_with_score(query, top_k=top_k)
+        # search_with_score 返回的是 FAISS L2 距离（越小越近），转换成 0~1 相似度再给前端
+        import math
         return {
             "policies": [
                 {
                     "source": doc.metadata.get("source", "Unknown"),
-                    "similarity": float(score),
+                    "similarity": round(math.exp(-max(float(score), 0.0)), 4),
                     "snippet": doc.page_content[:200]
                 } for doc, score in results
             ]
@@ -624,6 +626,7 @@ async def list_plugins():
 
 @api_router.get("/stream_query")
 async def stream_query(
+    request: Request,
     question: str,
     province: Optional[str] = None,
     city: Optional[str] = None,
@@ -636,7 +639,9 @@ async def stream_query(
     """
     if agent is None:
         raise HTTPException(status_code=503, detail="智能体未初始化")
-    
+
+    await check_rate_limit(request)
+
     if not question.strip():
         raise HTTPException(status_code=400, detail="问题不能为空")
     

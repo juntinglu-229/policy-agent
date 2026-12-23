@@ -32,7 +32,7 @@ import { KeywordExtractor, PolicyComparator, DataValidator } from './Plugins';
 
 /**
  * 问政济南 (WenzhengJinan) - 政务政策咨询智能体
- * 基于 LangGraph 多智能体编排 + RAG 检索增强，提供以旧换新政策的问答、测算与推荐。
+ * 基于 LangGraph 状态图编排 + RAG 检索增强，提供以旧换新政策的问答、测算与推荐。
  */
 
 // --- 模拟数据 (保持不变) ---
@@ -43,6 +43,15 @@ const MOCK_POLICIES = [
   { id: 4, title: "山东省家电消费补贴实施方案", source: "山东省商务厅", date: "2024-05-10", tag: "省级", status: "执行中" },
 ];
 
+// 意图类型中文标签
+const INTENT_LABELS = {
+  POLICY_QA: '政策问答',
+  CALCULATION: '补贴计算',
+  RECOMMENDATION: '方案推荐',
+  COMPLEX: '综合对比',
+  DATA_QUERY: '数据查询',
+};
+
 const CHAT_SCRIPTS = {
   "default": "您好！我是您的智能政策顾问 **“问政济南”**。\n\n我已接入济南市消费品以旧换新相关政策知识库。\n您可以问我：\n\n🔹 **想换台空调，一级能效能补多少钱？**\n🔹 **名下旧车报废更新的流程是什么？**\n🔹 **我有1万元预算，怎么买家电组合最划算？**",
   "补贴标准": "已为您检索到 **《济南市2025年消费品以旧换新实施细则》** 第四章内容：\n\n🏠 **家电类补贴标准**：\n- **一级能效**：补贴产品最终销售价格的 **20%**\n- **二级能效**：补贴产品最终销售价格的 **15%**\n\n💰 **补贴上限**：每位消费者每类产品可补贴1件，单件最高不超过 **2000元**。\n\n💡 **问政济南提示**：该政策有效期截至2025年12月31日，建议尽早申请。",
@@ -51,33 +60,8 @@ const CHAT_SCRIPTS = {
 
 // --- 组件部分 ---
 
-// 视频模态框组件
-const VideoModal = ({ isOpen, onClose }) => {
-  if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-black rounded-2xl w-[90%] max-w-4xl aspect-video relative shadow-2xl border border-slate-700">
-        <button 
-          onClick={onClose}
-          className="absolute -top-12 right-0 text-white hover:text-blue-400 transition-colors flex items-center gap-2"
-        >
-          <span className="text-sm">关闭演示</span>
-          <div className="bg-white/10 p-2 rounded-full"><X size={20} /></div>
-        </button>
-        <div className="w-full h-full flex flex-col items-center justify-center text-slate-500">
-          <Play size={64} className="mb-4 opacity-50" />
-          <p>此处为演示视频播放区域</p>
-          <p className="text-sm text-slate-600">(复赛答辩时可在此插入录制好的 .mp4 文件)</p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
 // 1. 首页欢迎屏 (功能增强版)
 const LandingPage = ({ onStart }) => {
-  const [showVideo, setShowVideo] = useState(false);
-
   // 平滑滚动函数
   const scrollToSection = (id) => {
     const element = document.getElementById(id);
@@ -88,9 +72,6 @@ const LandingPage = ({ onStart }) => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col relative font-sans selection:bg-blue-100 overflow-x-hidden">
-      {/* 视频弹窗 */}
-      <VideoModal isOpen={showVideo} onClose={() => setShowVideo(false)} />
-
       {/* 动态背景光斑 */}
       <div className="fixed top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/20 rounded-full blur-[120px] animate-pulse pointer-events-none"></div>
       <div className="fixed bottom-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-indigo-400/20 rounded-full blur-[100px] animate-pulse delay-1000 pointer-events-none"></div>
@@ -137,8 +118,8 @@ const LandingPage = ({ onStart }) => {
         </h2>
 
         <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-300">
-          基于 LangGraph 多智能体编排与 RAG 检索增强生成技术，<br/>
-          为您提供 7x24小时 精准、高效的以旧换新政策解读与最优购买决策支持。
+          基于 LangGraph 状态图编排与 RAG 检索增强生成技术，<br/>
+          为您提供 7x24 小时精准、高效的以旧换新政策解读与最优购买决策支持。
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up delay-400">
@@ -169,7 +150,7 @@ const LandingPage = ({ onStart }) => {
           <div className="grid md:grid-cols-3 gap-8">
             {[
               { icon: Database, title: "RAG 检索增强", desc: "语义向量 + BM25 双路召回，CrossEncoder 重排，实现政策文档精准溯源。" },
-              { icon: Layers, title: "多 Agent 协同", desc: "Planner、Executor、Synthesizer 多智能体协作，解决跨政策对比等复杂任务。" },
+              { icon: Layers, title: "Plan-and-Execute 复杂任务", desc: "Planner 拆解子任务 → Executor 并行检索 → Synthesizer 汇总，处理跨政策对比类复杂问题。" },
               { icon: Zap, title: "增量更新", desc: "单文件增量入库，支持政策文件快速更新，无需重建全量索引。" }
             ].map((item, i) => (
               <div key={i} className="p-8 rounded-2xl bg-slate-50 hover:bg-blue-50/50 transition-colors border border-slate-100">
@@ -212,9 +193,9 @@ const LandingPage = ({ onStart }) => {
               <div>
                 <h4 className="text-xl font-bold text-slate-800 mb-2">面向政府部门</h4>
                 <ul className="space-y-2 text-slate-600">
-                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 政策热度实时监测</li>
-                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 市民诉求聚类分析</li>
-                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 政策落地效果评估</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 政策文件增量入库（单文件快速生效）</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 多政策条款差异对比</li>
+                  <li className="flex items-center gap-2"><CheckCircle2 size={16} className="text-green-500" /> 评测集驱动效果量化（recall / 准确率 / 时延）</li>
                 </ul>
               </div>
             </div>
@@ -716,12 +697,20 @@ const ChatModule = ({ onLocationChange }) => {
           eventSource.close();
           clearTyping();
           const result = data.result;
-          const confidencePercent = Math.round(((result.confidence || 0) * 1000)) / 10;
-          const sourcesText = Array.isArray(result.sources) && result.sources.length
-            ? '\n\n参考来源:\n' + result.sources.slice(0, 2).map((s, i) => `${i + 1}. ${s.source} (相关度: ${Math.round(((s.similarity || 0) * 1000)) / 10}%)`).join('\n')
-            : '';
-          const reply = `${result.answer}\n\n置信度: ${confidencePercent}%${sourcesText}`;
-          setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: reply }]);
+          setMessages(prev => [...prev, {
+            id: Date.now() + 1,
+            type: 'bot',
+            text: result.answer || '',
+            meta: {
+              confidence: result.confidence,
+              sources: Array.isArray(result.sources) ? result.sources : [],
+              intentType: result.intent_type,
+              nodePath: result.node_path || [],
+              timings: result.timings || {},
+              cost: result.token_usage?.cost_cny,
+              rejected: result.rejected,
+            },
+          }]);
           setIsThinking(false);
           setIsSending(false); // 重置发送状态
           break;
@@ -764,12 +753,19 @@ const ChatModule = ({ onLocationChange }) => {
           .then(async (res) => {
             if (!res.ok) throw new Error('网络错误');
             const data = await res.json();
-            const confidencePercent = Math.round(((data.confidence || 0) * 1000)) / 10;
-            const sourcesText = Array.isArray(data.sources) && data.sources.length
-              ? '\n\n参考来源:\n' + data.sources.slice(0, 2).map((s, i) => `${i + 1}. ${s.source} (相关度: ${Math.round(((s.similarity || 0) * 1000)) / 10}%)`).join('\n')
-              : '';
-            const reply = `${data.answer}\n\n置信度: ${confidencePercent}%${sourcesText}`;
-            setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: reply }]);
+            setMessages(prev => [...prev, {
+              id: Date.now() + 1,
+              type: 'bot',
+              text: data.answer || '',
+              meta: {
+                confidence: data.confidence,
+                sources: Array.isArray(data.sources) ? data.sources : [],
+                intentType: data.intent_type,
+                nodePath: data.node_path || [],
+                timings: data.timings || {},
+                rejected: data.rejected,
+              },
+            }]);
           })
           .catch(() => {
             setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: '抱歉，服务暂时不可用，请稍后重试。' }]);
@@ -819,30 +815,72 @@ const ChatModule = ({ onLocationChange }) => {
                 {msg.type === 'user' ? (
                   <div className="whitespace-pre-wrap">{msg.text}</div>
                 ) : (
-                  <ReactMarkdown 
-                    remarkPlugins={[remarkGfm]}
-                    components={{
-                      p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
-                      strong: ({node, ...props}) => <strong className="font-bold text-slate-900" {...props} />,
-                      em: ({node, ...props}) => <em className="italic" {...props} />,
-                      ul: ({node, ...props}) => <ul className="list-disc ml-4 mb-2" {...props} />,
-                      ol: ({node, ...props}) => <ol className="list-decimal ml-4 mb-2" {...props} />,
-                      li: ({node, ...props}) => <li className="mb-1" {...props} />,
-                      code: ({node, inline, ...props}) => 
-                        inline ? (
-                          <code className="bg-slate-100 px-1.5 py-0.5 rounded text-sm font-mono" {...props} />
-                        ) : (
-                          <code className="block bg-slate-100 p-2 rounded text-sm font-mono overflow-x-auto" {...props} />
-                        ),
-                      a: ({node, ...props}) => <a className="text-blue-600 hover:underline" {...props} />,
-                      h1: ({node, ...props}) => <h1 className="text-xl font-bold mb-2" {...props} />,
-                      h2: ({node, ...props}) => <h2 className="text-lg font-bold mb-2" {...props} />,
-                      h3: ({node, ...props}) => <h3 className="text-base font-bold mb-1" {...props} />,
-                      blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-blue-600 pl-3 italic" {...props} />,
-                    }}
-                  >
-                    {msg.text}
-                  </ReactMarkdown>
+                  <>
+                    <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
+                      components={{
+                        p: ({node, ...props}) => <p className="mb-2 last:mb-0" {...props} />,
+                        strong: ({node, ...props}) => <strong className="font-bold text-slate-900" {...props} />,
+                        em: ({node, ...props}) => <em className="italic" {...props} />,
+                        ul: ({node, ...props}) => <ul className="list-disc ml-4 mb-2" {...props} />,
+                        ol: ({node, ...props}) => <ol className="list-decimal ml-4 mb-2" {...props} />,
+                        li: ({node, ...props}) => <li className="mb-1" {...props} />,
+                        code: ({node, inline, ...props}) =>
+                          inline ? (
+                            <code className="bg-slate-100 px-1.5 py-0.5 rounded text-sm font-mono" {...props} />
+                          ) : (
+                            <code className="block bg-slate-100 p-2 rounded text-sm font-mono overflow-x-auto" {...props} />
+                          ),
+                        a: ({node, ...props}) => <a className="text-blue-600 hover:underline" {...props} />,
+                        h1: ({node, ...props}) => <h1 className="text-xl font-bold mb-2" {...props} />,
+                        h2: ({node, ...props}) => <h2 className="text-lg font-bold mb-2" {...props} />,
+                        h3: ({node, ...props}) => <h3 className="text-base font-bold mb-1" {...props} />,
+                        blockquote: ({node, ...props}) => <blockquote className="border-l-4 border-blue-600 pl-3 italic" {...props} />,
+                      }}
+                    >
+                      {msg.text}
+                    </ReactMarkdown>
+
+                    {msg.meta && (
+                      <div className="mt-4 pt-3 border-t border-slate-100 space-y-2">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                          {msg.meta.intentType && (
+                            <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 font-semibold">
+                              {INTENT_LABELS[msg.meta.intentType] || msg.meta.intentType}
+                            </span>
+                          )}
+                          {typeof msg.meta.confidence === 'number' && msg.meta.confidence > 0 && (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-semibold">
+                              置信度 {Math.round(msg.meta.confidence * 100)}%
+                            </span>
+                          )}
+                          {msg.meta.nodePath?.length > 0 && (
+                            <span className="text-slate-400 font-mono">
+                              {msg.meta.nodePath.join(' → ')}
+                            </span>
+                          )}
+                        </div>
+                        {msg.meta.sources?.length > 0 && (
+                          <div>
+                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">参考来源</p>
+                            <div className="flex flex-col gap-1.5">
+                              {msg.meta.sources.map((s, idx) => (
+                                <div key={idx} className="flex items-start gap-2 text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
+                                  <FileText size={13} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                                  <div className="min-w-0">
+                                    <p className="text-slate-600 font-medium truncate">{s.source || '未知来源'}</p>
+                                    {s.content && (
+                                      <p className="text-slate-400 mt-0.5 line-clamp-2">{s.content}</p>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -1213,20 +1251,68 @@ const CalculatorModule = () => {
 };
 
 // 2.3 政策库模块
+const POLICY_CATEGORIES = [
+  { id: 'all', label: '全部', test: () => true },
+  { id: 'appliance', label: '家电', test: (s) => /家电/.test(s) },
+  { id: 'digital', label: '手机数码', test: (s) => /手机|平板|智能手表|3C/.test(s) },
+  { id: 'car', label: '汽车', test: (s) => /汽车/.test(s) },
+  { id: 'ebike', label: '电动自行车', test: (s) => /电动自行车/.test(s) },
+  { id: 'coupon', label: '消费券活动', test: (s) => /消费券|泉城购|活动公告/.test(s) },
+  { id: 'aging', label: '居家适老化', test: (s) => /适老化/.test(s) },
+];
+
 const PoliciesModule = () => {
   const [keyword, setKeyword] = useState('');
-  const [policySources, setPolicySources] = useState([]);
+  const [allDocs, setAllDocs] = useState([]);        // 全量文档（/api/kb_stats）
+  const [searchHits, setSearchHits] = useState(null); // 关键词语义检索命中（/api/policies?q=）
+  const [category, setCategory] = useState('all');
   const [loadingPolicies, setLoadingPolicies] = useState(false);
   const [batchInput, setBatchInput] = useState('');
   const [batchResults, setBatchResults] = useState([]);
   const [metrics, setMetrics] = useState(null);
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+
+  const loadAllDocs = () => {
+    fetch(`${API_BASE}/api/kb_stats`)
+      .then(r => r.json())
+      .then(d => setAllDocs(Array.isArray(d.documents_list) ? d.documents_list : []))
+      .catch(() => setAllDocs([]));
+  };
+
   useEffect(() => {
     fetch(`${API_BASE}/api/metrics`).then(r => r.json()).then(setMetrics).catch(() => {});
+    loadAllDocs();
   }, []);
-  useEffect(() => {
-    fetch(`${API_BASE}/api/policies`).then(r => r.json()).then(d => setPolicySources(Array.isArray(d.policies) ? d.policies : [])).catch(() => {});
-  }, []);
+
+  const runSearch = () => {
+    if (!keyword.trim()) {
+      setSearchHits(null);
+      return;
+    }
+    setLoadingPolicies(true);
+    fetch(`${API_BASE}/api/policies?q=${encodeURIComponent(keyword.trim())}&top_k=10`)
+      .then(r => r.json())
+      .then(d => setSearchHits(Array.isArray(d.policies) ? d.policies : []))
+      .catch(() => setSearchHits([]))
+      .finally(() => setLoadingPolicies(false));
+  };
+
+  const refreshKb = () => {
+    setLoadingPolicies(true);
+    fetch(`${API_BASE}/api/sync_policies`, { method: 'POST' })
+      .then(() => loadAllDocs())
+      .catch(() => {})
+      .finally(() => setLoadingPolicies(false));
+  };
+
+  // 当前展示数据：有关键词搜索结果时展示搜索命中，否则展示全量文档按类别过滤
+  const filterFn = (POLICY_CATEGORIES.find(c => c.id === category) || POLICY_CATEGORIES[0]).test;
+  const displayed = searchHits !== null
+    ? searchHits.filter(s => filterFn(s.source || ''))
+    : allDocs
+        .filter(d => filterFn(d.source || ''))
+        .map(d => ({ source: d.source, snippet: '', similarity: null }));
+
   return (
     <div className="h-full overflow-y-auto p-4 md:p-8">
       <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -1236,42 +1322,23 @@ const PoliciesModule = () => {
               <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
                 <FileText className="text-blue-600" /> 政策文件库
               </h2>
-              <p className="text-slate-500 text-sm mt-1">已接入 29 份济南市以旧换新政策文件</p>
+              <p className="text-slate-500 text-sm mt-1">已接入 {allDocs.length || 29} 份济南市以旧换新政策文件</p>
             </div>
             <div className="relative w-full md:w-72">
-              <input 
-                type="text" 
-                placeholder="输入关键词搜索政策..." 
+              <input
+                type="text"
+                placeholder="输入关键词检索政策..."
                 value={keyword}
                 onChange={(e) => setKeyword(e.target.value)}
-                className="w-full pl-10 pr-24 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
+                onKeyDown={(e) => { if (e.key === 'Enter') runSearch(); }}
+                className="w-full pl-3 pr-28 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
               />
               <button
-                onClick={() => {
-                  setLoadingPolicies(true);
-                  fetch(`${API_BASE}/sync_policies`, { method: 'POST' })
-                    .then(() => fetch(`${API_BASE}/policies`).then(r => r.json()).then(d => setPolicySources(Array.isArray(d.policies) ? d.policies : [])))
-                    .catch(() => {})
-                    .finally(() => setLoadingPolicies(false));
-                }}
+                onClick={refreshKb}
                 className="absolute right-20 top-1.5 px-3 py-1.5 text-xs rounded-lg bg-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-300 transition-colors"
               >刷新</button>
               <button
-                onClick={() => {
-                  if (!keyword.trim()) return;
-                  setLoadingPolicies(true);
-                  fetch(`${API_BASE}/api/query`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ question: `请围绕关键词“${keyword}”检索并返回相关政策摘要，附带sources。`, return_sources: true })
-                  })
-                    .then(async (res) => {
-                      const data = await res.json();
-                      setPolicySources(Array.isArray(data.sources) ? data.sources : []);
-                    })
-                    .catch(() => setPolicySources([]))
-                    .finally(() => setLoadingPolicies(false));
-                }}
+                onClick={runSearch}
                 className="absolute right-2 top-1.5 px-3 py-1.5 text-xs rounded-lg bg-slate-800 text-white hover:bg-blue-600 transition-colors"
               >搜索</button>
             </div>
@@ -1310,39 +1377,38 @@ const PoliciesModule = () => {
               <p className="text-xs font-bold text-slate-400 uppercase mb-2 tracking-wider">系统指标</p>
               <div className="text-xs text-slate-600 space-y-1">
                 <div>会话数: {metrics?.sessions ?? '-'}</div>
-                <div>平均延迟(ms): {metrics?.avg_latency_ms ?? '-'}</div>
-                <div>错误率: {metrics?.error_rate ?? '-'}</div>
+                <div>平均延迟(ms): {metrics?.avg_latency_ms != null ? Math.round(metrics.avg_latency_ms) : '-'}</div>
+                <div>错误率: {metrics?.error_rate != null ? `${(metrics.error_rate * 100).toFixed(1)}%` : '-'}</div>
               </div>
             </div>
           </div>
 
-          {/* 标签过滤器 */}
-          <div className="flex gap-2">
-            {['全部', '国家级', '省市级', '汽车', '家电'].map((tab, i) => (
-              <button key={i} className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                i === 0 ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}>
-                {tab}
+          {/* 标签过滤器（真实过滤） */}
+          <div className="flex flex-wrap gap-2 mt-4">
+            {POLICY_CATEGORIES.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setCategory(tab.id)}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
+                  category === tab.id ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {tab.label}
               </button>
             ))}
+            {searchHits !== null && (
+              <button
+                onClick={() => { setSearchHits(null); setKeyword(''); }}
+                className="px-4 py-1.5 rounded-full text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+              >
+                清除搜索（{searchHits.length} 条命中）
+              </button>
+            )}
           </div>
         </div>
-        
-        {policySources.length > 0 && (
-          <div className="p-6">
-            <h4 className="text-sm font-bold text-slate-700 mb-3">搜索结果{loadingPolicies ? '（加载中...）' : ''}</h4>
-            <div className="space-y-2">
-              {policySources.map((s, i) => (
-                <div key={i} className="p-4 rounded-xl bg-white border border-slate-100 flex items-center justify-between">
-                  <div className="text-sm text-slate-700">{i + 1}. {s.source}</div>
-                  <div className="text-xs text-slate-400">相关度 {Math.round(((s.similarity || 0) * 1000)) / 10}%</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+
         {batchResults.length > 0 && (
-          <div className="p-6">
+          <div className="p-6 border-b border-slate-100">
             <h4 className="text-sm font-bold text-slate-700 mb-3">批量咨询结果</h4>
             <div className="space-y-3">
               {batchResults.map((r, i) => (
@@ -1355,10 +1421,12 @@ const PoliciesModule = () => {
           </div>
         )}
         <div className="divide-y divide-slate-50">
-          {policySources.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500">暂无政策数据，请点击上方“搜索”或在后端重建知识库。</div>
+          {displayed.length === 0 ? (
+            <div className="p-6 text-sm text-slate-500">
+              {loadingPolicies ? '加载中...' : '暂无匹配的政策文件。'}
+            </div>
           ) : (
-            policySources.map((s, i) => (
+            displayed.map((s, i) => (
               <div key={i} className="p-6 hover:bg-blue-50/30 transition-all cursor-pointer group flex items-start gap-4">
                 <div className="mt-1">
                   <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold bg-blue-50 text-blue-600">
@@ -1370,10 +1438,14 @@ const PoliciesModule = () => {
                     <h3 className="font-bold text-slate-700 text-base group-hover:text-blue-600 transition-colors">
                       {s.source}
                     </h3>
-                    <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded">相似度 {Math.round(((s.similarity || 0) * 1000)) / 10}%</span>
+                    {s.similarity != null && (
+                      <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded">
+                        相关度 {Math.round((s.similarity || 0) * 1000) / 10}%
+                      </span>
+                    )}
                   </div>
                   {s.snippet && (
-                    <p className="text-xs text-slate-500 mt-1">{s.snippet}</p>
+                    <p className="text-xs text-slate-500 mt-1 line-clamp-3">{s.snippet}</p>
                   )}
                 </div>
                 <div className="self-center opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-[-10px] group-hover:translate-x-0">

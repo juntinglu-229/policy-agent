@@ -20,28 +20,37 @@ _POLICY_KEYWORDS = {
     "冰箱", "洗衣机", "空调", "平板", "消费券", "活动",
 }
 
-# ── L2 意图正则表 ────────────────────────────────────────────
+# ── L2 意图正则表（正则, 权重）──────────────────────────────
+# 权重用于解决跨意图歧义，例如「15000元预算，想买冰箱和手机，哪种方案补贴最多」
+# 同时命中 CALCULATION(\d+元) 与 RECOMMENDATION(预算/方案) —— 预算权重更高。
 _INTENT_PATTERNS = {
     "CALCULATION": [
-        r"补贴.*多少钱", r"能.*补.*多少", r"最[高多].*补贴",
-        r"\d+元", r"计算", r"测算",
+        (r"补贴.*多少钱", 1), (r"能.{0,4}补.{0,4}多少", 1),
+        (r"计算", 1), (r"测算", 1), (r"\d+元", 1),
     ],
     "DATA_QUERY": [
-        r"型号", r"品牌", r"参数", r"哪些.*可以",
-        r"支持.*品牌", r"适用.*产品",
+        (r"型号", 1), (r"品牌", 1), (r"参数", 1),
+        (r"支持.*品牌", 1), (r"适用.*产品", 1),
     ],
     "RECOMMENDATION": [
-        r"推荐", r"建议", r"最[优好]", r"怎么.*划算",
-        r"选.*还是", r"方案",
+        (r"推荐", 1), (r"建议", 1), (r"最[优好]", 1), (r"方案", 1),
+        (r"预算", 3), (r"选.*还是", 1),
+        (r"(怎么|如何).{0,4}(买|选|搭配)", 2),
     ],
     "COMPLEX": [
-        r"对比", r"区别", r"比较", r".*和.*有什么",
-        r"不同.*政策",
+        (r"对比", 1), (r"区别", 1), (r"比较", 1), (r"不同", 1),
+        (r"变化", 1), (r"差异", 1), (r"有什么", 1),
+        (r"同时使用|同时享受|叠加|一起用", 2),
     ],
     "POLICY_QA": [
-        r"补贴标准", r"标准", r"细则", r"如何.*申请",
-        r"流程", r"条件", r"范围", r"什么.*时候",
-        r"在哪", r"怎么.*办",
+        (r"补贴标准", 1), (r"标准", 1), (r"细则", 1),
+        (r"如何", 1), (r"怎么", 1), (r"流程", 1), (r"条件", 1),
+        (r"范围", 1), (r"什么时候", 1), (r"在哪", 1),
+        (r"上限", 1), (r"比例", 1), (r"是什么", 1), (r"目标", 1),
+        (r"哪些", 1), (r"包含", 1), (r"材料", 1), (r"是否", 1),
+        (r"多久", 1), (r"截止", 1), (r"限制", 1),
+        (r"多少补贴", 1), (r"需要.*吗|要不要|可以.*吗", 1),
+        (r"最高.{0,6}(多少|补贴|补)", 2),
     ],
 }
 
@@ -105,10 +114,19 @@ def intent_node(state: AgentState) -> dict:
 # ── 内部函数 ─────────────────────────────────────────────────
 
 def _l2_routing(question: str) -> Tuple[str, float]:
-    """正则打分 → 返回 (intent_type, confidence)"""
-    scores: dict[str, int] = {}
+    """正则加权打分 → 返回 (intent_type, confidence)
+
+    置信度公式（修订）：单条命中 = 0.45，之后每多 1 分 +0.15，上限 0.95。
+      0 hits → LLM 兜底（走 _llm_routing）
+      1 hit  → 0.45（≥ 阈值 0.4，不再被误丢进 fallback）
+      2 hits → 0.60（与旧断言「推荐最划算的方案」=0.6 兼容）
+      3 hits → 0.75 / 4 hits → 0.90 / ≥5 → 0.95
+    """
+    scores: dict[str, float] = {}
     for intent, patterns in _INTENT_PATTERNS.items():
-        scores[intent] = sum(1 for p in patterns if re.search(p, question))
+        scores[intent] = sum(
+            (w if re.search(p, question) else 0) for p, w in patterns
+        )
 
     max_score = max(scores.values())
     if max_score == 0:
@@ -116,9 +134,9 @@ def _l2_routing(question: str) -> Tuple[str, float]:
         return _llm_routing(question)
 
     best = max(scores, key=scores.get)  # type: ignore[arg-type]
-    # 置信度：每多一条命中加 0.3，最高 0.95（给 LLM 兜底留余地）
-    confidence = min(max_score * 0.3, 0.95)
-    return best, confidence
+    # 置信度：0.45 + 0.15*(score-1)，避免 1 命中掉到阈值 0.4 以下
+    confidence = min(0.45 + 0.15 * (max_score - 1), 0.95)
+    return best, round(confidence, 3)
 
 
 def _llm_relevance_check(question: str) -> bool:

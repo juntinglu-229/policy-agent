@@ -226,6 +226,16 @@ class PolicyAgent:
                     # 工具失败降级到检索
                     yield {"type": "retrieval", "message": "工具未命中，转为检索..."}
                     state.update(retrieve_node(state))
+            elif intent == "COMPLEX":
+                # 复杂对比类：走 Plan-and-Execute（Planner→子检索→Synthesizer）
+                yield {"type": "planning", "message": "正在拆解复杂问题..."}
+                from nodes.plan_execute_node import plan_and_execute_node
+                state.update(plan_and_execute_node(state))
+                # 非流式答案按整块吐出，前端 chunk 累积逻辑可直接兼容
+                if state.get("answer"):
+                    yield {"type": "chunk", "content": state["answer"]}
+                yield {"type": "complete", "result": self._finalize(state, question, start)}
+                return
             else:
                 yield {"type": "retrieval", "message": "正在检索政策..."}
                 # Query Rewrite（检索类先改写）
@@ -244,7 +254,17 @@ class PolicyAgent:
                 yield {"type": "chunk", "content": chunk}
 
             state["answer"] = "".join(answer_parts)
-            state["confidence"] = state.get("confidence", 0.0) or 0.85
+
+            # 流式路径没有走 generate_node/format_node，这里补齐
+            # sources：检索结果前 3 条（与 generate_node 保持一致）
+            if not state.get("sources") and state.get("retrieved_docs"):
+                state["sources"] = [
+                    {"source": d.get("source"), "content": d.get("content", "")[:200]}
+                    for d in state["retrieved_docs"][:3]
+                ]
+            # confidence：工具成功=1.0（tool_node 已设），检索类用 retrieve_node 计算的置信度；
+            # 不再用 `or 0.85` 这种假数字兜底
+            state["confidence"] = float(state.get("confidence") or 0.0)
 
             # ── 阶段4：完成 ──────────────────────────────────
             yield {"type": "complete", "result": self._finalize(state, question, start)}
