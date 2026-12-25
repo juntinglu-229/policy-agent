@@ -23,7 +23,9 @@ OPENAI_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.deepseek.com")
 OPENAI_MODEL = os.getenv("LLM_MODEL", "deepseek-chat")
 
 # ========== 向量模型配置 ==========
-EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # 轻量级英文模型，约80MB
+# 实际用法见 bge_embeddings.py：BAAI/bge-small-zh-v1.5（512 维，中文语义检索）
+# 模型缓存目录由环境变量 HF_HOME / HF_ENDPOINT 控制，见 README
+EMBEDDING_MODEL = "BAAI/bge-small-zh-v1.5"
 
 # ========== 知识库配置 ==========
 DOCS_DIR = "./市级消费活动政策"  # 文档目录
@@ -36,7 +38,7 @@ CHUNK_OVERLAP = 100  # 切片重叠
 
 # ========== 检索配置(性能优化) ==========
 TOP_K = 10  # 初次检索数量(从15降低到10)
-RERANK_TOP_K = 5  # 重排序后保留数量(从10降低到5)
+RERANK_TOP_K = 5  # 融合后保留给 LLM 的文档数
 SIMILARITY_THRESHOLD = 0.6  # 相似度阈值(从0.5提高到0.6)
 
 # ========== 双层意图识别配置 ==========
@@ -55,7 +57,6 @@ INTENT_TYPES = {
 # ========== 工具链配置 ==========
 ENABLE_CALCULATOR = True  # 启用精确计算工具
 ENABLE_RECOMMENDER = True  # 启用智能推荐
-ENABLE_MULTI_AGENT = True  # 启用多Agent协作
 
 # ========== 输出格式化配置 ==========
 OUTPUT_FORMAT = {
@@ -65,9 +66,11 @@ OUTPUT_FORMAT = {
     "structured_output": True  # 结构化输出
 }
 
-# ========== Reranker配置 ==========
-USE_RERANKER = True  # 启用重排序
-RERANKER_MODEL = "cross-encoder"  # 重排序模型类型
+# ========== 检索融合配置 ==========
+# 当前主链路：BGE 向量 + BM25 关键词 → Weighted RRF（见 nodes/retrieve_node.py）
+# 英文 CrossEncoder 重排对中文有负作用，已不接入主链路
+RRF_W_VEC = 2.0
+RRF_W_BM25 = 1.0
 
 # ========== 拒绝机制配置 ==========
 REJECTION_KEYWORDS = [

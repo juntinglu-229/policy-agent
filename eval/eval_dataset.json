@@ -610,5 +610,84 @@
     ],
     "expected_contains": "补贴",
     "difficulty": "hard"
+  },
+  {
+    "id": "qa_041",
+    "question": "济南市居家适老化改造补贴的产品品牌和规格型号需要满足什么要求？",
+    "intent": "DATA_QUERY",
+    "source_files": [
+      "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf"
+    ],
+    "expected_keywords": [
+      "品牌",
+      "规格",
+      "型号",
+      "产品清单"
+    ],
+    "expected_contains": "品牌",
+    "difficulty": "medium"
+  },
+  {
+    "id": "qa_042",
+    "question": "济南市家电以旧换新补贴支持哪些品牌？",
+    "intent": "DATA_QUERY",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "品牌",
+      "销售企业",
+      "参与"
+    ],
+    "expected_contains": "品牌",
+    "difficulty": "medium"
+  },
+  {
+    "id": "qa_043",
+    "question": "济南市手机购新补贴适用哪些手机型号和价格区间？",
+    "intent": "DATA_QUERY",
+    "source_files": [
+      "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "手机",
+      "型号",
+      "价格",
+      "6000"
+    ],
+    "expected_contains": "手机",
+    "difficulty": "medium"
+  },
+  {
+    "id": "qa_044",
+    "question": "参与济南市家电以旧换新补贴活动的销售企业需要具备什么条件？",
+    "intent": "DATA_QUERY",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "销售企业",
+      "参与",
+      "条件",
+      "名单"
+    ],
+    "expected_contains": "企业",
+    "difficulty": "medium"
+  },
+  {
+    "id": "qa_045",
+    "question": "济南市家电以旧换新补贴适用哪些产品品类和能效等级？",
+    "intent": "DATA_QUERY",
+    "source_files": [
+      "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+    ],
+    "expected_keywords": [
+      "品类",
+      "能效",
+      "等级",
+      "补贴范围"
+    ],
+    "expected_contains": "能效",
+    "difficulty": "medium"
   }
 ]

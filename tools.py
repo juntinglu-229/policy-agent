@@ -257,9 +257,14 @@ class RecommendationEngine:
             {"name": "平板", "price": 2500, "type": "数码", "category": "平板", "priority": 0.85, "brand": "iPad"},
         ]
         
-        # 根据需求过滤
+        # 根据需求过滤（支持大类名："家电"→全部家电，"数码"→全部数码）
         if needs:
-            products = [p for p in products if p["name"] in needs]
+            expanded = set(needs)
+            if "家电" in needs:
+                expanded |= {"冰箱", "洗衣机", "电视", "空调", "热水器"}
+            if "数码" in needs:
+                expanded |= {"手机", "平板"}
+            products = [p for p in products if p["name"] in expanded]
         
         if not products:
             return {"selected_products": [], "total_price": 0, "total_subsidy": 0, 
@@ -291,24 +296,30 @@ class RecommendationEngine:
                     "final_cost": 0, "utilization_rate": 0, "algorithm_used": "dp", 
                     "is_optimal": True, "message": "无合适产品"}
         
-        # 动态规划(优化:滚动数组,空间O(W))，使用综合得分
-        n = len(products)
+        # 动态规划(分组背包)：政策规定"每人每类可补贴1件"，所以同一品类最多选1个SKU
+        # 把产品按 name 分组，组内最多选1件 → 分组背包，避免"3台冰箱"这种重复
+        groups: Dict[str, List[dict]] = {}
+        for p in products:
+            groups.setdefault(p["name"], []).append(p)
+
         W = int(budget)
-        
-        # 使用一维滚动数组
         dp = [0] * (W + 1)
         parent = [[] for _ in range(W + 1)]  # 记录选中的产品索引
-        
-        for i in range(n):
-            price = int(products[i]["price"])
-            score = int(products[i]["score"])  # 使用综合得分而非单纯补贴
-            
-            # 从后往前遍历(避免重复选择)
-            for w in range(W, price - 1, -1):
-                if dp[w - price] + score > dp[w]:
-                    dp[w] = dp[w - price] + score
-                    parent[w] = parent[w - price] + [i]
-        
+
+        for name, group in groups.items():
+            # 分组背包：先复制上一轮状态，再对组内每个选项更新
+            prev_dp = dp[:]
+            prev_parent = [list(x) for x in parent]
+            for g in group:
+                idx = products.index(g)
+                price = int(g["price"])
+                score = int(g["score"])
+                for w in range(W, price - 1, -1):
+                    cand = prev_dp[w - price] + score
+                    if cand > dp[w]:
+                        dp[w] = cand
+                        parent[w] = prev_parent[w - price] + [idx]
+
         # 提取选中的产品
         selected_indices = parent[W]
         selected = [products[i] for i in selected_indices]

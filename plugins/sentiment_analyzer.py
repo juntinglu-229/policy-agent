@@ -7,7 +7,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from plugin_manager import PluginBase
 from typing import Dict, Any
-import random
 
 
 class Plugin(PluginBase):
@@ -52,38 +51,16 @@ class Plugin(PluginBase):
         reviews = context.get("reviews", [])
         product = context.get("product", "未知产品")
         
-        # 如果没有提供评论，则生成模拟数据
+        # 没有评论数据时明确返回"无数据"，不编造统计结果
         if not reviews:
-            # 模拟情感分析结果
-            positive = round(random.uniform(0.6, 0.9), 2)
-            negative = round(random.uniform(0.05, 0.2), 2)
-            neutral = round(1.0 - positive - negative, 2)
-            
-            # 确保数值有效
-            if neutral < 0:
-                neutral = 0.0
-                remaining = 1.0 - negative
-                positive = round(remaining, 2)
-            
-            total_reviews = random.randint(50, 500)
-            
-            # 生成示例评论
-            sample_positive = f"{product}质量很好，性价比高，非常满意！"
-            sample_negative = f"{product}使用体验一般，有些小问题。"
-            sample_neutral = f"{product}还可以吧，没什么特别的。"
-            
             return {
-                "status": "success",
-                "positive": positive,
-                "negative": negative,
-                "neutral": neutral,
-                "total_reviews": total_reviews,
-                "sample_reviews": {
-                    "positive": sample_positive,
-                    "negative": sample_negative,
-                    "neutral": sample_neutral
-                },
-                "product": product
+                "status": "no_data",
+                "message": "未提供评论数据，无法分析情感倾向。请传入 reviews 列表。",
+                "positive": None,
+                "negative": None,
+                "neutral": None,
+                "total_reviews": 0,
+                "product": product,
             }
         
         # 如果提供了评论，则进行简单的情感分析

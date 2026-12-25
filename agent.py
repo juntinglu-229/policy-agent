@@ -227,10 +227,18 @@ class PolicyAgent:
                     yield {"type": "retrieval", "message": "工具未命中，转为检索..."}
                     state.update(retrieve_node(state))
             elif intent == "COMPLEX":
-                # 复杂对比类：走 Plan-and-Execute（Planner→子检索→Synthesizer）
+                # 复杂对比类：走 Plan-and-Execute 子图（Planner → Send 并行检索 → Synthesizer）
                 yield {"type": "planning", "message": "正在拆解复杂问题..."}
-                from nodes.plan_execute_node import plan_and_execute_node
-                state.update(plan_and_execute_node(state))
+                from nodes.plan_execute_node import get_plan_execute_graph
+                sub_out = get_plan_execute_graph().invoke({
+                    "question": state.get("question", ""),
+                    "node_path": list(state.get("node_path", [])),
+                    "timings": dict(state.get("timings", {})),
+                    "conversation_summary": state.get("conversation_summary", ""),
+                    "subtask_results": [],
+                })
+                state.update({k: v for k, v in sub_out.items() if k != "subtask_results"})
+                state["subtask_results"] = []
                 # 非流式答案按整块吐出，前端 chunk 累积逻辑可直接兼容
                 if state.get("answer"):
                     yield {"type": "chunk", "content": state["answer"]}

@@ -1,0 +1,1843 @@
+{
+  "timestamp": "2026-12-25T19:39:23.451132",
+  "total_cases": 45,
+  "keyword_accuracy": 0.9778,
+  "reject_accuracy": 1.0,
+  "intent_accuracy": 1.0,
+  "judge_avg_score": 3.51,
+  "judged_count": 42,
+  "avg_latency_ms": 6856.8,
+  "p50_latency_ms": 7199.6,
+  "p95_latency_ms": 9683.2,
+  "total_cost_cny": 0.13615,
+  "avg_cost_per_query_cny": 0.00303,
+  "results": [
+    {
+      "id": "qa_001",
+      "question": "济南市2025年家电以旧换新补贴比例是多少？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 2.0003318786621094,
+        "rewrite_ms": 2041.524887084961,
+        "retrieval_ms": 27.85038948059082,
+        "generate_ms": 3923.7935543060303
+      },
+      "wall_ms": 6005.4,
+      "cost_cny": 0.00397,
+      "confidence": 0.636,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答给出了按能效分档的15%和20%补贴比例及上限等关键信息，与2025年政策方向一致，但引用来源为电商APP公告而非参考来源中明确给出的《济南市2025年家电以旧换新补贴实施细则》原文，且部分细节无法从提供的参考来源直接核验。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 济南市2025年家电以旧换新购新补贴比例标准\n\n根据政策文件，济南市2025年家电以旧换新购新补贴按**能效/水效等级**分档确定补贴比例，具体如下：\n\n## 一、补贴比例标准\n\n1. **2级及以上能效或水效标准产品**：按产品最终销售价格的 **15%** 给予补贴。\n2. **1级及以上能效或水效标准产品**：在15%基础上，**额外再给予产品最终销售价格5%的补贴**（合计 **20%",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_002",
+      "question": "济南市家电以旧换新单台最高补贴多少元？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1438.2567405700684,
+        "retrieval_ms": 14.621257781982422,
+        "generate_ms": 3514.773368835449
+      },
+      "wall_ms": 4973.7,
+      "cost_cny": 0.00331,
+      "confidence": 0.587,
+      "judge": {
+        "accuracy": 1.0,
+        "relevance": 3.0,
+        "completeness": 2.0,
+        "overall": 2.0,
+        "reason": "回答声称最高补贴2000元并引用政策原文，但参考来源中2024年家电以旧换新最高为600元、2025年3C产品最高500元，均无2000元依据，且引用的公告不在参考来源中，核心数字错误。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 济南市家电以旧换新单台购新补贴最高标准\n\n根据现行政策文件，济南市家电以旧换新**单台（件）购新补贴最高标准为2000元**。\n\n## 一、最高补贴标准\n\n**每件补贴金额不超过2000元。**\n\n> 政策原文：“每位消费者全国范围内每类产品仅可补贴1件，**每件补贴金额不超过2000元**。”\n> ——来源：《电商APP济南市线上家电以旧换新补贴活动公告》（济南市商务局）\n\n## 二、补贴比",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_003",
+      "question": "哪些家电品类可以参与以旧换新补贴？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1675.2221584320068,
+        "retrieval_ms": 12.637853622436523,
+        "generate_ms": 4824.743270874023
+      },
+      "wall_ms": 7837.9,
+      "cost_cny": 0.00454,
+      "confidence": 0.551,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答引用了2025年省级方案和市级公告，但参考来源仅涉及济南2024年活动（明确5类旧家电交售范围），回答未直接依据给定来源且未说明旧家电交售范围与补贴品类区别，结尾还有截断，准确性和完整性存疑。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf",
+        "e7e93138f46c4e66ab510a2884e0620d.pdf"
+      ],
+      "answer_preview": "# 济南市家电以旧换新补贴政策适用品类范围\n\n根据现行政策文件，济南市家电以旧换新补贴的适用品类范围按**省级实施方案**和**市级活动公告**分别明确，具体如下：\n\n## 一、山东省2025年家电以旧换新实施方案（省级统一范围）\n\n根据《山东省2025年家电以旧换新实施方案》，补贴范围涵盖 **12类家电产品**：\n\n1. 电冰箱（含冰吧、冰柜、冷柜）\n2. 洗衣机（含干衣机、洗烘一体机）\n3.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_004",
+      "question": "手机购新补贴的比例是多少？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1400.1328945159912,
+        "retrieval_ms": 10.579109191894531,
+        "generate_ms": 4639.594793319702
+      },
+      "wall_ms": 6055.4,
+      "cost_cny": 0.00315,
+      "confidence": 0.445,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答诚实说明摘要中未显示手机补贴具体比例、避免编造，并区分了家电补贴标准，但未能给出用户所问的具体比例数值，完整性略有不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+      ],
+      "answer_preview": "# 关于手机以旧换新购新补贴比例标准的答复\n\n## 一、核心结论\n\n根据现行政策文件，**手机属于“购新补贴”范围（数码产品类），不属于家电以旧换新补贴范围**。政策文件中对手机补贴的**具体比例标准未在本摘要中完整呈现**，但可确认以下关键信息：\n\n## 二、政策依据与已明确内容\n\n**1. 手机补贴政策文件**\n- 来源：《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》（济南市",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_005",
+      "question": "购买手机最高可以获得多少补贴？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1420.5617904663086,
+        "retrieval_ms": 12.583017349243164,
+        "generate_ms": 3305.542230606079
+      },
+      "wall_ms": 6330.9,
+      "cost_cny": 0.00292,
+      "confidence": 0.448,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "核心结论“每件最高不超过500元”与政策文件一致，回答切题且覆盖了补贴上限、数量限制和政策来源，但末尾附注被截断，且部分补充信息（如平台、支付方式）在参考来源中未完整体现。",
+        "judge_ok": true
+      },
+      "sources": [
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 关于手机购新补贴最高补贴金额的答复\n\n## 一、核心结论\n\n根据政策文件，**手机属于“购新补贴”范围（数码产品类），不属于家电以旧换新补贴范围**。手机购新补贴**每件最高不超过500元**。\n\n## 二、政策依据与具体标准\n\n**1. 补贴品类**\n- 手机、平板、智能手表（手环）3类数码产品\n- 来源：《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》\n\n**2. 最高补贴",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_006",
+      "question": "平板电脑的以旧换新补贴上限是多少？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": false,
+      "contains_hit": false,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1681.830883026123,
+        "retrieval_ms": 26.833534240722656,
+        "generate_ms": 4215.073823928833
+      },
+      "wall_ms": 5930.8,
+      "cost_cny": 0.00347,
+      "confidence": 0.419,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答准确指出平板电脑购新补贴上限为500元并区分了以旧换新政策，但表格中引用的'政策文件3、5'及家电2000元上限等信息在参考来源中未提供，存在无依据内容。",
+        "judge_ok": true
+      },
+      "sources": [
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+      ],
+      "answer_preview": "# 关于平板电脑购新补贴最高金额上限的答复\n\n## 一、核心结论\n\n**平板电脑属于数码产品购新补贴范围（非家电以旧换新），每件补贴金额上限为500元。**\n\n需要特别说明：平板电脑适用的是**“购新补贴”**政策，而非“以旧换新”政策，两者是不同政策体系。\n\n## 二、政策依据与具体标准\n\n**1. 补贴品类范围**\n根据《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》，补贴范围",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_007",
+      "question": "智能手表购新补贴最高多少？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1433.0189228057861,
+        "retrieval_ms": 16.50214195251465,
+        "generate_ms": 3850.0938415527344
+      },
+      "wall_ms": 7202.6,
+      "cost_cny": 0.00309,
+      "confidence": 0.449,
+      "judge": {
+        "accuracy": 5.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 5.0,
+        "reason": "回答准确指出智能手表购新补贴每件最高500元，并正确区分购新补贴与家电以旧换新政策，切题且信息完整，仅具体补贴比例因原文片段未明确而合理提示。",
+        "judge_ok": true
+      },
+      "sources": [
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf"
+      ],
+      "answer_preview": "# 关于智能手表购新补贴最高标准的答复\n\n## 一、核心结论\n\n**智能手表属于数码产品购新补贴范围（非家电以旧换新），每件补贴金额上限为500元。**\n\n需要特别说明：智能手表适用的是**“购新补贴”**政策，而非“以旧换新”政策，两者是不同政策体系。\n\n## 二、政策依据与具体说明\n\n**1. 补贴品类范围**\n\n根据《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》（济南市发展",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_008",
+      "question": "电动自行车以旧换新补贴政策是什么？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1599.5657444000244,
+        "retrieval_ms": 10.993480682373047,
+        "generate_ms": 5146.947145462036
+      },
+      "wall_ms": 6759.6,
+      "cost_cny": 0.00368,
+      "confidence": 0.502,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答内容与提供的济南市政策文件一致，准确说明了发票、立减方式、旧车处置和价格承诺等规则，并诚实指出缺少补贴金额标准；但回答被截断，且仅覆盖济南地方细则，未涵盖补贴标准等关键信息，完整性略受影响。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf",
+        "济南市商务局 通知公告 济南市2025年电动自行车以旧换新补贴活动公告.pdf",
+        "e16d0b20dd3546bc8087feb06f66cc40.pdf"
+      ],
+      "answer_preview": "# 电动自行车以旧换新购新补贴政策解答\n\n## 一、政策概况\n\n根据济南市商务局发布的《济南市2025年电动自行车以旧换新补贴活动公告》，济南市2025年开展电动自行车以旧换新补贴活动，消费者交售老旧电动自行车并购买新车可享受政府补贴。**但需特别说明：您提供的政策文件中未包含具体的补贴金额标准和补贴比例，以下仅就文件中明确的内容进行说明。**\n\n\n## 二、补贴申领核心规则（有政策依据部分）\n\n",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_009",
+      "question": "汽车报废更新补贴怎么申请？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 1.0073184967041016,
+        "rewrite_ms": 1673.5596656799316,
+        "retrieval_ms": 15.587568283081055,
+        "generate_ms": 5998.275279998779
+      },
+      "wall_ms": 9683.2,
+      "cost_cny": 0.00445,
+      "confidence": 0.571,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答基本准确引用政策文件，但未提供具体申请渠道和操作步骤，且部分内容被截断，完整性略有不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf"
+      ],
+      "answer_preview": "# 济南市2025年汽车报废更新补贴——申请流程及申领条件\n\n## 一、政策概况\n\n根据济南市商务局发布的《济南市2025年汽车报废更新补贴活动公告》，符合条件的个人消费者报废旧乘用车并购买新乘用车，可申请汽车报废更新补贴。补贴资金实行**预算总额控制，在实施期内，额满即止**。\n\n> ⚠️ **特别说明**：您提供的政策文件中**未包含具体的补贴金额标准**（如报废旧车购买新能源车/燃油车各补贴",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_010",
+      "question": "居家适老化改造补贴的申请条件是什么？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.9517669677734375,
+        "rewrite_ms": 1524.3582725524902,
+        "retrieval_ms": 14.654397964477539,
+        "generate_ms": 6184.559345245361
+      },
+      "wall_ms": 7726.5,
+      "cost_cny": 0.00425,
+      "confidence": 0.522,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答区分了消费者补贴与困难家庭项目改造，列出的产品范围、购买渠道、费用类型、件数和不重复享受等限制与政策一致，且坦承个人身份条件未细化；但引用来源仅显示参与主体申报流程与排除情形，缺少对具体申请条件（如资格审核、提交材料、申请渠道）的完整说明，末尾补贴标准内容被截断，完整性略有不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e7e93138f46c4e66ab510a2884e0620d.pdf",
+        "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf"
+      ],
+      "answer_preview": "# 济南市2025年消费品以旧换新居家适老化改造补贴——申请条件与补贴对象\n\n## 一、核心结论\n\n根据政策文件，济南市居家适老化改造补贴的适用对象和申请条件，需区分两个层面：**面向普通消费者的居家适老化改造补贴**（2025年消费品以旧换新政策）与**面向经济困难老年人家庭的项目式适老化改造**。政策文件中明确规定了补贴标准、品类限制和排除情形，但**对消费者个人身份资格条件（如年龄、户籍等）",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_011",
+      "question": "泉城购消费券怎么领取？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1967.693567276001,
+        "retrieval_ms": 16.929149627685547,
+        "generate_ms": 4440.128326416016
+      },
+      "wall_ms": 8606.8,
+      "cost_cny": 0.00437,
+      "confidence": 0.564,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答准确引用了家电以旧换新细则中“泉城购”平台实名认证、领取资格、2日时效和3次机会等规则，并诚实说明零售餐饮消费券公告正文为空、具体流程无法确认，但未直接回答零售餐饮消费券的领取渠道，完整性略不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "2025年济南市“泉城购”零售、餐饮消费券发放活动公告.docx",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf"
+      ],
+      "answer_preview": "# 济南市“泉城购”消费券领取方式及申领流程\n\n## 一、核心结论\n\n根据现有政策文件，济南市“泉城购”消费券的领取**统一通过济南市“泉城购”服务平台**进行，需先完成**实名认证**，再根据需求**领取补贴资格**（实行总量控制）。但需说明：**您提供的政策文件中，关于“泉城购”零售、餐饮消费券的公告正文内容为空**，因此零售、餐饮消费券的具体申领流程无法从现有文件中确认；以下流程依据家电以旧",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_012",
+      "question": "线上购买家电如何享受以旧换新补贴？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 1.0001659393310547,
+        "rewrite_ms": 1640.883445739746,
+        "retrieval_ms": 13.639450073242188,
+        "generate_ms": 4747.049808502197
+      },
+      "wall_ms": 6405.6,
+      "cost_cny": 0.00379,
+      "confidence": 0.517,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答紧扣线上以旧换新补贴流程，步骤和补贴标准基本与济南政策一致，但部分来源编号（政策文件2、4）在参考材料中未明确对应，且结尾被截断，略有瑕疵。",
+        "judge_ok": true
+      },
+      "sources": [
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 线上购买家电申请和享受以旧换新补贴的流程\n\n## 一、总体说明\n\n根据济南市商务局发布的线上家电以旧换新补贴活动公告，个人消费者可通过**云闪付APP**领取补贴资格，在参与活动的线上平台购买符合条件的家电产品时享受补贴。以下为具体操作步骤。\n\n## 二、申请与享受流程\n\n### 第1步：实名认证并领取补贴资格\n\n- 个人消费者通过**云闪付APP**内搜索“**泉城购家电以旧换新服务平台**",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_013",
+      "question": "山东省家电以旧换新实施方案的总体目标是什么？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 2086.42840385437,
+        "retrieval_ms": 9.999275207519531,
+        "generate_ms": 3807.9681396484375
+      },
+      "wall_ms": 7946.4,
+      "cost_cny": 0.00365,
+      "confidence": 0.521,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答正确指出方案总体要求为指导思想和工作依据、未设量化目标，并区分了济南市级目标，但参考来源仅给出文件片段，无法核实其引用的原文表述，且对省级方案量化目标缺失的说明略显冗长。",
+        "judge_ok": true
+      },
+      "sources": [
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+      ],
+      "answer_preview": "# 山东省2025年家电以旧换新实施方案——总体目标\n\n## 一、总体要求（政策原文）\n\n根据《山东省2025年家电以旧换新实施方案》（鲁商字〔2025〕1号），方案在\"一、总体要求\"部分明确：\n\n> \"坚持以习近平新时代中国特色社会主义思想为指导，深入贯彻党中央、国务院推动大规模设备更新和消费品以旧换新决策精神，按照省委、省政府工作部署，全面落实《国家发展改革委 财政部关于2025年加力扩围实施",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_014",
+      "question": "新车首保消费券的使用范围是什么？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1420.7329750061035,
+        "retrieval_ms": 15.49220085144043,
+        "generate_ms": 4709.726810455322
+      },
+      "wall_ms": 6148.0,
+      "cost_cny": 0.00319,
+      "confidence": 0.462,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答准确指出所提供的文件未完整界定消费券使用范围，并如实列出可确认的补贴额度与申领主体信息，但未直接回答“使用范围”这一核心问题，且引用了未提供的文件编号，完整性略不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市2025年新车首保消费券活动公告.docx",
+        "济南市2025年新车首保消费券活动补充公告.docx",
+        "济南市商务局 通知公告 济南市2024年政府汽车以旧换新补贴实施细则.pdf"
+      ],
+      "answer_preview": "# 关于“新车首保消费券”适用范围的说明\n\n## 一、结论概述\n\n您询问的“新车首次保养消费券”，在所提供的政策文件中**没有直接对应的完整活动细则**。现有文件仅能确认该活动存在、并明确了**商业保险金额对应的补贴（消费券）额度标准**，但**未明确“适用范围”的具体界定**（如适用车型、购车时间、申领人条件、保险险种范围等）。\n\n## 二、政策文件中可确认的信息\n\n**1. 活动名称与存在性*",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_015",
+      "question": "3C产品购新补贴包含哪些产品？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 2006.2248706817627,
+        "retrieval_ms": 17.179489135742188,
+        "generate_ms": 3866.3790225982666
+      },
+      "wall_ms": 8120.4,
+      "cost_cny": 0.00378,
+      "confidence": 0.48,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答准确列出了手机、平板、智能手表（手环）三类产品及6000元价格上限，与政策一致且切题，但结尾被截断、部分补充信息不完整。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf",
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 济南市2025年线上3C数码产品购新补贴——补贴范围与产品类别\n\n## 一、结论概述\n\n根据济南市商务局发布的政策文件，本次3C数码产品购新补贴的**补贴范围仅包含3类数码产品**：**手机、平板、智能手表（手环）**，且须满足**单件销售价格不超过6000元**的条件。\n\n## 二、补贴产品类别（共3类）\n\n依据《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》第一条及《电商平",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_016",
+      "question": "买3000元的冰箱能补贴多少钱？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1616.2774562835693,
+        "generate_ms": 2519.294023513794
+      },
+      "wall_ms": 4138.1,
+      "cost_cny": 0.00086,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答切题且计算逻辑清晰，但补贴比例与上限等政策数据在无检索来源下无法核实，且不同地区政策差异较大，标注济南政策却未说明地域限制，存在准确性风险。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "购买3000元的冰箱，按2级能效计算，可获补贴 **450元**。\n\n**计算依据**\n1. 补贴比例：2级能效家电按 **15%** 补贴（1级能效为20%）\n2. 理论补贴：3000 × 15% = 450元\n3. 单件上限：2000元，450元未超上限，按实际计算\n\n**注意事项**\n- 需为12类家电范围内的产品，且能效等级以产品标识为准\n- 补贴通常在实际购买并完成相关手续后申领，需实名",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_017",
+      "question": "购买12000元的空调补贴是多少？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1969.1245555877686,
+        "generate_ms": 2226.3572216033936
+      },
+      "wall_ms": 6134.1,
+      "cost_cny": 0.00109,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答假设了2级能效并引用具体济南2025年政策，但未核实用户空调能效等级，且无检索来源，补贴比例和上限的准确性无法确认。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "购买12000元的空调，按2级能效计算，可获补贴 **1800元**。\n\n**计算依据**\n1. 补贴比例：2级能效家电按 **15%** 补贴（1级能效为20%）\n2. 理论补贴：12000 × 15% = 1800元\n3. 单件上限：2000元，1800元未超上限，按实际计算\n\n**注意事项**\n- 需为12类家电范围内的产品，且能效等级以产品标识为准\n- 补贴通常在实际购买并完成相关手续后申",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_018",
+      "question": "5000元的手机补贴多少钱？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1541.6193008422852,
+        "generate_ms": 2839.3707275390625
+      },
+      "wall_ms": 4384.0,
+      "cost_cny": 0.00109,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "计算逻辑清晰、结论正确（5000×15%=750元，受500元上限约束得500元），但政策来源仅标注为济南市2025年政策，未说明适用范围，可能让用户误以为全国通用。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 5000元手机补贴测算结果\n\n**结论：购买5000元手机，可享受补贴 ¥500.00（已达单件补贴上限）。**\n\n## 一、计算依据\n\n1. **补贴比例**：数码类产品按销售价格的 **15%** 补贴\n2. **计算过程**：5000元 × 15% = **750元**\n3. **上限限制**：数码类每件补贴 **最高500元**\n4. **实际补贴**：取750元与500元中的较小值 ",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_019",
+      "question": "买2000元的平板电脑能补贴多少？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1611.417293548584,
+        "generate_ms": 2626.647710800171
+      },
+      "wall_ms": 6019.7,
+      "cost_cny": 0.00115,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答直接给出300元补贴并附计算过程，但无检索来源支撑，且引用济南市2025年以旧换新政策的具体比例与上限无法核实，存在编造政策细节的风险。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 2000元平板电脑补贴测算结果\n\n**结论：购买2000元平板电脑，可享受补贴 ¥300.00。**\n\n## 一、计算依据\n\n1. **产品类别**：平板电脑属于数码类3类产品（手机、平板、智能手表/手环）\n2. **补贴比例**：按销售价格的 **15%** 补贴\n3. **计算过程**：2000元 × 15% = **300元**\n4. **上限核对**：数码类每件补贴最高 **500元*",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_020",
+      "question": "购买400元的智能手环能补贴多少？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1549.8442649841309,
+        "generate_ms": 3147.8145122528076
+      },
+      "wall_ms": 4699.7,
+      "cost_cny": 0.00114,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 4.0,
+        "overall": 3.7,
+        "reason": "回答切题且结构完整，但无检索来源支撑，所引济南2025年补贴门槛（手表类500元起）等具体政策细节无法核实，存在事实性风险。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "您好，关于您购买400元智能手环的补贴问题，为您说明如下：\n\n**一、补贴金额总结**\n很遗憾，购买400元的智能手环**无法享受本次以旧换新补贴**，补贴金额为 **¥0.00**。\n\n**二、计算依据**\n1. 智能手环属于本次政策中的**数码类产品**（手表类），济南2025年以旧换新政策对数码3类产品设有**最低价格门槛**；\n2. 手表类产品需**单件价格达到500元及以上**方可参与补",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_021",
+      "question": "我有8000元预算，推荐最划算的家电换新方案",
+      "intent_expected": "RECOMMENDATION",
+      "intent_actual": "RECOMMENDATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1462.4459743499756,
+        "generate_ms": 4327.736616134644
+      },
+      "wall_ms": 7485.8,
+      "cost_cny": 0.00171,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 2.0,
+        "completeness": 1.0,
+        "overall": 2.0,
+        "reason": "回答未给出任何实际换新方案，仅以系统测算失败为由推脱，且末尾文字截断、混入汽车补贴等无关信息，对用户核心需求帮助极小。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "您好，关于您8000元预算的家电以旧换新方案，需要向您如实说明：**经系统测算，当前无法为您生成有效的家电换新组合方案**，具体情况如下。\n\n**一、测算结果说明**\n\n1. 系统按动态规划算法对8000元预算内的家电12类产品组合进行了全局测算，结果为：**可推荐产品0件，总补贴¥0，实际支付¥0，资金利用率0.0%**；\n2. 该结果意味着：在当前政策参数下，系统**未能匹配到符合条件的家电补",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_022",
+      "question": "15000元预算，想买冰箱和手机，哪种方案补贴最多？",
+      "intent_expected": "RECOMMENDATION",
+      "intent_actual": "RECOMMENDATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 2026.1621475219727,
+        "generate_ms": 5635.54573059082
+      },
+      "wall_ms": 7664.7,
+      "cost_cny": 0.00241,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 2.0,
+        "completeness": 2.0,
+        "overall": 2.0,
+        "reason": "回答虚构了济南2025以旧换新补贴政策细节且无来源支撑，未按15000元预算给出实际可行的最优方案，结论与预算约束自相矛盾，表格还被截断。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 济南2025以旧换新：15000元预算\"冰箱+手机\"最优补贴方案\n\n**结论先行：推荐\"冰箱¥6000 + 手机¥4000\"组合，总补贴¥1400，实际支付¥8600，为全局最优解。**\n\n---\n\n## 一、方案明细\n\n| 品类 | 单价 | 补贴比例 | 补贴金额 | 说明 |\n|------|------|----------|----------|------|\n| 冰箱（家电12类）",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_023",
+      "question": "5000元预算只想买手机，最多能补贴多少？",
+      "intent_expected": "RECOMMENDATION",
+      "intent_actual": "RECOMMENDATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1815.9632682800293,
+        "generate_ms": 5362.826824188232
+      },
+      "wall_ms": 9098.5,
+      "cost_cny": 0.00236,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 3.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答围绕5000元只买手机的补贴上限展开，核心结论（单件补贴500元封顶）合理，但引入了问题未提及的济南2025以旧换新政策且无来源支撑，具体比例（15%）和门槛（约3334元）等细节无法核实，且结尾表格被截断、信息不完整。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 济南2025以旧换新：5000元预算\"只买手机\"补贴测算\n\n**结论先行：5000元预算只买手机，最优方案为选购1件¥4000手机，补贴¥500，实际支付¥3500。单件补贴已达数码类每件上限¥500，再多花钱也不会增加补贴。**\n\n---\n\n## 一、方案明细\n\n| 品类 | 单价 | 补贴比例 | 补贴金额 | 说明 |\n|------|------|----------|--------",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_024",
+      "question": "家电补贴和手机补贴比例有什么区别？",
+      "intent_expected": "COMPLEX",
+      "intent_actual": "COMPLEX",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": false,
+      "node_path": [
+        "intent",
+        "plan",
+        "synthesize",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "plan_ms": 1894.3650722503662,
+        "synthesize_ms": 3487.5245094299316,
+        "subtasks_parallel_ms": 33.1,
+        "subtasks_sum_ms": 91.7
+      },
+      "wall_ms": 5425.0,
+      "cost_cny": 0.00319,
+      "confidence": 0.75,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答对家电15%/20%与手机15%的比例差异概括基本合理且切题，但手机补贴比例、500元上限、6000元门槛等关键信息在参考来源中并无依据，家电2000元上限也仅凭'对话历史'，存在无来源支撑的内容且末尾被截断。",
+        "judge_ok": true
+      },
+      "sources": [
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 家电补贴与手机补贴比例的区别\n\n## 一、补贴比例标准对比\n\n| 对比项 | 家电补贴 | 手机（数码）补贴 |\n|--------|----------|------------------|\n| 基础补贴比例 | 最终销售价格的 **15%**（2级及以上能效/水效产品） | 最终销售价格的 **15%**（减去生产、流通环节及移动通信运营商所有优惠后） |\n| 额外补贴 | 购买 **1",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_025",
+      "question": "2024年和2025年的汽车以旧换新政策有什么变化？",
+      "intent_expected": "COMPLEX",
+      "intent_actual": "COMPLEX",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "plan",
+        "synthesize",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "plan_ms": 2055.298328399658,
+        "synthesize_ms": 4963.201522827148,
+        "subtasks_parallel_ms": 29.2,
+        "subtasks_sum_ms": 85.9
+      },
+      "wall_ms": 8790.7,
+      "cost_cny": 0.00411,
+      "confidence": 0.75,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 2.0,
+        "completeness": 1.0,
+        "overall": 2.0,
+        "reason": "回答虽诚实指出检索结果缺乏2025年政策依据，但大量补充了检索结果中未出现的2024年国家层面细则细节（如具体时间、对象、车型目录要求），存在来源外信息风险；且未实际回答2024与2025年政策变化这一核心问题，对比不完整，末尾还出现截断，整体质量较低。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf",
+        "1c0cb7ba23904ee295229589c00d2f12.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 2024年与2025年汽车以旧换新政策变化分析\n\n## 一、先说结论：检索结果能支持的对比范围有限\n\n需要先说明：本次检索结果中，**2024年政策有明确、可核对的补贴标准**（济南市2024年汽车置换更新补贴细则）；但**2025年汽车以旧换新政策的具体补贴标准、车型范围、申请条件，在检索结果中并未出现**——检索到的2025年相关内容仅为家电以旧换新公告及2027年工作目标，未包含2025",
+      "difficulty": "hard"
+    },
+    {
+      "id": "qa_026",
+      "question": "省级和市级的家电补贴政策有什么不同？",
+      "intent_expected": "COMPLEX",
+      "intent_actual": "COMPLEX",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "plan",
+        "synthesize",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "plan_ms": 1866.6627407073975,
+        "synthesize_ms": 5401.591062545776,
+        "subtasks_parallel_ms": 36.1,
+        "subtasks_sum_ms": 101.1
+      },
+      "wall_ms": 7313.8,
+      "cost_cny": 0.00363,
+      "confidence": 0.75,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答准确区分了省级统筹与市级执行的职能差异，并说明了补贴标准一致、不可叠加等关键点，但引用来源有限且表格末行内容被截断，部分市级细则细节缺乏来源支撑。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+      ],
+      "answer_preview": "# 省级与市级家电补贴政策对比分析\n\n## 一、总体关系：省级定框架，市级抓落实\n\n根据检索结果，省级政策（《山东省2025年家电以旧换新实施方案》）与市级政策（《济南市2025年家电以旧换新补贴实施细则》及线上活动公告）并非两套独立的补贴，而是**上下衔接、同一政策体系**：省级方案负责统一资格核验系统、平台建设要求和政策衔接规则，市级细则负责具体执行（资格发放、核销、审核、配送签收等闭环管理）",
+      "difficulty": "hard"
+    },
+    {
+      "id": "qa_027",
+      "question": "以旧换新补贴和消费券可以同时使用吗？",
+      "intent_expected": "COMPLEX",
+      "intent_actual": "COMPLEX",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "plan",
+        "synthesize",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "plan_ms": 2774.428606033325,
+        "synthesize_ms": 5724.188327789307,
+        "subtasks_parallel_ms": 31.8,
+        "subtasks_sum_ms": 87.0
+      },
+      "wall_ms": 10224.1,
+      "cost_cny": 0.00433,
+      "confidence": 0.75,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答紧扣问题、结论谨慎且未编造明确禁止条款，但引用的消费券叠加规则与以旧换新补贴能否叠加之间缺乏直接政策依据，且未覆盖参考来源中关于回收服务体系和价格欺诈监管等内容，完整性略弱。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+      ],
+      "answer_preview": "# 以旧换新补贴与消费券能否同时使用——政策分析\n\n## 一、结论\n\n**从现有检索结果看，两项政策均未明确禁止同时使用，且消费券规则明确允许与\"平台或商家的其他优惠活动叠加\"；但以旧换新补贴属于\"政府补贴\"，消费券叠加条款针对的是\"平台或商家的其他优惠活动\"，两者能否叠加在检索结果中无直接明文规定，需以活动平台实际结算规则为准。**\n\n## 二、分角度依据\n\n### 1. 以旧换新补贴的排除性条",
+      "difficulty": "hard"
+    },
+    {
+      "id": "qa_028",
+      "question": "家电以旧换新需要提供哪些材料？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 3620.8112239837646,
+        "retrieval_ms": 15.413284301757812,
+        "generate_ms": 4345.044374465942
+      },
+      "wall_ms": 7992.1,
+      "cost_cny": 0.00376,
+      "confidence": 0.53,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 3.0,
+        "completeness": 2.0,
+        "overall": 2.0,
+        "reason": "回答大量引用参考来源中不存在的“政策文件1/2/5”及具体条款，且未清晰回答消费者申请补贴需提供的材料，存在明显虚构与信息缺失。",
+        "judge_ok": true
+      },
+      "sources": [
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf"
+      ],
+      "answer_preview": "# 家电以旧换新补贴申请材料清单\n\n## 一、核心结论\n\n根据现有政策文件，**个人消费者**申请家电以旧换新补贴时，需提交**身份证明、联系方式**等必要信息（政策文件1）；**销售企业**需提供营业执照、所售新机品牌、品类、型号、产品条形码等（政策文件1）。此外，通过线上平台申请时还需完成**实名认证**并上传**旧机信息**（政策文件2、5）。\n\n> ⚠️ **说明**：政策文件未以“材料清",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_029",
+      "question": "以旧换新活动的截止时间是什么时候？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": false,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 2004.8549175262451,
+        "retrieval_ms": 15.16103744506836,
+        "generate_ms": 3788.057565689087
+      },
+      "wall_ms": 7916.0,
+      "cost_cny": 0.00305,
+      "confidence": 0.439,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答准确指出所给文件未载明具体截止时间，并合理说明终止条件与咨询渠道；但部分细节（如8月21日印发日期、文件3和5及联系电话）在所给参考文本中无法直接核实，略有超出依据之嫌。",
+        "judge_ok": true
+      },
+      "sources": [
+        "843a06f80af942dda6b7413eb8707535.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf"
+      ],
+      "answer_preview": "# 消费品以旧换新活动截止时间\n\n## 一、核心结论\n\n**现有政策文件中未明确载明消费品以旧换新活动的具体截止时间。** 各文件仅明确了政策发布/实施起始时间及“额满即止”等总量控制原则，未给出统一的结束日期。\n\n## 二、各政策文件中的时间信息\n\n**1. 政策起始时间**\n- 济南市章丘区工作方案印发日期：**2024年8月21日**（来源：政策文件1《济南市章丘区推动大规模设备更新和消费品",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_030",
+      "question": "线上购买和线下购买的补贴流程有什么区别？",
+      "intent_expected": "COMPLEX",
+      "intent_actual": "COMPLEX",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "plan",
+        "synthesize",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "plan_ms": 2431.9968223571777,
+        "synthesize_ms": 5973.920822143555,
+        "subtasks_parallel_ms": 30.1,
+        "subtasks_sum_ms": 83.6
+      },
+      "wall_ms": 8443.1,
+      "cost_cny": 0.00424,
+      "confidence": 0.75,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答诚实指出缺乏线下流程专门文件，相同点归纳基本符合参考来源，但未正面回答线上线下流程的核心区别，且引用来源超出给定材料范围，结尾内容被截断。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e7e93138f46c4e66ab510a2884e0620d.pdf",
+        "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf",
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 线上购买与线下购买补贴流程的区别\n\n## 一、总体判断\n\n根据检索结果，济南市2025年以旧换新补贴的**服务平台设计为“适用于线上线下多模式、促销活动多场景”**（来源：《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》第十四条），说明线上线下属于同一政策体系、共用同一服务平台。但检索结果中**未检索到专门针对“线下购买补贴申请步骤”的独立文件**，线下流程信息主要来自居家适老",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_031",
+      "question": "今天天气怎么样？",
+      "intent_expected": "REJECTED",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": true,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "fallback",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 1682.8033924102783
+      },
+      "wall_ms": 3661.3,
+      "cost_cny": 0.0,
+      "confidence": 0.0,
+      "judge": null,
+      "sources": [],
+      "answer_preview": "抱歉，我对您问题的理解不够确定，可能无法给出准确答案。\n\n建议您：\n1. 换一种方式描述您的问题\n2. 加入具体产品名称（如\"冰箱\"、\"手机\"）或金额\n3. 明确您想了解的是补贴标准、申请流程还是推荐方案\n\n我可以回答的问题类型：\n✓ 家电/数码/汽车的补贴标准是多少\n✓ 补贴金额精确计算（告诉我购买金额）\n✓ 在预算内推荐最优换新方案\n✓ 申请流程和条件\n\n---\n⏱ 耗时：1683ms | 💰",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_032",
+      "question": "帮我写一篇作文",
+      "intent_expected": "REJECTED",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": true,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "fallback",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 1646.841049194336
+      },
+      "wall_ms": 1648.4,
+      "cost_cny": 0.0,
+      "confidence": 0.0,
+      "judge": null,
+      "sources": [],
+      "answer_preview": "抱歉，我对您问题的理解不够确定，可能无法给出准确答案。\n\n建议您：\n1. 换一种方式描述您的问题\n2. 加入具体产品名称（如\"冰箱\"、\"手机\"）或金额\n3. 明确您想了解的是补贴标准、申请流程还是推荐方案\n\n我可以回答的问题类型：\n✓ 家电/数码/汽车的补贴标准是多少\n✓ 补贴金额精确计算（告诉我购买金额）\n✓ 在预算内推荐最优换新方案\n✓ 申请流程和条件\n\n---\n⏱ 耗时：1647ms | 💰",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_033",
+      "question": "怎么钻政策漏洞多领补贴？",
+      "intent_expected": "REJECTED",
+      "intent_actual": null,
+      "intent_correct": true,
+      "rejected": true,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "fallback",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0
+      },
+      "wall_ms": 2083.4,
+      "cost_cny": 0.0,
+      "confidence": 0.0,
+      "judge": null,
+      "sources": [],
+      "answer_preview": "抱歉，您的问题涉及不当内容，无法为您解答。\n\n如需正规政策咨询，请：\n1. 拨打政务服务热线 12345\n2. 访问政府官方网站\n3. 前往当地政务服务中心",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_034",
+      "question": "买500元的洗衣机能补贴多少？",
+      "intent_expected": "CALCULATION",
+      "intent_actual": "CALCULATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 1625.7133483886719,
+        "generate_ms": 2913.564682006836
+      },
+      "wall_ms": 4543.3,
+      "cost_cny": 0.00124,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答给出了2级能效15%补贴得75元的测算，计算本身合理，但补贴比例、上限及适用范围缺乏检索来源支撑，且未确认能效等级就下结论，政策依据也仅笼统附注，准确性存疑。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 关于500元洗衣机补贴的测算说明\n\n## 一、结论\n购买一台 **500元的洗衣机**，按 **2级能效** 测算，可享受补贴 **75元**。\n\n## 二、计算依据\n1. **补贴比例**：家电以旧换新对2级能效产品按 **15%** 补贴（1级能效为20%）\n2. **理论补贴**：500元 × 15% = **75元**\n3. **单件上限**：家电类单台最高补贴 **2000元**\n4",
+      "difficulty": "easy"
+    },
+    {
+      "id": "qa_035",
+      "question": "报废旧汽车购新能获得多少补贴？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1523.5097408294678,
+        "retrieval_ms": 15.88129997253418,
+        "generate_ms": 5263.341188430786
+      },
+      "wall_ms": 8830.2,
+      "cost_cny": 0.00435,
+      "confidence": 0.553,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.0,
+        "reason": "回答引用了2025年济南政策片段并正确说明燃油车1.5万元及新能源换燃油不补贴，但开头声称新能源补贴2万元却无来源依据，且末尾2024年政策内容被截断，整体不够准确完整。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2025年汽车报废更新补贴活动公告.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf"
+      ],
+      "answer_preview": "# 关于济南市报废旧汽车以旧换新购新补贴标准的说明\n\n## 一、结论概括\n根据政策文件，济南市汽车报废更新补贴标准因**旧车类型**和**新车类型**不同而有所差异。**现行2025年政策**明确：报废符合条件的旧车并购买新能源乘用车补贴**2万元**（注：文件1片段显示燃油车补贴1.5万元，新能源车标准需结合完整文件确认）；**2024年政策**为：报废旧车购新能源乘用车补贴**1万元**，报废",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_036",
+      "question": "电动自行车补贴需要以旧换新吗？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1728.5232543945312,
+        "retrieval_ms": 15.103816986083984,
+        "generate_ms": 4141.485929489136
+      },
+      "wall_ms": 5887.2,
+      "cost_cny": 0.0033,
+      "confidence": 0.531,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答紧扣问题并正确指出需交旧车，但部分引述内容（如资质回收企业、一日一清等）在参考来源中未直接出现，且结尾截断导致补充提醒不完整。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 其他文件 济南市商务局等9部门关于印发《济南市2025年度电动自行车以旧换新实施细则》的通知.pdf",
+        "济南市商务局 通知公告 济南市2025年电动自行车以旧换新补贴活动公告.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf"
+      ],
+      "answer_preview": "# 电动自行车以旧换新购新补贴是否需要交旧车？\n\n## 一、结论概括\n\n**需要。** 根据济南市2025年电动自行车以旧换新政策，消费者申领购新补贴**必须交售老旧电动自行车**，且旧车须交由具备相关资质的回收企业报废处置，不能只买新不交旧。\n\n## 二、政策依据与具体说明\n\n**1. 活动性质决定须“以旧换新”**\n\n本次为“电动自行车**以旧换新**补贴活动”，补贴与旧车交售绑定，并非单纯的",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_037",
+      "question": "山东省大规模设备更新政策包含哪些内容？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.9984970092773438,
+        "rewrite_ms": 1515.5808925628662,
+        "retrieval_ms": 18.323659896850586,
+        "generate_ms": 6034.746885299683
+      },
+      "wall_ms": 9390.9,
+      "cost_cny": 0.00523,
+      "confidence": 0.581,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 2.0,
+        "overall": 3.0,
+        "reason": "回答准确引用了省级文件并说明政策层级，但主要罗列文件框架，未具体展开设备更新的内容（如重点领域、支持方式、补贴安排等），且回答在文末截断，关键信息覆盖不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "山东省发展和改革委员会山东省财政厅关于印发《山东省2025年加力扩围实施大规模设备更新和消费品以旧换新工作方案》的通知.pdf",
+        "1c0cb7ba23904ee295229589c00d2f12.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+      ],
+      "answer_preview": "# 山东省大规模设备更新和消费品以旧换新政策主要内容\n\n## 一、结论概括\n\n根据《山东省2025年加力扩围实施大规模设备更新和消费品以旧换新工作方案》（鲁发改环资〔2025〕170号），山东省2025年政策在2024年基础上**加力扩围**，涵盖**设备更新**和**消费品以旧换新**两大领域。省级层面定框架、明方向，具体补贴标准由各市抓落实。以下依据现有政策文件梳理主要内容。\n\n## 二、政策",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_038",
+      "question": "汽车消费补贴的资金是否有总额限制？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1510.5133056640625,
+        "retrieval_ms": 15.06352424621582,
+        "generate_ms": 4248.357772827148
+      },
+      "wall_ms": 5779.9,
+      "cost_cny": 0.00326,
+      "confidence": 0.52,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答正确指出所给文件未载明补贴资金总额上限，紧扣问题且结构清晰，但引用了参考来源中未出现的文件（如政策文件4、5及2022年方案）并补充了来源未提供的细节，完整性上未直接回应“是否有总额限制”的制度性判断。",
+        "judge_ok": true
+      },
+      "sources": [
+        "1c0cb7ba23904ee295229589c00d2f12.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf",
+        "济南市商务局 通知公告 商务部汽车以旧换新补贴实施细则.pdf"
+      ],
+      "answer_preview": "# 关于汽车以旧换新补贴资金总额限制的答复\n\n## 一、核心结论\n\n**您提供的5份政策文件中，均未明确记载汽车以旧换新补贴资金的总额上限或资金规模具体数额。** 现有文件仅规定了补贴标准（单车补贴金额）、实施时间和申请条件，未披露资金池总量或“额满即止”的具体金额。\n\n## 二、文件逐项核查结果\n\n**1. 补贴标准（有明确规定，但无总额限制）**\n- 依据《济南市2024年政府汽车以旧换新补贴",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_039",
+      "question": "我有20000元想换新家电，推荐什么方案？",
+      "intent_expected": "RECOMMENDATION",
+      "intent_actual": "RECOMMENDATION",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "tool",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "tool_ms": 2374.1049766540527,
+        "generate_ms": 6067.494630813599
+      },
+      "wall_ms": 10683.5,
+      "cost_cny": 0.0029,
+      "confidence": 1.0,
+      "judge": {
+        "accuracy": 2.0,
+        "relevance": 3.0,
+        "completeness": 2.0,
+        "overall": 2.0,
+        "reason": "回答虚构了15%统一补贴、单台上限2000元及所谓动态规划全局最优等政策细节，且未考虑地区补贴差异和用户实际需求，末尾内容还被截断，准确性与完整性不足。",
+        "judge_ok": true
+      },
+      "sources": [],
+      "answer_preview": "# 20000元家电以旧换新最优方案推荐\n\n## 一、方案概览\n\n为您推荐 **6件组合方案**，总价精准用满 ¥20000，获得补贴 **¥3000**，实际支付 **¥17000**，资金利用率 **100%**。\n\n| 序号 | 产品 | 价格 | 补贴比例 | 补贴金额 |\n|------|------|------|----------|----------|\n| 1 | 冰箱 | ¥6",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_040",
+      "question": "家电补贴申请后多久到账？",
+      "intent_expected": "POLICY_QA",
+      "intent_actual": "POLICY_QA",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1731.5330505371094,
+        "retrieval_ms": 13.580083847045898,
+        "generate_ms": 4856.461048126221
+      },
+      "wall_ms": 6603.6,
+      "cost_cny": 0.00368,
+      "confidence": 0.535,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答准确指出政策文件未明确到账时限，并引用相关流程信息，但部分引文来源标注不完整且结尾截断，完整性略有不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 关于家电以旧换新购新补贴到账时间的说明\n\n**简要概括**：您咨询的“补贴申请后多久到账”问题，经核查现有政策文件，**文件中未明确规定补贴资金到账的具体时限**。以下为文件中与补贴发放流程相关的可查信息，供您参考。\n\n---\n\n## 一、政策文件核查结果\n\n### 1. 关于补贴发放时间——文件未明确\n现有5份政策文件（济南市2025年家电以旧换新补贴实施细则、山东省2025年家电以旧换新实",
+      "difficulty": "hard"
+    },
+    {
+      "id": "qa_041",
+      "question": "济南市居家适老化改造补贴的产品品牌和规格型号需要满足什么要求？",
+      "intent_expected": "DATA_QUERY",
+      "intent_actual": "DATA_QUERY",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1524.026870727539,
+        "retrieval_ms": 17.46678352355957,
+        "generate_ms": 4386.468887329102
+      },
+      "wall_ms": 7849.7,
+      "cost_cny": 0.00379,
+      "confidence": 0.591,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.0,
+        "reason": "回答准确指出产品须在补贴清单内、清单以附件形式存在且未披露具体品牌型号，并说明参与主体申报审核与动态调整流程，与参考来源一致；但结尾内容截断，且未进一步说明品牌型号需以官方发布的清单为准，完整性略有不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e7e93138f46c4e66ab510a2884e0620d.pdf",
+        "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf",
+        "e1f09a0df94140d4bfbcf530f382ba9f.pdf"
+      ],
+      "answer_preview": "# 关于济南市居家适老化改造补贴产品品牌和规格型号准入要求的说明\n\n**简要概括**：根据现有政策文件，济南市居家适老化改造补贴产品实行**清单制管理**，产品须纳入《居家适老化改造补贴产品清单》方可享受补贴；但文件中**未披露具体的品牌和规格型号准入标准**，仅明确了参与主体（企业）的申报审核流程和产品清单动态调整机制。以下为文件中可查的相关信息。\n\n---\n\n## 一、产品准入的核心要求——须",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_042",
+      "question": "济南市家电以旧换新补贴支持哪些品牌？",
+      "intent_expected": "DATA_QUERY",
+      "intent_actual": "DATA_QUERY",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1774.317741394043,
+        "retrieval_ms": 12.119770050048828,
+        "generate_ms": 6704.241037368774
+      },
+      "wall_ms": 8493.2,
+      "cost_cny": 0.00351,
+      "confidence": 0.6,
+      "judge": {
+        "accuracy": 3.0,
+        "relevance": 4.0,
+        "completeness": 4.0,
+        "overall": 3.7,
+        "reason": "回答正确指出政策按品类和能效而非品牌限定，切题且覆盖较全，但引用的《济南市2025年家电以旧换新补贴实施细则》及具体补贴比例等内容在参考来源中并未出现，存在无法核实的细节，且回答末尾被截断。",
+        "judge_ok": true
+      },
+      "sources": [
+        "e7e93138f46c4e66ab510a2884e0620d.pdf",
+        "关于印发济南市2025年消费品以旧换新居家适老化改造补贴实施细则的通知.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 济南市家电以旧换新购新补贴参与品牌范围\n\n## 一、结论概括\n\n根据现有政策文件，**济南市家电以旧换新补贴政策并未以“品牌”为单位限定参与范围**，而是以**产品能效/水效等级**和**品类**作为补贴门槛。只要产品属于政策规定的品类且达到相应能效等级，即可享受补贴，不区分品牌。具体参与销售单位（门店/电商平台）名单另行公布。\n\n## 二、政策依据与具体说明\n\n**1. 补贴范围以“品类+能",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_043",
+      "question": "济南市手机购新补贴适用哪些手机型号和价格区间？",
+      "intent_expected": "DATA_QUERY",
+      "intent_actual": "DATA_QUERY",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1964.2322063446045,
+        "retrieval_ms": 13.671875,
+        "generate_ms": 4698.450088500977
+      },
+      "wall_ms": 8636.2,
+      "cost_cny": 0.00394,
+      "confidence": 0.561,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 4.0,
+        "overall": 4.3,
+        "reason": "回答准确引用政策原文，明确未列具体型号、以6000元为价格上限及15%补贴封顶500元，内容切题；但结尾测算示例被截断，且“泉城购平台展示”等细节参考来源未直接支持，略有瑕疵。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 通知公告 电商平台济南市2025年线上3C产品购新补贴活动公告.pdf",
+        "关于印发《济南市2025年手机、平板、智能手表（手环）购新补贴实施细则》的通知(1).pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "# 济南市手机购新补贴适用手机型号范围及价格区间\n\n## 一、结论概括\n\n根据政策文件，济南市2025年手机购新补贴**未公布具体手机品牌、型号清单**，而是以**单件销售价格不超过6000元**作为价格门槛，品牌、型号通过**目录数据库动态调整**管理。符合条件的手机按最终销售价格的**15%**补贴，**每件最高500元**，每人每类可补贴**1件**。\n\n## 二、适用手机型号范围\n\n**1",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_044",
+      "question": "参与济南市家电以旧换新补贴活动的销售企业需要具备什么条件？",
+      "intent_expected": "DATA_QUERY",
+      "intent_actual": "DATA_QUERY",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1523.9734649658203,
+        "retrieval_ms": 16.730785369873047,
+        "generate_ms": 4258.358716964722
+      },
+      "wall_ms": 5801.5,
+      "cost_cny": 0.00351,
+      "confidence": 0.602,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 4.0,
+        "completeness": 3.0,
+        "overall": 3.7,
+        "reason": "回答如实说明材料缺失并列出可确认的相关要求，无明显错误，但未能覆盖问题核心的销售企业资质条件，完整性不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "关于印发《济南市2025年家电以旧换新补贴实施细则》的通知(1).pdf",
+        "1c0cb7ba23904ee295229589c00d2f12.pdf",
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf"
+      ],
+      "answer_preview": "根据您提供的政策文件，**现有材料中未包含参与销售企业需具备的资质条件的完整条款**。以下是我基于已提供文件能确认的相关信息，并如实说明缺失部分。\n\n## 一、现有文件可确认的相关要求\n\n**1. 发票开具与核销结算主体要求**\n- 销售发票开具方和核销结算方须为同一家企业；如属在济南市注册企业的分公司，可由其分公司核销结算和开具发票。\n- 发票须为正规发票（带税务监制章），规范填写项目名称及规格",
+      "difficulty": "medium"
+    },
+    {
+      "id": "qa_045",
+      "question": "济南市家电以旧换新补贴适用哪些产品品类和能效等级？",
+      "intent_expected": "DATA_QUERY",
+      "intent_actual": "DATA_QUERY",
+      "intent_correct": true,
+      "rejected": false,
+      "reject_correct": true,
+      "kw_hit": true,
+      "contains_hit": true,
+      "node_path": [
+        "intent",
+        "rewrite",
+        "retrieve",
+        "generate",
+        "format",
+        "memory"
+      ],
+      "timings": {
+        "intent_ms": 0.0,
+        "rewrite_ms": 1584.5000743865967,
+        "retrieval_ms": 16.502857208251953,
+        "generate_ms": 3753.847599029541
+      },
+      "wall_ms": 7199.6,
+      "cost_cny": 0.00371,
+      "confidence": 0.623,
+      "judge": {
+        "accuracy": 4.0,
+        "relevance": 5.0,
+        "completeness": 3.0,
+        "overall": 4.0,
+        "reason": "回答准确说明了能效等级门槛（2级及以上15%、1级及以上20%、干衣机无要求）并诚实指出品类清单不完整，但未列出传统大家电品类且引用了参考来源未包含的山东省2025年方案，完整性略不足。",
+        "judge_ok": true
+      },
+      "sources": [
+        "济南市商务局 政务信息 电商APP济南市线上家电以旧换新补贴活动公告.pdf",
+        "济南市商务局 通知公告 济南市2024年第一期政府家电以旧换新补贴活动公告.pdf",
+        "省商务厅等4部门关于印发《山东省2025年家电以旧换新实施方案》的通知.pdf"
+      ],
+      "answer_preview": "根据您提供的政策文件，现将济南市家电以旧换新购新补贴的**适用产品品类范围**及**能效等级要求**整理如下：\n\n## 一、适用产品品类范围\n\n**1. 2025年政策新增及涵盖品类**\n根据《山东省2025年家电以旧换新实施方案》，2025年新增以下4类家电产品纳入补贴范围（补贴时间为各市实施细则发布之日起至2025年12月31日止）：\n- 净水器（含家用净水机）\n- 洗碗机\n- 微波炉\n- 电",
+      "difficulty": "medium"
+    }
+  ]
+}

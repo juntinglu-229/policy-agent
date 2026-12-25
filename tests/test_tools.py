@@ -122,3 +122,22 @@ class TestTotalSubsidy:
         # 家电450 + 手机500 = 950
         assert r["total_subsidy"] == 950.0
         assert r["items_count"] == 2
+
+
+# ── 品类约束（政策：每人每类可补贴1件）──────────────────────
+
+class TestGroupedDP:
+    def test_每品类最多1件(self, engine):
+        r = engine.recommend_max_subsidy_plan(20000, None, algorithm="dp")
+        names = [p["name"] for p in r["selected_products"]]
+        assert len(names) == len(set(names)), f"同一品类选了多件: {names}"
+
+    def test_大类需求展开(self, engine):
+        r = engine.recommend_max_subsidy_plan(8000, ["家电"], algorithm="dp")
+        assert len(r["selected_products"]) > 0
+        assert all(p["type"] == "家电" for p in r["selected_products"])
+
+    def test_数码大类需求展开(self, engine):
+        r = engine.recommend_max_subsidy_plan(8000, ["数码"], algorithm="dp")
+        assert len(r["selected_products"]) > 0
+        assert all(p["type"] == "数码" for p in r["selected_products"])

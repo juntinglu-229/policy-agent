@@ -46,7 +46,9 @@ from nodes.generate_node import generate_node
 from nodes.format_node import format_node
 from nodes.fallback_node import fallback_node
 from nodes.memory_node import memory_node
-from nodes.plan_execute_node import plan_and_execute_node
+from nodes.plan_execute_node import (
+    plan_node, fan_out_subtasks, execute_subtask, synthesize_node,
+)
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -121,7 +123,9 @@ def build_graph() -> StateGraph:
     g.add_node("rewrite",       query_rewrite_node)
     g.add_node("retrieve",      retrieve_node)
     g.add_node("tool",          tool_node)
-    g.add_node("plan_execute",  plan_and_execute_node)
+    g.add_node("plan",          plan_node)           # Planner 拆子任务
+    g.add_node("execute_subtask", execute_subtask)   # 并行子任务（Send 扇出）
+    g.add_node("synthesize",    synthesize_node)     # 汇总
     g.add_node("generate",      generate_node)
     g.add_node("format",        format_node)
     g.add_node("fallback",      fallback_node)
@@ -137,7 +141,7 @@ def build_graph() -> StateGraph:
         {
             "retrieve":     "rewrite",        # 普通检索先改写
             "tool":         "tool",
-            "plan_execute": "plan_execute",   # COMPLEX 直接到多Agent节点
+            "plan_execute": "plan",           # COMPLEX → Planner → Send 并行
             "fallback":     "fallback",
         },
     )
@@ -158,8 +162,12 @@ def build_graph() -> StateGraph:
         route_after_generate,
         {"format": "format", "fallback": "fallback"},
     )
+
+    # ── Plan-and-Execute：真 Send 扇出 + 扇入 ───────────────────
+    g.add_conditional_edges("plan", fan_out_subtasks, ["execute_subtask"])
+    g.add_edge("execute_subtask", "synthesize")
     g.add_conditional_edges(
-        "plan_execute",
+        "synthesize",
         route_after_plan_execute,
         {"format": "format", "fallback": "fallback"},
     )

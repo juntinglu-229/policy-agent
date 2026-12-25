@@ -1020,27 +1020,8 @@ const CalculatorModule = () => {
     setLoading(true);
     setResult(null);
 
-    const buildPlan = () => {
-      const TAGS = selectedTags.length ? selectedTags : ['一级能效空调','冰箱'];
-      const PRICES = { '一级能效空调': 3000, '冰箱': 3000, '洗衣机': 2000, '电视': 2500, '笔记本电脑': 5000, '热水器': 1500 };
-      const RATES = { '一级能效空调': 0.20, '冰箱': 0.20, '洗衣机': 0.15, '电视': 0.15, '笔记本电脑': 0.15, '热水器': 0.15 };
-      let items = []; let spend = 0; let totalSub = 0;
-      for (const tag of TAGS) {
-        const price = PRICES[tag] || 3000;
-        const rate = RATES[tag] ?? 0.15;
-        let count = 0;
-        while (spend + price <= budget) {
-          count++; spend += price; totalSub += Math.round(price * rate);
-        }
-        if (count > 0) items.push({ name: tag, count, price, subsidy: Math.round(price * rate) });
-      }
-      const net = Math.max(spend - totalSub, 0);
-      const util = spend > 0 ? (spend / budget) : 0;
-      return { items, total_subsidy: totalSub, net_spend: net, utilization: util, notes: '基于预算与品类的估算，最终以政策规则为准' };
-    };
-
-    const tagsText = selectedTags.length ? selectedTags.join('、') : '（未指定，按家电优先）';
-    const question = `我有${budget}元预算，推荐一个最划算的换新方案${tagsText !== '（未指定，按家电优先）' ? '，意向品类：' + tagsText : ''}`;
+    const tagsText = selectedTags.length ? selectedTags.join('、') : '';
+    const question = `我有${budget}元预算，推荐一个最划算的换新方案${tagsText ? '，意向品类：' + tagsText : ''}`;
 
     fetch(`${API_BASE}/api/query`, {
       method: 'POST',
@@ -1050,8 +1031,8 @@ const CalculatorModule = () => {
       .then(async (res) => {
         if (!res.ok) throw new Error('网络错误');
         const data = await res.json();
-        
-        // 优先使用后端返回的 recommendation 字段（动态规划结果）
+
+        // 使用后端返回的 recommendation 字段（动态规划结果）
         if (data.recommendation && data.recommendation.selected_products) {
           const rec = data.recommendation;
           const items = rec.selected_products.map(p => ({
@@ -1060,7 +1041,7 @@ const CalculatorModule = () => {
             price: p.price,
             subsidy: p.subsidy
           }));
-          
+
           setResult({
             type: 'json',
             data: {
@@ -1078,24 +1059,13 @@ const CalculatorModule = () => {
             price_comparison: data.price_comparison  // 保存价格比较数据
           });
         } else {
-          // 回退到解析 LLM 返回的 JSON
-          try {
-            const match = (data.answer || '').match(/\{[\s\S]*\}/);
-            const parsed = match ? JSON.parse(match[0]) : null;
-            if (parsed && Array.isArray(parsed.items)) {
-              setResult({ type: 'json', data: parsed, confidence: data.confidence, sources: data.sources || [] });
-            } else {
-              const fb = buildPlan();
-              setResult({ type: 'json', data: fb, confidence: data.confidence, sources: data.sources || [] });
-            }
-          } catch (e) {
-            setResult({ type: 'text', content: data.answer, confidence: data.confidence, sources: data.sources || [] });
-          }
+          // 后端未返回结构化推荐时，直接展示后端答案，不做本地估算冒充结果
+          setResult({ type: 'text', content: data.answer, confidence: data.confidence, sources: data.sources || [] });
         }
       })
       .catch(() => {
-        const fb = buildPlan();
-        setResult({ type: 'json', data: fb });
+        // 服务不可用时明确提示失败，不伪造估算结果
+        setResult({ type: 'error', message: '请求失败：无法连接后端服务，请稍后重试。' });
       })
       .finally(() => setLoading(false));
   };
@@ -1165,36 +1135,44 @@ const CalculatorModule = () => {
 
           {/* 右侧结果 */}
           <div className="md:col-span-7">
-            {result ? (
+            {result?.type === 'error' ? (
+              <div className="h-full flex flex-col items-center justify-center bg-red-50 rounded-2xl border-2 border-red-200 text-red-500 p-12">
+                <p className="text-lg font-medium">计算失败</p>
+                <p className="text-sm mt-2 opacity-80">{result.message}</p>
+              </div>
+            ) : result?.type === 'text' ? (
+              <div className="bg-white rounded-2xl p-6 md:p-8 shadow-xl border border-blue-100 h-full animate-fade-in-up">
+                <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
+                  <Sparkles size={18} className="text-blue-600" /> AI 建议
+                </h4>
+                <div className="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed">{result.content}</div>
+              </div>
+            ) : result?.type === 'json' ? (
               <div className="bg-white rounded-2xl p-6 md:p-8 shadow-xl border border-blue-100 h-full animate-fade-in-up relative overflow-hidden">
                 {/* 装饰背景 */}
                 <div className="absolute top-0 right-0 w-48 h-48 bg-gradient-to-bl from-blue-50 to-transparent rounded-bl-full -mr-10 -mt-10 opacity-50"></div>
-                
+
                 <div className="relative z-10">
                   <div className="flex justify-between items-end mb-8 pb-6 border-b border-dashed border-slate-200">
                     <div>
                       <span className="inline-block px-3 py-1 bg-green-100 text-green-700 text-xs font-bold rounded-full mb-2">
-                        资金利用率 {(result.type === 'json' ? Math.round(((result.data.utilization || ((budget - (result.data.total_subsidy || 0)) / budget)) * 1000)) / 10 : 0)}%
+                        资金利用率 {Math.round(((result.data.utilization || 0) * 1000)) / 10}%
                       </span>
                       <p className="text-sm text-slate-500">预计可获得补贴</p>
-                      <p className="text-4xl font-extrabold text-red-500 mt-1">¥ {(result.type === 'json' ? (result.data.total_subsidy || result.data.items?.reduce((sum, i) => sum + (i.subsidy || 0), 0) || 0) : 0).toLocaleString()}</p>
+                      <p className="text-4xl font-extrabold text-red-500 mt-1">¥ {(result.data.total_subsidy || 0).toLocaleString()}</p>
                     </div>
                     <div className="text-right">
                       <p className="text-sm text-slate-500 mb-1">实际净支出</p>
-                      <p className="text-2xl font-bold text-slate-800">¥ {(result.type === 'json' ? (result.data.net_spend || (budget - (result.data.total_subsidy || 0))) : budget).toLocaleString()}</p>
+                      <p className="text-2xl font-bold text-slate-800">¥ {(result.data.net_spend || 0).toLocaleString()}</p>
                     </div>
                   </div>
 
                   <h4 className="font-bold text-slate-800 mb-4 flex items-center gap-2">
                     <CheckCircle2 size={18} className="text-blue-600" /> 推荐组合清单
                   </h4>
-                  
+
                   <div className="space-y-3 mb-8">
-                    {(result.type === 'json' ? (result.data.items || []) : [
-                      { name: "一级能效空调 (海尔/格力)", count: 2, price: 6000, sub: 1200 },
-                      { name: "一级能效冰箱 (500L+)", count: 1, price: 6000, sub: 1200 },
-                      { name: "智能手机 (5G)", count: 1, price: 3000, sub: 450 },
-                    ]).map((item, i) => (
+                    {(result.data.items || []).map((item, i) => (
                       <div key={i} className="flex justify-between items-center p-4 rounded-xl bg-slate-50 hover:bg-blue-50 transition-colors border border-transparent hover:border-blue-100">
                         <div className="flex items-center gap-4">
                           <div className="w-6 h-6 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs shadow-sm">
@@ -1208,27 +1186,27 @@ const CalculatorModule = () => {
                         <div className="text-right">
                           <p className="font-medium text-slate-800">¥ {item.price}</p>
                           <p className="text-xs text-red-500 font-bold bg-red-50 px-2 py-0.5 rounded mt-1">
-                            补 ¥{(item.subsidy ?? item.sub ?? 0)}
+                            补 ¥{(item.subsidy ?? 0)}
                           </p>
                         </div>
                       </div>
                     ))}
                   </div>
 
-                  <div className="p-4 bg-indigo-50 rounded-XL flex gap-3 border border-indigo-100">
-                    <div className="mt-0.5 bg-indigo-100 p-1 rounded-md text-indigo-600 h-fit">
-                      <Sparkles size={16} />
+                  {result.data?.notes && (
+                    <div className="p-4 bg-indigo-50 rounded-XL flex gap-3 border border-indigo-100">
+                      <div className="mt-0.5 bg-indigo-100 p-1 rounded-md text-indigo-600 h-fit">
+                        <Sparkles size={16} />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-indigo-800 mb-1">方案说明</p>
+                        <p className="text-sm text-indigo-900/80 leading-relaxed">{result.data.notes}</p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-indigo-800 mb-1">AI 决策建议</p>
-                      <p className="text-sm text-indigo-900/80 leading-relaxed">
-                        {result.type === 'json' && result.data?.notes ? result.data.notes : '本方案优先配置了一级能效家电。虽然单价略高，但能享受最高档位（20%）补贴，且全生命周期电费更低，是综合性价比最高的选择。'}
-                      </p>
-                    </div>
-                  </div>
-                  
+                  )}
+
                   {/* 添加可视化面板 */}
-                  <VisualizationPanel 
+                  <VisualizationPanel
                     recommendation={result.recommendation}
                     priceComparison={result.price_comparison}
                   />
@@ -1463,7 +1441,7 @@ const PoliciesModule = () => {
 // 2.4 插件模块
 const PluginsModule = () => {
   const [activePlugin, setActivePlugin] = useState('keyword');
-  const [inputText, setInputText] = useState('根据济南市商务局发布的最新政策，2025年家电以旧换新补贴标准为购买金额的10%，单台最高不超过1000元。活动时间为2025年1月1日至2025年12月31日。');
+  const [inputText, setInputText] = useState('根据济南市商务局发布的最新政策，2025年家电以旧换新补贴标准为：1级能效补贴20%，2级能效补贴15%，单件最高不超过2000元。活动时间为2025年1月1日至2025年12月31日。');
 
   return (
     <div className="h-full overflow-y-auto p-4 md:p-8">

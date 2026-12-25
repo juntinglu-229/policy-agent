@@ -3,8 +3,16 @@ AgentState — LangGraph 全局状态定义
 贯穿所有节点，每个节点只读需要的字段，只写自己的字段。
 node_path 字段记录执行路径，调试时一眼看清走了哪条链路。
 """
-from typing import TypedDict, Optional, List, Annotated
+from typing import TypedDict, Optional, List, Any, Annotated
 import operator
+
+
+class SubTaskState(TypedDict):
+    """Send 扇出后每个并行子任务的独立 state（不复用 AgentState，避免键冲突）。"""
+    subtask_id: int
+    subtask_query: str
+    subtask_aspect: str
+    question: str
 
 
 class AgentState(TypedDict):
@@ -37,6 +45,10 @@ class AgentState(TypedDict):
 
     # === 多轮记忆 ===
     conversation_summary: Optional[str]     # 历史对话摘要
+
+    # === Plan-and-Execute 并行子任务（Send 扇出/扇入）===
+    subtasks: Optional[List[dict]]          # Planner 输出 [{id, query, aspect}]
+    subtask_results: Annotated[List[dict], operator.add]  # 并行节点结果，operator.add 合并
 
     # === 可观测性 ===
     timings: dict                           # {intent_ms, retrieval_ms, tool_ms, generate_ms}

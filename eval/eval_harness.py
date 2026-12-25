@@ -55,7 +55,15 @@ def eval_retrieval(kb, cases: List[Dict], top_k: int = 5) -> Dict:
             continue
         total += 1
 
-        results = kb.search_with_score(case["question"], top_k=top_k)
+        # 走与线上 retrieve_node 一致的混合检索（BGE + BM25 加权 RRF）
+        try:
+            from nodes.retrieve_node import _bm25_search, _rrf_fuse
+            vec = kb.search_with_score(case["question"], top_k=10)
+            bm = _bm25_search(case["question"], top_k=10)
+            fused = _rrf_fuse(vec, bm, top_k=top_k)
+            results = [(doc, sc) for doc, sc, _ in fused]
+        except Exception:
+            results = kb.search_with_score(case["question"], top_k=top_k)
 
         # 主要判断：内容关键词命中
         content_hit = False
@@ -222,6 +230,7 @@ def run_eval(cases: List[Dict], use_judge: bool = True,
             "cost_cny": cost,
             "confidence": r.get("confidence", 0.0),
             "judge": judge_scores,
+            "sources": [s.get("source") for s in (r.get("sources") or [])],
             "answer_preview": answer[:200],
             "difficulty": case.get("difficulty", "medium"),
         }

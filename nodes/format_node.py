@@ -16,14 +16,12 @@ def format_node(state: AgentState) -> dict:
     usage = state.get("token_usage", {})
 
     # ── 来源标注 ──────────────────────────────────────────────
+    # score 现在是 RRF 融合分（不是 FAISS 距离），不再做 exp(-d) 转换；
+    # 直接按排名展示，第 1 条为最相关
     source_lines = []
     for i, s in enumerate(sources, 1):
         name = s.get("source", "Unknown")
-        score = s.get("score", 0)
-        # FAISS 距离转相似度展示
-        import math
-        sim_pct = int(math.exp(-float(score)) * 100)
-        source_lines.append(f"{i}. {name}（相关度 {sim_pct}%）")
+        source_lines.append(f"{i}. {name}")
 
     footer_parts = []
     if source_lines:
