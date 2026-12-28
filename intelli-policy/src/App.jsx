@@ -25,10 +25,14 @@ import {
   Boxes,
   GitCompare,
   MapPin,
-  Github
+  Github,
+  Download,
+  TrendingUp
 } from 'lucide-react';
 import { VisualizationPanel } from './Charts';
 import { KeywordExtractor, PolicyComparator, DataValidator } from './Plugins';
+import { MonitorDashboard } from './Monitor';
+import { TracePanel } from './TracePanel';
 
 /**
  * 问政济南 (WenzhengJinan) - 政务政策咨询智能体
@@ -72,9 +76,6 @@ const LandingPage = ({ onStart }) => {
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col relative font-sans selection:bg-blue-100 overflow-x-hidden">
-      {/* 动态背景光斑 */}
-      <div className="fixed top-[-20%] left-[-10%] w-[50vw] h-[50vw] bg-blue-400/20 rounded-full blur-[120px] animate-pulse pointer-events-none"></div>
-      <div className="fixed bottom-[-10%] right-[-5%] w-[40vw] h-[40vw] bg-indigo-400/20 rounded-full blur-[100px] animate-pulse delay-1000 pointer-events-none"></div>
       
       {/* 顶部导航 */}
       <header className="sticky top-0 z-40 bg-white/70 backdrop-blur-md border-b border-slate-200/50">
@@ -109,15 +110,23 @@ const LandingPage = ({ onStart }) => {
           政务政策智能问答 · 以旧换新专项服务
         </div>
 
-        <h1 className="text-6xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-6 animate-fade-in-up delay-100">
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">问政济南</span>
+        <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-4 animate-fade-in-up delay-100">
+          问政济南<span className="text-blue-600 mx-2">·</span>AI 政策顾问
         </h1>
         
-        <h2 className="text-2xl md:text-3xl font-medium text-slate-600 mb-8 animate-fade-in-up delay-200">
+        <h2 className="text-2xl md:text-3xl font-medium text-slate-600 mb-6 animate-fade-in-up delay-200">
           AI 政策动态咨询智能体
         </h2>
 
-        <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-300">
+        <div className="flex items-center justify-center gap-6 text-sm text-slate-500 mb-10 animate-fade-in-up delay-300">
+          <span><strong className="text-slate-900 text-lg">11</strong> 节点 LangGraph 编排</span>
+          <span className="text-slate-200">|</span>
+          <span><strong className="text-slate-900 text-lg">45</strong> 条评测集量化</span>
+          <span className="text-slate-200">|</span>
+          <span><strong className="text-slate-900 text-lg">29</strong> 份政策文件接入</span>
+        </div>
+
+        <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-400">
           基于 LangGraph 状态图编排与 RAG 检索增强生成技术，<br/>
           为您提供 7x24 小时精准、高效的以旧换新政策解读与最优购买决策支持。
         </p>
@@ -125,7 +134,7 @@ const LandingPage = ({ onStart }) => {
         <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up delay-400">
           <button 
             onClick={onStart}
-            className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-blue-600 rounded-full focus:outline-none hover:bg-blue-700 hover:shadow-xl hover:shadow-blue-500/30 hover:-translate-y-1"
+            className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-blue-600 rounded-full focus:outline-none hover:bg-blue-700 hover:shadow-xl hover:shadow-slate-300 hover:-translate-y-1"
           >
             立即开启咨询
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -149,8 +158,8 @@ const LandingPage = ({ onStart }) => {
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Database, title: "RAG 检索增强", desc: "语义向量 + BM25 双路召回，CrossEncoder 重排，实现政策文档精准溯源。" },
-              { icon: Layers, title: "Plan-and-Execute 复杂任务", desc: "Planner 拆解子任务 → Executor 并行检索 → Synthesizer 汇总，处理跨政策对比类复杂问题。" },
+              { icon: Database, title: "RAG 检索增强", desc: "语义向量 + BM25 双路召回，Weighted RRF 融合重排（向量权重 2:BM25 权重 1），实现政策文档精准溯源。" },
+              { icon: Layers, title: "Plan-and-Execute 复杂任务", desc: "Planner 拆解子任务 → Executor 并行检索（LangGraph Send 真并行）→ Synthesizer 汇总，处理跨政策对比类复杂问题。" },
               { icon: Zap, title: "增量更新", desc: "单文件增量入库，支持政策文件快速更新，无需重建全量索引。" }
             ].map((item, i) => (
               <div key={i} className="p-8 rounded-2xl bg-slate-50 hover:bg-blue-50/50 transition-colors border border-slate-100">
@@ -212,9 +221,9 @@ const LandingPage = ({ onStart }) => {
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { role: "知识库与数据层", task: "29 份政策文件、406 个文本块，FAISS 语义索引 + 增量同步机制。", icon: Database },
-              { role: "智能体编排层", task: "LangGraph 9 节点状态图，意图路由、工具调用、多 Agent 协作。", icon: Cpu },
-              { role: "应用与评测层", task: "FastAPI 服务、React 前端、40 条评测集与量化指标体系。", icon: Layers }
+              { role: "知识库与数据层", task: "29 份政策文件、406 个文本块，FAISS 语义索引 + BM25 关键词索引 + 增量同步机制。", icon: Database },
+              { role: "智能体编排层", task: "LangGraph 11 节点状态图，意图路由、工具调用、Send 真并行多子任务协作。", icon: Cpu },
+              { role: "应用与评测层", task: "FastAPI 服务、React 前端、45 条评测集与量化指标体系（judge 均分 3.51/5）。", icon: Layers }
             ].map((item, i) => (
               <div key={i} className="text-center p-6 rounded-2xl hover:bg-slate-50 transition-colors">
                 <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-600">
@@ -234,7 +243,7 @@ const LandingPage = ({ onStart }) => {
           <span className="w-2 h-2 rounded-full bg-slate-700"></span>
           <span className="w-2 h-2 rounded-full bg-slate-700"></span>
         </div>
-        © 2025 问政济南. Powered by React & Tailwind CSS.
+        © 2026 问政济南. Powered by React & Tailwind CSS.
       </footer>
     </div>
   );
@@ -279,6 +288,7 @@ const MainApp = ({ onBack }) => {
             { id: 'calculator', icon: Calculator, label: '最优组合计算' },
             { id: 'policies', icon: FileText, label: '政策公示大厅' },
             { id: 'plugins', icon: Boxes, label: '智能插件工具' },
+            { id: 'monitor', icon: TrendingUp, label: '系统监控' },
           ].map((item) => (
             <button
               key={item.id}
@@ -405,6 +415,7 @@ const MainApp = ({ onBack }) => {
           {activeModule === 'calculator' && <CalculatorModule />}
           {activeModule === 'policies' && <PoliciesModule />}
           {activeModule === 'plugins' && <PluginsModule />}
+          {activeModule === 'monitor' && <MonitorDashboard />}
         </div>
       </main>
     </div>
@@ -520,6 +531,46 @@ const ChatModule = ({ onLocationChange }) => {
         clearTyping();
       }
     }, 30); // 打字速度，30ms per character
+  };
+
+  // 导出对话记录
+  const exportMarkdown = () => {
+    const lines = messages.map(msg => {
+      if (msg.type === 'user') return `**用户**：${msg.text}`;
+      let md = `**问政济南**：${msg.text}`;
+      if (msg.meta?.sources?.length > 0) {
+        md += `\n\n> 参考来源：${msg.meta.sources.map(s => s.source).join('、')}`;
+      }
+      if (msg.meta?.confidence) {
+        md += `\n> 置信度：${Math.round(msg.meta.confidence * 100)}%`;
+      }
+      return md;
+    });
+    const content = `# 问政济南对话记录\n\n> 导出时间：${new Date().toLocaleString('zh-CN')}\n\n---\n\n${lines.join('\n\n---\n\n')}`;
+    const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `wenzheng-jinan-${Date.now()}.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const exportJSON = () => {
+    const data = {
+      exportedAt: new Date().toISOString(),
+      system: 'WenzhengJinan',
+      messages: messages.map(msg => ({
+        role: msg.type === 'user' ? 'user' : 'assistant',
+        content: msg.text,
+        meta: msg.meta || null,
+      })),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `wenzheng-jinan-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
   };
 
   // 语音识别状态
@@ -763,6 +814,7 @@ const ChatModule = ({ onLocationChange }) => {
                 intentType: data.intent_type,
                 nodePath: data.node_path || [],
                 timings: data.timings || {},
+                cost: data.token_usage?.cost_cny,
                 rejected: data.rejected,
               },
             }]);
@@ -796,6 +848,17 @@ const ChatModule = ({ onLocationChange }) => {
     <div className="flex flex-col h-full w-full bg-white md:bg-transparent">
       {/* 聊天记录区域 */}
       <div className="flex-1 overflow-y-auto px-4 md:px-12 py-6 space-y-8 scroll-smooth">
+        {messages.length > 1 && (
+          <div className="flex items-center justify-end gap-3 text-[11px] text-slate-400 sticky top-0 z-10 bg-transparent">
+            <span>{messages.filter(m => m.type === 'user').length} 条提问</span>
+            <button onClick={exportMarkdown} className="flex items-center gap-1 hover:text-slate-700 transition-colors">
+              <Download size={12} /> Markdown
+            </button>
+            <button onClick={exportJSON} className="flex items-center gap-1 hover:text-slate-700 transition-colors">
+              <Download size={12} /> JSON
+            </button>
+          </div>
+        )}
         {messages.map((msg) => (
           <div key={msg.id} className={`flex ${msg.type === 'user' ? 'justify-end' : 'justify-start'} animate-fade-in-up`}>
             <div className={`flex gap-4 max-w-[90%] md:max-w-[80%] ${msg.type === 'user' ? 'flex-row-reverse' : 'flex-row'}`}>
@@ -865,19 +928,27 @@ const ChatModule = ({ onLocationChange }) => {
                             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">参考来源</p>
                             <div className="flex flex-col gap-1.5">
                               {msg.meta.sources.map((s, idx) => (
-                                <div key={idx} className="flex items-start gap-2 text-xs bg-slate-50 rounded-lg px-3 py-2 border border-slate-100">
-                                  <FileText size={13} className="text-blue-500 mt-0.5 flex-shrink-0" />
-                                  <div className="min-w-0">
-                                    <p className="text-slate-600 font-medium truncate">{s.source || '未知来源'}</p>
-                                    {s.content && (
-                                      <p className="text-slate-400 mt-0.5 line-clamp-2">{s.content}</p>
-                                    )}
+                                <div key={idx} className="flex items-stretch text-xs rounded-lg overflow-hidden border border-slate-100">
+                                  <div className="w-1 bg-blue-400 flex-shrink-0" />
+                                  <div className="flex-1 px-3 py-2 bg-slate-50 flex items-start gap-2">
+                                    <FileText size={13} className="text-blue-500 mt-0.5 flex-shrink-0" />
+                                    <div className="min-w-0">
+                                      <p className="text-slate-600 font-semibold text-[11px] truncate">{s.source || '未知来源'}</p>
+                                      {s.content && (
+                                        <p className="text-slate-400 mt-0.5 line-clamp-2">{s.content}</p>
+                                      )}
+                                    </div>
                                   </div>
                                 </div>
                               ))}
                             </div>
                           </div>
                         )}
+                        <TracePanel
+                          nodePath={msg.meta.nodePath || []}
+                          timings={msg.meta.timings || {}}
+                          cost={msg.meta.cost}
+                        />
                       </div>
                     )}
                   </>
