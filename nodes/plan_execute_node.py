@@ -14,6 +14,7 @@ plan_execute_node.py — COMPLEX 意图的 Plan-and-Execute（真实 Send 并行
   - 旧版：单个节点内 `for st in subtasks:` 串行检索，却在 docstring 里写「并行 Send」
   - 新版：LangGraph 真的派生独立分支并行执行，每个子任务是独立节点实例
 """
+
 import json
 import re
 import time
@@ -61,17 +62,18 @@ _SYNTHESIZE_PROMPT = """你是一个政策分析专家。基于以下多个角�
 # 节点 1：Planner
 # ══════════════════════════════════════════════════════════════
 
+
 def plan_node(state: AgentState) -> dict:
     """Planner：把复杂问题拆成 2-4 个子任务，只写 subtasks 字段。"""
     t0 = time.time()
     path = list(state.get("node_path", []))
     path.append("plan")
 
-    from llm_client import LLMClient
+    from llm_client import get_llm_client
 
     question = state.get("question", "")
     try:
-        subtasks = _plan(LLMClient(), question)
+        subtasks = _plan(get_llm_client(), question)
     except Exception as e:
         print(f"[plan_node] Planner 失败，降级单任务: {e}")
         subtasks = [{"id": 1, "query": question, "aspect": "综合查询"}]
@@ -91,6 +93,7 @@ def plan_node(state: AgentState) -> dict:
 # 节点 2：Send 扇出（条件边函数，返回 List[Send] → 真并行）
 # ══════════════════════════════════════════════════════════════
 
+
 def fan_out_subtasks(state: AgentState):
     """条件边：为每个子任务返回一个 Send，LangGraph 会并行执行 execute_subtask。"""
     subtasks = state.get("subtasks") or []
@@ -98,12 +101,15 @@ def fan_out_subtasks(state: AgentState):
         subtasks = [{"id": 1, "query": state.get("question", ""), "aspect": "综合查询"}]
 
     sends = [
-        Send("execute_subtask", {
-            # execute_subtask 只需要子任务自己的输入，不携带父 state，避免键冲突
-            "subtask_id": st["id"],
-            "subtask_query": st["query"],
-            "subtask_aspect": st.get("aspect", ""),
-        })
+        Send(
+            "execute_subtask",
+            {
+                # execute_subtask 只需要子任务自己的输入，不携带父 state，避免键冲突
+                "subtask_id": st["id"],
+                "subtask_query": st["query"],
+                "subtask_aspect": st.get("aspect", ""),
+            },
+        )
         for st in subtasks
     ]
     print(f"[fan_out] 扇出 {len(sends)} 个并行子任务")
@@ -113,6 +119,7 @@ def fan_out_subtasks(state: AgentState):
 # ══════════════════════════════════════════════════════════════
 # 节点 3：并行子任务执行（每个 Send 一个实例）
 # ══════════════════════════════════════════════════════════════
+
 
 def execute_subtask(substate: dict) -> dict:
     """单个子任务：检索并返回结构化片段。返回值通过 operator.add 合并到 subtask_results。"""
@@ -130,13 +137,19 @@ def execute_subtask(substate: dict) -> dict:
         bm25_scored = _bm25_search(query, top_k=config.TOP_K)
         fused = _rrf_fuse(vec_scored, bm25_scored, top_k=config.RERANK_TOP_K)
         snippets = [
-            {"source": doc.metadata.get("source", ""), "content": doc.page_content[:300]}
+            {
+                "source": doc.metadata.get("source", ""),
+                "content": doc.page_content[:300],
+            }
             for doc, _, _ in fused[:3]
         ]
         # 原始文档也带回去，供 synthesize 去重拼接 sources
         raw = [
-            {"source": doc.metadata.get("source", ""), "content": doc.page_content[:500],
-             "score": float(rrf_score)}
+            {
+                "source": doc.metadata.get("source", ""),
+                "content": doc.page_content[:500],
+                "score": float(rrf_score),
+            }
             for doc, rrf_score, _ in fused
         ]
     except Exception as e:
@@ -144,22 +157,27 @@ def execute_subtask(substate: dict) -> dict:
         snippets, raw = [], []
 
     elapsed = (time.time() - t0) * 1000
-    print(f"[execute_subtask#{subtask_id}] {aspect} 完成，{len(snippets)} 条，{elapsed:.0f}ms")
+    print(
+        f"[execute_subtask#{subtask_id}] {aspect} 完成，{len(snippets)} 条，{elapsed:.0f}ms"
+    )
     return {
-        "subtask_results": [{
-            "id": subtask_id,
-            "aspect": aspect,
-            "query": query,
-            "snippets": snippets,
-            "raw_docs": raw,
-            "elapsed_ms": round(elapsed, 1),
-        }]
+        "subtask_results": [
+            {
+                "id": subtask_id,
+                "aspect": aspect,
+                "query": query,
+                "snippets": snippets,
+                "raw_docs": raw,
+                "elapsed_ms": round(elapsed, 1),
+            }
+        ]
     }
 
 
 # ══════════════════════════════════════════════════════════════
 # 节点 4：Synthesizer（扇入后汇总）
 # ══════════════════════════════════════════════════════════════
+
 
 def synthesize_node(state: AgentState) -> dict:
     """汇总所有并行子任务结果，生成最终答案。"""
@@ -171,9 +189,10 @@ def synthesize_node(state: AgentState) -> dict:
     results = sorted(state.get("subtask_results") or [], key=lambda r: r.get("id", 0))
 
     try:
-        from llm_client import LLMClient
+        from llm_client import get_llm_client
+
         answer, usage = _synthesize(
-            LLMClient(), question, results, state.get("conversation_summary", "")
+            get_llm_client(), question, results, state.get("conversation_summary", "")
         )
 
         # 去重来源（跨子任务）
@@ -183,23 +202,43 @@ def synthesize_node(state: AgentState) -> dict:
                 src = d.get("source", "")
                 if src and src not in seen:
                     seen.add(src)
-                    retrieved.append({"content": d.get("content", ""),
-                                      "source": src,
-                                      "score": d.get("score", 0.0)})
+                    retrieved.append(
+                        {
+                            "content": d.get("content", ""),
+                            "source": src,
+                            "score": d.get("score", 0.0),
+                        }
+                    )
 
         timings = dict(state.get("timings", {}))
         timings["synthesize_ms"] = (time.time() - t0) * 1000
         # 并行段的真实耗时 = 最慢子任务，而非各子任务之和
         if results:
-            timings["subtasks_parallel_ms"] = max(r.get("elapsed_ms", 0) for r in results)
+            timings["subtasks_parallel_ms"] = max(
+                r.get("elapsed_ms", 0) for r in results
+            )
             timings["subtasks_sum_ms"] = sum(r.get("elapsed_ms", 0) for r in results)
+
+        # 置信度：用各子任务 raw_docs 的 RRF score 均值估算（归一化到 0-1）
+        all_scores = [
+            d.get("score", 0.0) for r in results for d in r.get("raw_docs", [])
+        ]
+        if all_scores:
+            raw_confidence = sum(all_scores) / len(all_scores)
+            # RRF score 通常在 0.01-0.05 范围，归一化映射到 0.5-0.9
+            computed_confidence = min(0.5 + raw_confidence * 10, 0.9)
+        else:
+            # 无任何检索得分时不编造置信度
+            computed_confidence = 0.0
 
         return {
             "answer": answer,
             "retrieved_docs": retrieved,
-            "sources": [{"source": d["source"], "content": d["content"][:200]}
-                        for d in retrieved[:3]],
-            "confidence": 0.75,
+            "sources": [
+                {"source": d["source"], "content": d["content"][:200]}
+                for d in retrieved[:3]
+            ],
+            "confidence": round(computed_confidence, 3),
             "token_usage": usage,
             "node_path": path,
             "timings": timings,
@@ -207,6 +246,7 @@ def synthesize_node(state: AgentState) -> dict:
         }
     except Exception as e:
         import traceback
+
         traceback.print_exc()
         return {
             "answer": "",
@@ -215,8 +255,10 @@ def synthesize_node(state: AgentState) -> dict:
             "confidence": 0.0,
             "token_usage": {},
             "node_path": path,
-            "timings": {**state.get("timings", {}),
-                        "synthesize_ms": (time.time() - t0) * 1000},
+            "timings": {
+                **state.get("timings", {}),
+                "synthesize_ms": (time.time() - t0) * 1000,
+            },
             "error": f"synthesize_node error: {e}",
         }
 
@@ -224,6 +266,7 @@ def synthesize_node(state: AgentState) -> dict:
 # ══════════════════════════════════════════════════════════════
 # 装配：供 agent_graph.py 直接 add_node，也提供独立子图给流式路径
 # ══════════════════════════════════════════════════════════════
+
 
 def build_plan_execute_graph() -> StateGraph:
     g = StateGraph(AgentState)
@@ -249,25 +292,30 @@ def get_plan_execute_graph():
 
 def plan_and_execute_node(state: AgentState) -> dict:
     """流式路径用的独立调用：跑完整子图，把结果 merge 回父 state。"""
-    out = get_plan_execute_graph().invoke({
-        "question": state.get("question", ""),
-        "node_path": list(state.get("node_path", [])),
-        "timings": dict(state.get("timings", {})),
-        "conversation_summary": state.get("conversation_summary", ""),
-        "subtask_results": [],
-    })
+    out = get_plan_execute_graph().invoke(
+        {
+            "question": state.get("question", ""),
+            "node_path": list(state.get("node_path", [])),
+            "timings": dict(state.get("timings", {})),
+            "conversation_summary": state.get("conversation_summary", ""),
+            "subtask_results": [],
+        }
+    )
     merged = dict(out)
-    merged["subtask_results"] = []   # 不把中间结果带进主图 state
+    merged["subtask_results"] = []  # 不把中间结果带进主图 state
     return merged
 
 
 # ── 内部函数 ─────────────────────────────────────────────────
 
+
 def _plan(llm, question: str) -> List[dict]:
     """Planner：拆分子任务；解析失败降级为单任务。"""
     try:
-        resp = llm.chat([{"role": "user", "content": _PLAN_PROMPT.format(question=question)}])
-        m = re.search(r'\{.*\}', resp, re.DOTALL)
+        resp = llm.chat(
+            [{"role": "user", "content": _PLAN_PROMPT.format(question=question)}]
+        )
+        m = re.search(r"\{.*\}", resp, re.DOTALL)
         if m:
             data = json.loads(m.group())
             subtasks = data.get("subtasks", [])
@@ -279,8 +327,9 @@ def _plan(llm, question: str) -> List[dict]:
     return [{"id": 1, "query": question, "aspect": "综合查询"}]
 
 
-def _synthesize(llm, question: str, subtask_results: List[dict],
-                memory: str = "") -> tuple:
+def _synthesize(
+    llm, question: str, subtask_results: List[dict], memory: str = ""
+) -> tuple:
     """Synthesizer：汇总多路结果生成最终答案。"""
     results_text = ""
     for r in subtask_results:
@@ -291,10 +340,12 @@ def _synthesize(llm, question: str, subtask_results: List[dict],
 
     memory_prefix = f"【对话历史】\n{memory}\n\n" if memory else ""
     prompt = memory_prefix + _SYNTHESIZE_PROMPT.format(
-        question=question, subtask_results=results_text,
+        question=question,
+        subtask_results=results_text,
     )
 
     import config
+
     client = llm.client
     resp = client.chat.completions.create(
         model=config.OPENAI_MODEL,
@@ -306,12 +357,14 @@ def _synthesize(llm, question: str, subtask_results: List[dict],
     usage = {}
     if resp.usage:
         from nodes.generate_node import _PRICE_INPUT, _PRICE_OUTPUT
+
         usage = {
             "prompt_tokens": resp.usage.prompt_tokens,
             "completion_tokens": resp.usage.completion_tokens,
             "cost_cny": round(
                 resp.usage.prompt_tokens * _PRICE_INPUT / 1000
-                + resp.usage.completion_tokens * _PRICE_OUTPUT / 1000, 5
+                + resp.usage.completion_tokens * _PRICE_OUTPUT / 1000,
+                5,
             ),
         }
     return answer, usage

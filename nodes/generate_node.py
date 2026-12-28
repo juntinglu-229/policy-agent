@@ -3,6 +3,7 @@ generate_node — LLM 生成节点
 注入检索文档 / 工具结果 / 多轮记忆，调用 LLM 生成最终答案。
 记录 token 用量和成本（DeepSeek 价格：输入 ¥0.001/千token，输出 ¥0.002/千token）。
 """
+
 import time
 from nodes.state import AgentState
 from prompt_builder import PromptBuilder
@@ -17,17 +18,18 @@ def generate_node(state: AgentState) -> dict:
     path = list(state.get("node_path", []))
     path.append("generate")
 
-    question = state["question"]
+    # 生成答案用用户原话（question 可能已被改写节点覆盖为检索用改写句）
+    question = state.get("original_question") or state["question"]
     intent = state.get("intent_type", "POLICY_QA")
     retrieved_docs = state.get("retrieved_docs", [])
     tool_result = state.get("tool_result")
     summary = state.get("conversation_summary", "")
 
     try:
-        from llm_client import LLMClient
+        from llm_client import get_llm_client
         from langchain_core.documents import Document
 
-        llm = LLMClient()
+        llm = get_llm_client()
         builder = PromptBuilder()
 
         # 把 retrieved_docs 转回 Document 格式（prompt_builder 要求）

@@ -11,6 +11,7 @@ query_rewrite_node — 查询改写节点（在 retrieve_node 前插入）
 - 改写失败时原样透传，不影响主流程
 - 耗时约 500-800ms（DeepSeek turbo），用 deepseek-chat 的 fast 路径
 """
+
 import time
 from nodes.state import AgentState
 
@@ -34,22 +35,24 @@ def query_rewrite_node(state: AgentState) -> dict:
     intent = state.get("intent_type", "POLICY_QA")
 
     # 只对检索类意图改写，工具类不需要
-    if intent in ("CALCULATION", "RECOMMENDATION"):
-        return {"node_path": path}  # 透传，不改写
+    if intent in ("CALCULATION", "RECOMMENDATION", "COMPLEX"):
+        return {"node_path": path}  # 工具类/复杂类不需要改写
 
     try:
-        from llm_client import LLMClient
-        llm = LLMClient()
-        rewritten = llm.chat([{
-            "role": "user",
-            "content": _REWRITE_PROMPT.format(question=question)
-        }]).strip()
+        from llm_client import get_llm_client
+
+        llm = get_llm_client()
+        rewritten = llm.chat(
+            [{"role": "user", "content": _REWRITE_PROMPT.format(question=question)}]
+        ).strip()
 
         # 简单校验：改写结果不能太短或太长
         if 5 < len(rewritten) < 200:
             rewrite_ms = (time.time() - t0) * 1000
             return {
-                "question": rewritten,          # 覆盖 question，retrieve_node 用改写后的
+                "question": rewritten,  # 检索用改写后的
+                "original_question": state.get("original_question")
+                or state["question"],  # 保留用户原话
                 "node_path": path,
                 "timings": {**state.get("timings", {}), "rewrite_ms": rewrite_ms},
             }
@@ -58,5 +61,8 @@ def query_rewrite_node(state: AgentState) -> dict:
 
     return {
         "node_path": path,
-        "timings": {**state.get("timings", {}), "rewrite_ms": (time.time()-t0)*1000},
+        "timings": {
+            **state.get("timings", {}),
+            "rewrite_ms": (time.time() - t0) * 1000,
+        },
     }

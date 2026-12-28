@@ -7,9 +7,11 @@ tool_node — 工具调用节点（Function Calling）
   calculate_subsidy   — 家电/数码补贴精确计算
   recommend_plan      — 0/1 背包动态规划最优换新方案
 """
+
 import re
 import json
 import time
+import config
 from nodes.state import AgentState
 
 # ── Function Calling Schema ───────────────────────────────────
@@ -74,7 +76,8 @@ def tool_node(state: AgentState) -> dict:
     path = list(state.get("node_path", []))
     path.append("tool")
 
-    question = state["question"]
+    # 工具类意图不经查询改写，original_question 兜底保证提参始终用用户原话
+    question = state.get("original_question") or state["question"]
     intent = state.get("intent_type", "CALCULATION")
 
     try:
@@ -89,7 +92,7 @@ def tool_node(state: AgentState) -> dict:
             "tool_name": tool_name,
             "tool_result": result,
             "tool_success": True,
-            "confidence": 1.0,          # 工具计算结果置信度 100%
+            "confidence": 1.0,  # 工具计算结果置信度 100%
             "node_path": path,
             "timings": {**state.get("timings", {}), "tool_ms": latency},
             "error": None,
@@ -101,17 +104,18 @@ def tool_node(state: AgentState) -> dict:
             tool_name, result = _regex_fallback(question, intent)
             # 判断正则兜底是否真的提出了有效参数
             valid = (
-                result.get("subsidy", 0) is not None
-                or "selected_products" in result
+                result.get("subsidy", 0) is not None or "selected_products" in result
             )
-            if valid and (result.get("subsidy", 0) > 0 or "selected_products" in result):
+            if valid and (
+                result.get("subsidy", 0) > 0 or "selected_products" in result
+            ):
                 result["fallback"] = "regex"
                 latency = (time.time() - t0) * 1000
                 return {
                     "tool_name": tool_name,
                     "tool_result": result,
                     "tool_success": True,
-                    "confidence": 1.0,          # 代码计算，仍 100% 准确
+                    "confidence": 1.0,  # 代码计算，仍 100% 准确
                     "node_path": path,
                     "timings": {**state.get("timings", {}), "tool_ms": latency},
                     "error": None,
@@ -133,22 +137,22 @@ def tool_node(state: AgentState) -> dict:
 
 # ── Function Calling 主路径 ───────────────────────────────────
 
+
 def _call_function_calling(question: str, intent: str):
     """
     调用 DeepSeek function calling，从问题中提取结构化参数。
     失败时 raise Exception，由 tool_node 捕获后降级。
     """
-    from llm_client import LLMClient
-    llm = LLMClient()
+    from llm_client import get_llm_client
+
+    llm = get_llm_client()
     client = llm.client  # OpenAI 兼容客户端
 
     # 根据意图选工具子集，减少歧义
-    tools = TOOLS_SCHEMA if intent == "RECOMMENDATION" else [TOOLS_SCHEMA[0]]
-    if intent == "RECOMMENDATION":
-        tools = [TOOLS_SCHEMA[1]]
+    tools = [TOOLS_SCHEMA[1]] if intent == "RECOMMENDATION" else [TOOLS_SCHEMA[0]]
 
     resp = client.chat.completions.create(
-        model="deepseek-chat",
+        model=config.OPENAI_MODEL,
         messages=[{"role": "user", "content": question}],
         tools=tools,  # type: ignore[arg-type]
         tool_choice="auto",
@@ -168,8 +172,10 @@ def _call_function_calling(question: str, intent: str):
 
 # ── 代码执行层（保证数值零幻觉）────────────────────────────────
 
+
 def _execute_tool(tool_name: str, params: dict) -> dict:
     from tools import SubsidyCalculator, RecommendationEngine
+
     calc = SubsidyCalculator()
     engine = RecommendationEngine()
 
@@ -189,7 +195,9 @@ def _execute_tool(tool_name: str, params: dict) -> dict:
     elif tool_name == "recommend_plan":
         budget = float(params.get("budget", 10000))
         needs = params.get("needs", [])
-        result = engine.recommend_max_subsidy_plan(budget, needs if needs else None, algorithm="dp")
+        result = engine.recommend_max_subsidy_plan(
+            budget, needs if needs else None, algorithm="dp"
+        )
         result["tool"] = "recommend_plan"
         result["params"] = params
         return result
@@ -205,10 +213,11 @@ def _regex_fallback(question: str, intent: str) -> tuple:
     调用方：在 tool_node 的 except 里单独调用此函数再试一次。
     """
     from tools import SubsidyCalculator, RecommendationEngine
+
     calc = SubsidyCalculator()
     engine = RecommendationEngine()
 
-    amounts = [float(x) for x in re.findall(r'(\d+(?:\.\d+)?)', question)]
+    amounts = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)", question)]
 
     if intent == "RECOMMENDATION":
         budget = amounts[0] if amounts else 10000

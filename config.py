@@ -2,6 +2,7 @@
 企业级政策咨询智能体 - 核心配置文件
 支持双层意图识别、混合检索、工具链计算、多Agent协作
 """
+
 import os
 
 from dotenv import load_dotenv
@@ -43,7 +44,9 @@ SIMILARITY_THRESHOLD = 0.6  # 相似度阈值(从0.5提高到0.6)
 
 # ========== 双层意图识别配置 ==========
 # 意图识别-1: 基础相关性判定
-INTENT_L1_THRESHOLD = 0.7  # 相关性阈值
+# 意图置信度路由阈值（低于此值路由到 fallback）
+CONFIDENCE_THRESHOLD = 0.4
+# INTENT_L1_THRESHOLD 已废弃，统一用 CONFIDENCE_THRESHOLD
 
 # 意图识别-2: 任务路由
 INTENT_TYPES = {
@@ -51,7 +54,7 @@ INTENT_TYPES = {
     "DATA_QUERY": "数据/型号查询",  # 补贴金额、型号条件等
     "COMPLEX": "复杂综合类",  # 跨政策对比、多条件计算
     "RECOMMENDATION": "智能推荐",  # 最优换新方案
-    "CALCULATION": "补贴计算"  # 精确数值计算
+    "CALCULATION": "补贴计算",  # 精确数值计算
 }
 
 # ========== 工具链配置 ==========
@@ -63,7 +66,7 @@ OUTPUT_FORMAT = {
     "add_source": True,  # 添加政策出处
     "add_date": True,  # 添加日期信息
     "add_confidence": True,  # 添加置信度
-    "structured_output": True  # 结构化输出
+    "structured_output": True,  # 结构化输出
 }
 
 # ========== 检索融合配置 ==========
@@ -74,8 +77,15 @@ RRF_W_BM25 = 1.0
 
 # ========== 拒绝机制配置 ==========
 REJECTION_KEYWORDS = [
-    "违法", "欺诈", "作弊", "漏洞", "黑产",
-    "政治", "敏感", "色情", "暴力"
+    "违法",
+    "欺诈",
+    "作弊",
+    "漏洞",
+    "黑产",
+    "政治",
+    "敏感",
+    "色情",
+    "暴力",
 ]
 
 # ========== 系统提示词(优化版:精简同时保持效果) ==========
@@ -103,11 +113,11 @@ SYSTEM_PROMPT = """你是「问政济南」政务政策咨询智能体，专注�
 # ========== 多Agent配置 ==========
 AGENTS = {
     "task_decomposer": "任务分解Agent",
-    "policy_retriever": "政策检索Agent", 
+    "policy_retriever": "政策检索Agent",
     "data_retriever": "数据检索Agent",
     "calculator": "计算Agent",
     "conflict_detector": "冲突检测Agent",
-    "aggregator": "结果汇总Agent"
+    "aggregator": "结果汇总Agent",
 }
 
 # ========== 监控配置 ==========
@@ -115,5 +125,5 @@ ENABLE_MONITORING = True
 LOG_DIR = "./logs"
 ALERT_THRESHOLD = {
     "error_rate": 0.05,  # 错误率阈值
-    "latency_ms": 5000  # 响应延迟阈值
+    "latency_ms": 5000,  # 响应延迟阈值
 }

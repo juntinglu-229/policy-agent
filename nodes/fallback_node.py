@@ -11,6 +11,7 @@ fallback_node — 降级兜底节点
   - 置信度低 / 异常 → 模板答案 + 提示用户换问法
   - 有检索结果但生成失败 → 直接展示检索片段
 """
+
 from nodes.state import AgentState
 
 
@@ -38,6 +39,17 @@ _ERROR_TEMPLATE = """抱歉，系统处理您的问题时遇到了临时问题�
 
 如需立即获取信息，请拨打政务服务热线 12345。"""
 
+_OUT_OF_SCOPE_TEMPLATE = """抱歉，您的问题超出了本系统的服务范围。
+
+本系统专注于济南市消费品以旧换新政策的相关咨询，包括：
+1. 家电、数码、汽车、电动自行车的补贴标准与申领流程
+2. 个人最优换新方案计算
+3. 相关政策文件查询
+
+如需其他政务咨询，请：
+1. 拨打政务服务热线 12345
+2. 访问济南市政府官网 www.jinan.gov.cn"""
+
 
 def fallback_node(state: AgentState) -> dict:
     path = list(state.get("node_path", []))
@@ -52,11 +64,18 @@ def fallback_node(state: AgentState) -> dict:
     if should_reject and rejection_reason and "敏感词" in rejection_reason:
         answer = _REJECTION_TEMPLATE
 
+    # 领域不相关
+    elif (
+        should_reject
+        and rejection_reason
+        and ("与政策无关" in rejection_reason or "政策无关" in rejection_reason)
+    ):
+        answer = _OUT_OF_SCOPE_TEMPLATE
+
     # 有检索结果但生成失败 → 直接展示片段
     elif error and "generate_node" in (error or "") and retrieved:
         snippets = "\n\n".join(
-            f"**{d['source']}**\n{d['content'][:300]}..."
-            for d in retrieved[:2]
+            f"**{d['source']}**\n{d['content'][:300]}..." for d in retrieved[:2]
         )
         answer = f"以下是相关政策原文片段，供您参考：\n\n{snippets}\n\n如需详细解读，请稍后重试或拨打 12345。"
 
