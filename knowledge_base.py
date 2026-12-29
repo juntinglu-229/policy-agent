@@ -28,6 +28,19 @@ from bge_embeddings import BGEEmbeddings   # 阶段2：换成 BGE 语义向量
 import config
 import json
 import hashlib
+from functools import wraps
+from kb_lock import index_access, index_read
+
+def index_mutation(function):
+    @index_access
+    @wraps(function)
+    def mutate(self, *args, **kwargs):
+        try:
+            return function(self, *args, **kwargs)
+        finally:
+            # Invalidate keyword snapshots even when a write fails partway.
+            self.index_revision = getattr(self, "index_revision", 0) + 1
+    return mutate
 
 
 class KnowledgeBase:
@@ -36,11 +49,13 @@ class KnowledgeBase:
     def __init__(self):
         print("正在加载向量模型...")
         self.embeddings = BGEEmbeddings()  # BGE-small-zh-v1.5
+        self.index_revision = 0
         self.vectorstore = None
         self.doc_loader = DocumentLoader()
         self._registry_file = os.path.join(config.METADATA_KB_DIR, "policy_registry.json")
         self._boosts_file = os.path.join(config.METADATA_KB_DIR, "boosts.json")
     
+    @index_mutation
     def build_knowledge_base(self, force_rebuild: bool = False):
         """构建知识库"""
         faiss_index_path = os.path.join(config.CHROMA_DB_DIR, "faiss_index")
@@ -79,6 +94,7 @@ class KnowledgeBase:
             else:
                 print("警告: 没有找到有效的文档内容")
     
+    @index_read
     def search(self, query: str, top_k: int = None) -> List[Document]:
         """检索相关文档(优化版:增加阈值过滤)"""
         if self.vectorstore is None:
@@ -98,6 +114,7 @@ class KnowledgeBase:
         
         return filtered_results if filtered_results else [doc for doc, _ in results_with_scores[:top_k]]
     
+    @index_mutation
     def sync_knowledge_base(self, force_rebuild_on_modified: bool = True):
         """增量同步：新增文件增量写入；有修改则重建索引"""
         os.makedirs(config.METADATA_KB_DIR, exist_ok=True)
@@ -158,6 +175,7 @@ class KnowledgeBase:
             print("保存注册表失败:", e)
 
 
+    @index_read
     def search_with_score(self, query: str, top_k: int = None) -> List[tuple]:
         """检索相关文档并返回相似度分数（按文档去重）"""
         if self.vectorstore is None:
@@ -247,6 +265,7 @@ class KnowledgeBase:
             adjusted.append((doc, new_score))
         return adjusted
 
+    @index_read
     def get_stats(self) -> dict:
         """获取知识库统计信息"""
         stats = {
@@ -275,6 +294,7 @@ class KnowledgeBase:
                 stats["total_chunks"] = 0
         return stats
 
+    @index_mutation
     def index_file(self, file_path: str) -> dict:
         """单文件快速入库（T+0）：解析、切分并增量写入索引，同时更新注册表"""
         text = self.doc_loader.load_document(file_path)

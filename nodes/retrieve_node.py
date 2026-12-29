@@ -17,6 +17,7 @@ retrieve_node — 混合检索节点（BGE 语义向量 + BM25 关键词，加�
 """
 import math
 import time
+from kb_lock import index_access
 
 from nodes.state import AgentState
 
@@ -24,20 +25,37 @@ from nodes.state import AgentState
 _kb_instance = None
 _bm25_instance = None
 _bm25_docs = None
+_bm25_revision = None
 
 
-def _get_kb():
+def _get_kb(force_rebuild=False):
+    if _kb_instance is not None and not force_rebuild:
+        return _kb_instance
+    return _initialize_kb(force_rebuild)
+
+
+@index_access
+def _initialize_kb(force_rebuild=False):
     global _kb_instance
     if _kb_instance is None:
         from knowledge_base import KnowledgeBase
-        _kb_instance = KnowledgeBase()
-        _kb_instance.build_knowledge_base(force_rebuild=False)
+        candidate = KnowledgeBase()
+        candidate.build_knowledge_base(force_rebuild=force_rebuild)
+        _kb_instance = candidate
+    elif force_rebuild:
+        _kb_instance.build_knowledge_base(force_rebuild=True)
     return _kb_instance
 
 
+@index_access
 def _get_bm25():
     """BM25 索引单例：直接从 FAISS docstore 取文档构建（不走 BGE 编码）。"""
-    global _bm25_instance, _bm25_docs
+    global _bm25_instance, _bm25_docs, _bm25_revision
+    kb = _get_kb()
+    revision = (id(kb), getattr(kb, "index_revision", 0))
+    if revision != _bm25_revision:
+        _bm25_instance, _bm25_docs = None, None
+        _bm25_revision = revision
     if _bm25_instance is None:
         try:
             from rank_bm25 import BM25Okapi

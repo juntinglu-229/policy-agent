@@ -215,7 +215,7 @@ async def health_check():
 
     if agent is not None:
         try:
-            stats = agent.kb.get_stats()
+            stats = await asyncio.to_thread(agent.kb.get_stats)
             kb_ready = stats.get("total_documents", 0) > 0
             kb_doc_count = stats.get("total_documents", 0)
         except:
@@ -425,7 +425,7 @@ async def rebuild_knowledge_base():
         raise HTTPException(status_code=503, detail="智能体未初始化")
 
     try:
-        agent.initialize(force_rebuild=True)
+        await asyncio.to_thread(agent.initialize, force_rebuild=True)
         return {"message": "知识库重建成功"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"重建知识库时出错: {str(e)}")
@@ -446,7 +446,7 @@ async def get_kb_stats():
     if agent is None:
         raise HTTPException(status_code=503, detail="智能体未初始化")
     try:
-        stats = agent.kb.get_stats()
+        stats = await asyncio.to_thread(agent.kb.get_stats)
         return stats
     except Exception as e:
         raise HTTPException(
@@ -463,7 +463,7 @@ async def list_policies(q: Optional[str] = None, top_k: int = 10):
         raise HTTPException(status_code=503, detail="智能体未初始化")
     try:
         query = q.strip() if q else "以旧换新"
-        results = agent.kb.search_with_score(query, top_k=top_k)
+        results = await asyncio.to_thread(agent.kb.search_with_score, query, top_k=top_k)
         # search_with_score 返回的是 FAISS L2 距离（越小越近），转换成 0~1 相似度再给前端
         import math
 
@@ -489,7 +489,7 @@ async def sync_policies():
     if agent is None:
         raise HTTPException(status_code=503, detail="智能体未初始化")
     try:
-        agent.kb.sync_knowledge_base(force_rebuild_on_modified=True)
+        await asyncio.to_thread(agent.kb.sync_knowledge_base, force_rebuild_on_modified=True)
         return {"message": "政策库同步完成"}
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"同步政策库时出错: {str(e)}")
@@ -540,8 +540,11 @@ async def kb_index_file(file_path: str):
     if agent is None:
         raise HTTPException(status_code=503, detail="智能体未初始化")
     try:
-        result = agent.kb.index_file(file_path)
+        safe_path = _safe_docs_path(file_path)
+        result = await asyncio.to_thread(agent.kb.index_file, safe_path)
         return result
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"单文件入库失败: {str(e)}")
 

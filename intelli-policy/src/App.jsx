@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { 
@@ -29,10 +29,15 @@ import {
   Download,
   TrendingUp
 } from 'lucide-react';
-import { VisualizationPanel } from './Charts';
-import { KeywordExtractor, PolicyComparator, DataValidator } from './Plugins';
-import { MonitorDashboard } from './Monitor';
 import { TracePanel } from './TracePanel';
+
+const VisualizationPanel = lazy(() => import('./Charts').then((module) => ({ default: module.VisualizationPanel })));
+const KeywordExtractor = lazy(() => import('./Plugins').then((module) => ({ default: module.KeywordExtractor })));
+const PolicyComparator = lazy(() => import('./Plugins').then((module) => ({ default: module.PolicyComparator })));
+const DataValidator = lazy(() => import('./Plugins').then((module) => ({ default: module.DataValidator })));
+const MonitorDashboard = lazy(() => import('./Monitor').then((module) => ({ default: module.MonitorDashboard })));
+const PoliciesModule = lazy(() => import('./PoliciesModule'));
+const ModuleLoading = () => <div className="p-6 text-sm text-slate-400" role="status">模块加载中…</div>;
 
 /**
  * 问政济南 (WenzhengJinan) - 政务政策咨询智能体
@@ -75,7 +80,7 @@ const LandingPage = ({ onStart }) => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col relative font-sans selection:bg-blue-100 overflow-x-hidden">
+    <div className="civic-landing min-h-screen bg-slate-50 flex flex-col relative font-sans selection:bg-blue-100 overflow-x-hidden">
       
       {/* 顶部导航 */}
       <header className="sticky top-0 z-40 bg-white/70 backdrop-blur-md border-b border-slate-200/50">
@@ -115,20 +120,20 @@ const LandingPage = ({ onStart }) => {
         </h1>
         
         <h2 className="text-2xl md:text-3xl font-medium text-slate-600 mb-6 animate-fade-in-up delay-200">
-          AI 政策动态咨询智能体
+          读懂政策，安心换新
         </h2>
 
         <div className="flex items-center justify-center gap-6 text-sm text-slate-500 mb-10 animate-fade-in-up delay-300">
-          <span><strong className="text-slate-900 text-lg">11</strong> 节点 LangGraph 编排</span>
+          <span><strong className="text-slate-900 text-lg">问政策</strong> 了解办理条件</span>
           <span className="text-slate-200">|</span>
-          <span><strong className="text-slate-900 text-lg">45</strong> 条评测集量化</span>
+          <span><strong className="text-slate-900 text-lg">算补贴</strong> 规划换新预算</span>
           <span className="text-slate-200">|</span>
-          <span><strong className="text-slate-900 text-lg">29</strong> 份政策文件接入</span>
+          <span><strong className="text-slate-900 text-lg">查依据</strong> 核对政策来源</span>
         </div>
 
         <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-400">
-          基于 LangGraph 状态图编排与 RAG 检索增强生成技术，<br/>
-          为您提供 7x24 小时精准、高效的以旧换新政策解读与最优购买决策支持。
+          从申请条件到补贴测算，把您的换新问题说清楚。<br/>
+          查看政策解答和参考来源，具体办理以政府官方文件为准。
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up delay-400">
@@ -257,19 +262,34 @@ const MainApp = ({ onBack }) => {
   const [userLocation, setUserLocation] = useState(null); // 新增：用户位置状态
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
   
-  console.log('MainApp 渲染, activeModule:', activeModule);
-  
   useEffect(() => {
-      const loadHealth = () => {
-        fetch(`${API_BASE}/api/health`).then(r => r.json()).then(setHealth).catch(() => setHealth({ status: 'error', agent_ready: false }));
-      };
-      loadHealth();
-      const t = setInterval(loadHealth, 10000);
-      return () => clearInterval(t);
-    }, []);
+    let disposed = false;
+    let controller;
+    const loadHealth = async () => {
+      controller?.abort();
+      controller = new AbortController();
+      try {
+        const response = await fetch(`${API_BASE}/api/health`, { signal: controller.signal });
+        if (!response.ok) throw new Error(`health ${response.status}`);
+        const data = await response.json();
+        if (!disposed) setHealth(data);
+      } catch (error) {
+        if (!disposed && error.name !== 'AbortError') setHealth({ status: 'error', agent_ready: false });
+      }
+    };
+    loadHealth();
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') loadHealth();
+    }, 30000);
+    return () => {
+      disposed = true;
+      controller?.abort();
+      clearInterval(timer);
+    };
+  }, [API_BASE]);
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans overflow-hidden animate-fade-in">
+    <div className="civic-app flex h-screen bg-slate-50 font-sans overflow-hidden animate-fade-in">
       {/* 侧边导航 */}
       <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 z-20 transition-all duration-300 shadow-sm">
         <div className="h-20 flex items-center px-6 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors" onClick={onBack}>
@@ -381,7 +401,7 @@ const MainApp = ({ onBack }) => {
             </div>
             <span className="font-bold text-lg text-slate-800">问政济南</span>
           </div>
-          <button onClick={() => setShowMobileMenu(!showMobileMenu)} className="p-2 text-slate-600">
+          <button aria-label="切换导航菜单" aria-expanded={showMobileMenu} onClick={() => setShowMobileMenu(!showMobileMenu)} className="p-2 text-slate-600">
             {showMobileMenu ? <X size={24} /> : <div className="space-y-1.5"><div className="w-6 h-0.5 bg-current rounded-full"></div><div className="w-6 h-0.5 bg-current rounded-full"></div></div>}
           </button>
         </header>
@@ -394,6 +414,7 @@ const MainApp = ({ onBack }) => {
                 { id: 'calculator', label: '最优组合计算' },
                 { id: 'policies', label: '政策公示大厅' },
                 { id: 'plugins', label: '智能插件工具' },
+                { id: 'monitor', label: '系统监控' },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -413,9 +434,9 @@ const MainApp = ({ onBack }) => {
         <div className="flex-1 overflow-hidden relative">
           {activeModule === 'chat' && <ChatModule onLocationChange={setUserLocation} />}
           {activeModule === 'calculator' && <CalculatorModule />}
-          {activeModule === 'policies' && <PoliciesModule />}
+          {activeModule === 'policies' && <Suspense fallback={<ModuleLoading />}><PoliciesModule /></Suspense>}
           {activeModule === 'plugins' && <PluginsModule />}
-          {activeModule === 'monitor' && <MonitorDashboard />}
+          {activeModule === 'monitor' && <Suspense fallback={<ModuleLoading />}><MonitorDashboard /></Suspense>}
         </div>
       </main>
     </div>
@@ -432,26 +453,30 @@ const ChatModule = ({ onLocationChange }) => {
   const [userLocation, setUserLocation] = useState(null); // 新增：用户位置
   const [isSending, setIsSending] = useState(false); // 新增：防止重复发送
   const bottomRef = useRef(null);
-  const requestIdRef = useRef(null); // 新增：追踪当前请求ID
+  const requestPendingRef = useRef(false);
+  const eventSourceRef = useRef(null);
+  const fallbackRequestRef = useRef(null);
+  const mountedRef = useRef(true);
 
   // 新增：获取用户地理位置
   useEffect(() => {
-    console.log('[定位] 开始请求用户位置...');
-    
     const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+    const controller = new AbortController();
     
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
         async (position) => {
+          if (controller.signal.aborted) return;
           const { latitude, longitude } = position.coords;
-          console.log('[定位] 用户允许定位，获取到坐标:', { latitude, longitude });
-          
           try {
             // 调用后端逆地理编码API
             const response = await fetch(
-              `${API_BASE}/api/geocode?lat=${latitude}&lon=${longitude}`
+              `${API_BASE}/api/geocode?lat=${latitude}&lon=${longitude}`,
+              { signal: controller.signal }
             );
+            if (!response.ok) throw new Error(`geocode ${response.status}`);
             const data = await response.json();
+            if (controller.signal.aborted) return;
             
             if (data.success && data.city) {
               const location = {
@@ -463,23 +488,23 @@ const ChatModule = ({ onLocationChange }) => {
               };
               setUserLocation(location);
               if (onLocationChange) onLocationChange(location);
-              console.log('[定位] 位置已设置:', location);
             } else {
               console.warn('[定位] 逆地理编码失败:', data.message);
               setUserLocation(null);
               if (onLocationChange) onLocationChange(null);
             }
           } catch (error) {
+            if (controller.signal.aborted) return;
             console.error('[定位] 调用逆地理编码API失败:', error);
             setUserLocation(null);
             if (onLocationChange) onLocationChange(null);
           }
         },
         (error) => {
+          if (controller.signal.aborted) return;
           console.warn('[定位] 获取位置失败:', error.message, '错误代码:', error.code);
           setUserLocation(null);
           if (onLocationChange) onLocationChange(null);
-          console.log('[定位] 位置设置为null（未定位）');
         },
         {
           enableHighAccuracy: true,
@@ -489,10 +514,9 @@ const ChatModule = ({ onLocationChange }) => {
       );
     } else {
       console.warn('[定位] 浏览器不支持地理位置API');
-      setUserLocation(null);
       if (onLocationChange) onLocationChange(null);
-      console.log('[定位] 位置设置为null（浏览器不支持）');
     }
+    return () => controller.abort();
   }, [onLocationChange]);
 
   useEffect(() => {
@@ -514,23 +538,6 @@ const ChatModule = ({ onLocationChange }) => {
     setIsTyping(false);
     setTypingMessage('');
     typingIndex.current = 0;
-  };
-
-  // 实现打字机效果
-  const typeMessage = (message) => {
-    clearTyping();
-    setIsTyping(true);
-    setTypingMessage('');
-    typingIndex.current = 0;
-
-    typingInterval.current = setInterval(() => {
-      if (typingIndex.current < message.length) {
-        setTypingMessage(prev => prev + message.charAt(typingIndex.current));
-        typingIndex.current++;
-      } else {
-        clearTyping();
-      }
-    }, 30); // 打字速度，30ms per character
   };
 
   // 导出对话记录
@@ -575,7 +582,7 @@ const ChatModule = ({ onLocationChange }) => {
 
   // 语音识别状态
   const [isListening, setIsListening] = useState(false);
-  const [recognition, setRecognition] = useState(null);
+  const recognitionRef = useRef(null);
 
   // 初始化语音识别
   useEffect(() => {
@@ -594,12 +601,10 @@ const ChatModule = ({ onLocationChange }) => {
     recognitionInstance.maxAlternatives = 1;  // 只返回最佳结果
     
     recognitionInstance.onstart = () => {
-      console.log('语音识别已启动');
       setIsListening(true);
     };
     
     recognitionInstance.onresult = (event) => {
-      console.log(`语音识别结果 (isFinal: ${event.results[0].isFinal}):`, event);
       
       // 获取最新的识别结果
       const lastResultIndex = event.results.length - 1;
@@ -607,14 +612,14 @@ const ChatModule = ({ onLocationChange }) => {
       const transcript = result.transcript;
       const isFinal = event.results[lastResultIndex].isFinal;
       
-      console.log(`识别文本: "${transcript}" (最终结果: ${isFinal})`);
       
       // 实时更新输入框
       setInput(transcript);
       
       // 如果是最终结果，自动停止
       if (isFinal) {
-        console.log('最终结果已获取，停止识别');
+        recognitionInstance.stop();
+        setIsListening(false);
       }
     };
     
@@ -625,32 +630,32 @@ const ChatModule = ({ onLocationChange }) => {
     };
     
     recognitionInstance.onend = () => {
-      console.log('语音识别已结束');
       setIsListening(false);
     };
     
-    setRecognition(recognitionInstance);
+    recognitionRef.current = recognitionInstance;
     
     return () => {
       if (recognitionInstance) {
         try {
           recognitionInstance.stop();
-        } catch (e) {
-          console.log('清理时停止识别:', e);
+        } catch (error) {
+          if (error.name !== 'InvalidStateError') console.warn('停止语音识别失败:', error);
         }
       }
+      recognitionRef.current = null;
     };
   }, []);
 
   // 开始/停止语音识别
   const toggleVoiceInput = () => {
+    const recognition = recognitionRef.current;
     if (!recognition) {
       alert('您的浏览器不支持语音识别功能，请使用 Chrome 或 Edge 浏览器');
       return;
     }
     
     if (isListening) {
-      console.log('停止语音识别');
       try {
         recognition.stop();
       } catch (e) {
@@ -658,7 +663,6 @@ const ChatModule = ({ onLocationChange }) => {
         setIsListening(false);
       }
     } else {
-      console.log('开始语音识别');
       try {
         recognition.start();
       } catch (e) {
@@ -670,25 +674,13 @@ const ChatModule = ({ onLocationChange }) => {
 
   const handleSend = (text = input) => {
     if (!text.trim()) return;
-    
-    // 生成唯一请求ID
-    const currentRequestId = Date.now();
-    console.log(`[handleSend] 触发请求 ID: ${currentRequestId}, 内容: "${text}"`);
-    
-    // 防止重复发送
-    if (isSending || isThinking) {
-      console.log(`[handleSend] 正在处理中，忽略重复请求 (isSending: ${isSending}, isThinking: ${isThinking})`);
+    if (requestPendingRef.current || isSending || isThinking) {
       return;
     }
-    
-    // 检查是否是重复的请求（100ms内的相同请求）
-    if (requestIdRef.current && (currentRequestId - requestIdRef.current) < 100) {
-      console.log(`[handleSend] 检测到100ms内重复请求，已拦截 (上次: ${requestIdRef.current}, 本次: ${currentRequestId}, 间隔: ${currentRequestId - requestIdRef.current}ms)`);
-      return;
-    }
-    
-    console.log(`[handleSend] ✓ 请求验证通过，开始处理...`);
-    requestIdRef.current = currentRequestId;
+
+    requestPendingRef.current = true;
+    eventSourceRef.current?.close();
+    fallbackRequestRef.current?.abort();
     setIsSending(true);
     setMessages(prev => [...prev, { id: Date.now(), type: 'user', text }]);
     setInput('');
@@ -708,26 +700,35 @@ const ChatModule = ({ onLocationChange }) => {
       }
     }
     
-    console.log(`[EventSource] 创建EventSource连接: ${streamUrl}`);
 
     // 尝试使用流式API
     const eventSource = new EventSource(streamUrl);
+    eventSourceRef.current = eventSource;
     let hasReceivedData = false;
     let hasConnected = false;  // 新增：连接是否建立过
     let isCompleted = false;
     let accumulatedText = '';  // 累积文本
     let hasAddedMessage = false;  // 新增：防止重复添加消息
     
-    console.log(`[EventSource] EventSource已创建，状态: ${eventSource.readyState}`);
     
     eventSource.onopen = () => {
       hasConnected = true;  // 标记连接已建立
-      console.log(`[EventSource] 连接已建立`);
     };
     
     eventSource.onmessage = (event) => {
+      if (eventSourceRef.current !== eventSource || isCompleted) return;
       hasReceivedData = true;
-      const data = JSON.parse(event.data);
+      let data;
+      try {
+        data = JSON.parse(event.data);
+      } catch {
+        data = null;
+      }
+      if (!data || typeof data.type !== 'string' ||
+          (data.type === 'complete' && typeof data.result?.answer !== 'string') ||
+          (data.type === 'chunk' && typeof data.content !== 'string')) {
+        data = { type: 'error', message: '服务返回的数据格式异常，请重新发送问题。' };
+      }
       
       switch (data.type) {
         case 'chunk':
@@ -736,16 +737,16 @@ const ChatModule = ({ onLocationChange }) => {
           setTypingMessage(accumulatedText);
           setIsTyping(true);
           break;
-        case 'complete':
+        case 'complete': {
           // 完成消息（防止重复处理）
           if (hasAddedMessage) {
-            console.log('已处理过complete事件，忽略重复消息');
             return;
           }
           
           isCompleted = true;
           hasAddedMessage = true;
           eventSource.close();
+          if (eventSourceRef.current === eventSource) eventSourceRef.current = null;
           clearTyping();
           const result = data.result;
           setMessages(prev => [...prev, {
@@ -764,37 +765,44 @@ const ChatModule = ({ onLocationChange }) => {
           }]);
           setIsThinking(false);
           setIsSending(false); // 重置发送状态
+          requestPendingRef.current = false;
           break;
-        case 'error':
+        }
+        case 'error': {
           // 错误处理
           if (hasAddedMessage) {
-            console.log('已处理过消息，忽略error事件');
             return;
           }
           
           isCompleted = true;
           hasAddedMessage = true;
           eventSource.close();
+          if (eventSourceRef.current === eventSource) eventSourceRef.current = null;
           clearTyping();
-          setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: `错误: ${data.message}` }]);
+          const message = typeof data.message === 'string' && data.message ? data.message : '请求失败，请重试。';
+          setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: message }]);
           setIsThinking(false);
           setIsSending(false); // 重置发送状态
+          requestPendingRef.current = false;
           break;
+        }
       }
     };
     
-    eventSource.onerror = (error) => {
-      console.log(`[EventSource] 错误事件触发, readyState: ${eventSource.readyState}, hasReceivedData: ${hasReceivedData}, hasConnected: ${hasConnected}, isCompleted: ${isCompleted}`);
+    eventSource.onerror = () => {
+      if (eventSourceRef.current !== eventSource) return;
       eventSource.close();
+      if (eventSourceRef.current === eventSource) eventSourceRef.current = null;
       
       // 只有在连接从未建立过，且未收到任何数据时才回退到普通API
       if (!hasConnected && !hasReceivedData && !isCompleted) {
-        console.log(`[EventSource] 连接失败，回退到普通API`);
         clearTyping();
-        
+        const controller = new AbortController();
+        fallbackRequestRef.current = controller;
         fetch(`${API_BASE}/api/query`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
           body: JSON.stringify({ 
             question: text, 
             return_sources: true,
@@ -802,8 +810,9 @@ const ChatModule = ({ onLocationChange }) => {
           })
         })
           .then(async (res) => {
-            if (!res.ok) throw new Error('网络错误');
+            if (!res.ok) throw new Error(`请求失败（${res.status}）`);
             const data = await res.json();
+            if (!mountedRef.current || controller.signal.aborted) return;
             setMessages(prev => [...prev, {
               id: Date.now() + 1,
               type: 'bot',
@@ -819,19 +828,31 @@ const ChatModule = ({ onLocationChange }) => {
               },
             }]);
           })
-          .catch(() => {
-            setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: '抱歉，服务暂时不可用，请稍后重试。' }]);
+          .catch((error) => {
+            if (error.name !== 'AbortError' && mountedRef.current) {
+              setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: '请求失败，服务暂时不可用。请重新发送问题重试。' }]);
+            }
           })
           .finally(() => {
-            setIsThinking(false);
-            setIsSending(false); // 重置发送状态
+            if (fallbackRequestRef.current === controller) fallbackRequestRef.current = null;
+            if (mountedRef.current) {
+              setIsThinking(false);
+              setIsSending(false);
+              requestPendingRef.current = false;
+            }
           });
       } else {
-        // 如果连接已建立或已收到数据，不需要回退，只需结束思考状态
-        console.log(`[EventSource] 连接中断但已收到数据，不回退`);
+        // 已开始输出后不能重复提交普通请求，避免产生第二个回答。
         if (!isCompleted) {
+          isCompleted = true;
+          hasAddedMessage = true;
+          clearTyping();
+          if (mountedRef.current) {
+            setMessages(prev => [...prev, { id: Date.now() + 1, type: 'bot', text: '流式连接中断，请重新发送问题重试。' }]);
+          }
           setIsThinking(false);
           setIsSending(false);
+          requestPendingRef.current = false;
         }
       }
     };
@@ -839,8 +860,16 @@ const ChatModule = ({ onLocationChange }) => {
 
   // 组件卸载时清除定时器
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      clearTyping();
+      mountedRef.current = false;
+      if (typingInterval.current) clearInterval(typingInterval.current);
+      typingInterval.current = null;
+      eventSourceRef.current?.close();
+      eventSourceRef.current = null;
+      fallbackRequestRef.current?.abort();
+      fallbackRequestRef.current = null;
+      requestPendingRef.current = false;
     };
   }, []);
 
@@ -1016,7 +1045,6 @@ const ChatModule = ({ onLocationChange }) => {
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    console.log(`[快捷按钮] 点击按钮 ${i}: "${q}"`);
                     handleSend(q);
                   }}
                   disabled={isSending || isThinking}
@@ -1033,12 +1061,12 @@ const ChatModule = ({ onLocationChange }) => {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                   e.preventDefault();
                   handleSend();
                 }
               }}
-              placeholder="请输入您的政策疑问..."
+              aria-label="政策咨询问题" placeholder="请输入您的政策疑问..."
               className="w-full bg-transparent border-none focus:ring-0 resize-none max-h-32 min-h-[48px] py-3 px-3 text-slate-700 placeholder:text-slate-400"
               rows={1}
             />
@@ -1050,7 +1078,7 @@ const ChatModule = ({ onLocationChange }) => {
                   ? 'bg-red-500 text-white animate-pulse' 
                   : 'bg-slate-200 text-slate-600 hover:bg-blue-100 hover:text-blue-600'
               }`}
-              title="语音输入"
+              aria-label="语音输入" title="语音输入"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
@@ -1059,7 +1087,7 @@ const ChatModule = ({ onLocationChange }) => {
               </svg>
             </button>
             <button 
-              onClick={() => handleSend()}
+              aria-label="发送问题" onClick={() => handleSend()}
               disabled={!input.trim() || isThinking || isSending}
               className={`p-3 rounded-xl flex-shrink-0 transition-all duration-200 ${
                 input.trim() && !isThinking && !isSending
@@ -1070,7 +1098,7 @@ const ChatModule = ({ onLocationChange }) => {
               <Send size={20} />
             </button>
           </div>
-          <p className="text-center text-[10px] text-slate-300">
+          <p className="text-center text-xs text-slate-500">
             问政济南 AI 可能生成不准确的信息，请以政府官方发布文件为准
           </p>
         </div>
@@ -1160,7 +1188,7 @@ const CalculatorModule = () => {
                 ¥ {budget.toLocaleString()}
               </div>
               <input 
-                type="range" min="2000" max="50000" step="1000" value={budget}
+                aria-label="总预算（元）" type="range" min="2000" max="50000" step="1000" value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 className="w-full h-3 bg-slate-100 rounded-lg appearance-none cursor-pointer accent-blue-600 hover:accent-blue-700"
               />
@@ -1277,10 +1305,10 @@ const CalculatorModule = () => {
                   )}
 
                   {/* 添加可视化面板 */}
-                  <VisualizationPanel
+                  <Suspense fallback={<ModuleLoading />}><VisualizationPanel
                     recommendation={result.recommendation}
                     priceComparison={result.price_comparison}
-                  />
+                  /></Suspense>
                 </div>
               </div>
             ) : (
@@ -1300,214 +1328,7 @@ const CalculatorModule = () => {
 };
 
 // 2.3 政策库模块
-const POLICY_CATEGORIES = [
-  { id: 'all', label: '全部', test: () => true },
-  { id: 'appliance', label: '家电', test: (s) => /家电/.test(s) },
-  { id: 'digital', label: '手机数码', test: (s) => /手机|平板|智能手表|3C/.test(s) },
-  { id: 'car', label: '汽车', test: (s) => /汽车/.test(s) },
-  { id: 'ebike', label: '电动自行车', test: (s) => /电动自行车/.test(s) },
-  { id: 'coupon', label: '消费券活动', test: (s) => /消费券|泉城购|活动公告/.test(s) },
-  { id: 'aging', label: '居家适老化', test: (s) => /适老化/.test(s) },
-];
-
-const PoliciesModule = () => {
-  const [keyword, setKeyword] = useState('');
-  const [allDocs, setAllDocs] = useState([]);        // 全量文档（/api/kb_stats）
-  const [searchHits, setSearchHits] = useState(null); // 关键词语义检索命中（/api/policies?q=）
-  const [category, setCategory] = useState('all');
-  const [loadingPolicies, setLoadingPolicies] = useState(false);
-  const [batchInput, setBatchInput] = useState('');
-  const [batchResults, setBatchResults] = useState([]);
-  const [metrics, setMetrics] = useState(null);
-  const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-
-  const loadAllDocs = () => {
-    fetch(`${API_BASE}/api/kb_stats`)
-      .then(r => r.json())
-      .then(d => setAllDocs(Array.isArray(d.documents_list) ? d.documents_list : []))
-      .catch(() => setAllDocs([]));
-  };
-
-  useEffect(() => {
-    fetch(`${API_BASE}/api/metrics`).then(r => r.json()).then(setMetrics).catch(() => {});
-    loadAllDocs();
-  }, []);
-
-  const runSearch = () => {
-    if (!keyword.trim()) {
-      setSearchHits(null);
-      return;
-    }
-    setLoadingPolicies(true);
-    fetch(`${API_BASE}/api/policies?q=${encodeURIComponent(keyword.trim())}&top_k=10`)
-      .then(r => r.json())
-      .then(d => setSearchHits(Array.isArray(d.policies) ? d.policies : []))
-      .catch(() => setSearchHits([]))
-      .finally(() => setLoadingPolicies(false));
-  };
-
-  const refreshKb = () => {
-    setLoadingPolicies(true);
-    fetch(`${API_BASE}/api/sync_policies`, { method: 'POST' })
-      .then(() => loadAllDocs())
-      .catch(() => {})
-      .finally(() => setLoadingPolicies(false));
-  };
-
-  // 当前展示数据：有关键词搜索结果时展示搜索命中，否则展示全量文档按类别过滤
-  const filterFn = (POLICY_CATEGORIES.find(c => c.id === category) || POLICY_CATEGORIES[0]).test;
-  const displayed = searchHits !== null
-    ? searchHits.filter(s => filterFn(s.source || ''))
-    : allDocs
-        .filter(d => filterFn(d.source || ''))
-        .map(d => ({ source: d.source, snippet: '', similarity: null }));
-
-  return (
-    <div className="h-full overflow-y-auto p-4 md:p-8">
-      <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <div className="p-6 md:p-8 border-b border-slate-100">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-slate-800 flex items-center gap-2">
-                <FileText className="text-blue-600" /> 政策文件库
-              </h2>
-              <p className="text-slate-500 text-sm mt-1">已接入 {allDocs.length || 29} 份济南市以旧换新政策文件</p>
-            </div>
-            <div className="relative w-full md:w-72">
-              <input
-                type="text"
-                placeholder="输入关键词检索政策..."
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                onKeyDown={(e) => { if (e.key === 'Enter') runSearch(); }}
-                className="w-full pl-3 pr-28 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all"
-              />
-              <button
-                onClick={refreshKb}
-                className="absolute right-20 top-1.5 px-3 py-1.5 text-xs rounded-lg bg-slate-200 text-slate-700 hover:bg-blue-50 hover:text-blue-600 border border-slate-300 transition-colors"
-              >刷新</button>
-              <button
-                onClick={runSearch}
-                className="absolute right-2 top-1.5 px-3 py-1.5 text-xs rounded-lg bg-slate-800 text-white hover:bg-blue-600 transition-colors"
-              >搜索</button>
-            </div>
-          </div>
-
-          <div className="mt-4 grid md:grid-cols-2 gap-4">
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-bold text-slate-400 uppercase mb-2 tracking-wider">批量咨询</p>
-              <textarea
-                value={batchInput}
-                onChange={(e) => setBatchInput(e.target.value)}
-                placeholder="每行一个问题..."
-                className="w-full bg-white border border-slate-200 rounded-lg p-3 text-sm text-slate-700"
-                rows={3}
-              />
-              <div className="mt-2 flex gap-2">
-                <button
-                  onClick={() => {
-                    const questions = batchInput.split(/\n+/).map(s => s.trim()).filter(Boolean);
-                    if (!questions.length) return;
-                    fetch(`${API_BASE}/api/batch_query`, {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ questions })
-                    }).then(async (res) => {
-                      const data = await res.json();
-                      setBatchResults(Array.isArray(data.results) ? data.results : []);
-                    }).catch(() => setBatchResults([]));
-                  }}
-                  className="px-3 py-1.5 text-xs rounded-lg bg-slate-800 text-white hover:bg-blue-600 transition-colors"
-                >批量咨询</button>
-                <span className="text-xs text-slate-400">共 {batchResults.length} 条结果</span>
-              </div>
-            </div>
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <p className="text-xs font-bold text-slate-400 uppercase mb-2 tracking-wider">系统指标</p>
-              <div className="text-xs text-slate-600 space-y-1">
-                <div>会话数: {metrics?.sessions ?? '-'}</div>
-                <div>平均延迟(ms): {metrics?.avg_latency_ms != null ? Math.round(metrics.avg_latency_ms) : '-'}</div>
-                <div>错误率: {metrics?.error_rate != null ? `${(metrics.error_rate * 100).toFixed(1)}%` : '-'}</div>
-              </div>
-            </div>
-          </div>
-
-          {/* 标签过滤器（真实过滤） */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {POLICY_CATEGORIES.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setCategory(tab.id)}
-                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                  category === tab.id ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-            {searchHits !== null && (
-              <button
-                onClick={() => { setSearchHits(null); setKeyword(''); }}
-                className="px-4 py-1.5 rounded-full text-xs font-medium bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-              >
-                清除搜索（{searchHits.length} 条命中）
-              </button>
-            )}
-          </div>
-        </div>
-
-        {batchResults.length > 0 && (
-          <div className="p-6 border-b border-slate-100">
-            <h4 className="text-sm font-bold text-slate-700 mb-3">批量咨询结果</h4>
-            <div className="space-y-3">
-              {batchResults.map((r, i) => (
-                <div key={i} className="p-4 rounded-xl bg-white border border-slate-100">
-                  <div className="text-sm font-bold text-slate-800">Q{i + 1}: {r.question}</div>
-                  <div className="mt-2 text-sm text-slate-700 whitespace-pre-wrap">{r.answer}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-        <div className="divide-y divide-slate-50">
-          {displayed.length === 0 ? (
-            <div className="p-6 text-sm text-slate-500">
-              {loadingPolicies ? '加载中...' : '暂无匹配的政策文件。'}
-            </div>
-          ) : (
-            displayed.map((s, i) => (
-              <div key={i} className="p-6 hover:bg-blue-50/30 transition-all cursor-pointer group flex items-start gap-4">
-                <div className="mt-1">
-                  <div className="w-10 h-10 rounded-lg flex items-center justify-center text-xs font-bold bg-blue-50 text-blue-600">
-                    文档
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-bold text-slate-700 text-base group-hover:text-blue-600 transition-colors">
-                      {s.source}
-                    </h3>
-                    {s.similarity != null && (
-                      <span className="px-2 py-0.5 bg-green-100 text-green-700 text-[10px] font-bold rounded">
-                        相关度 {Math.round((s.similarity || 0) * 1000) / 10}%
-                      </span>
-                    )}
-                  </div>
-                  {s.snippet && (
-                    <p className="text-xs text-slate-500 mt-1 line-clamp-3">{s.snippet}</p>
-                  )}
-                </div>
-                <div className="self-center opacity-0 group-hover:opacity-100 transition-opacity transform translate-x-[-10px] group-hover:translate-x-0">
-                  <ChevronRight size={20} className="text-blue-400" />
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};
+// Policy library is lazy loaded below.
 
 // 2.4 插件模块
 const PluginsModule = () => {
@@ -1554,7 +1375,7 @@ const PluginsModule = () => {
 
           {/* 右侧插件内容 */}
           <div className="md:col-span-9 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-            {activePlugin === 'keyword' && (
+          {activePlugin === 'keyword' && (
               <div className="space-y-4">
                 <div className="pb-4 border-b border-slate-100">
                   <h3 className="text-lg font-bold text-slate-800 mb-1">关键词提取</h3>
@@ -1572,7 +1393,7 @@ const PluginsModule = () => {
                   />
                 </div>
 
-                <KeywordExtractor text={inputText} />
+                <Suspense fallback={<ModuleLoading />}><KeywordExtractor text={inputText} /></Suspense>
               </div>
             )}
 
@@ -1583,7 +1404,7 @@ const PluginsModule = () => {
                   <p className="text-sm text-slate-500">对比多个政策文档，识别关键差异和变更</p>
                 </div>
 
-                <PolicyComparator />
+                <Suspense fallback={<ModuleLoading />}><PolicyComparator /></Suspense>
               </div>
             )}
 
@@ -1594,7 +1415,7 @@ const PluginsModule = () => {
                   <p className="text-sm text-slate-500">验证用户输入数据的合法性和准确性</p>
                 </div>
 
-                <DataValidator />
+                <Suspense fallback={<ModuleLoading />}><DataValidator /></Suspense>
               </div>
             )}
           </div>
@@ -1607,11 +1428,6 @@ const PluginsModule = () => {
 // 主程序入口
 const App = () => {
   const [started, setStarted] = useState(false);
-
-  // 调试日志
-  useEffect(() => {
-    console.log('App 组件加载, started:', started);
-  }, [started]);
 
   // 全局动画样式
   useEffect(() => {
@@ -1634,13 +1450,9 @@ const App = () => {
     return () => document.head.removeChild(style);
   }, []);
 
-  console.log('App 渲染, started:', started);
-
   if (started) {
-    console.log('渲染 MainApp');
     return <MainApp onBack={() => setStarted(false)} />;
   } else {
-    console.log('渲染 LandingPage');
     return <LandingPage onStart={() => setStarted(true)} />;
   }
 };

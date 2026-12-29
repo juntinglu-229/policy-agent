@@ -1,0 +1,14 @@
+[
+  {
+    "viewport": 1440,
+    "passed": true,
+    "page_errors": [],
+    "api_calls": 7
+  },
+  {
+    "viewport": 390,
+    "passed": true,
+    "page_errors": [],
+    "api_calls": 7
+  }
+]

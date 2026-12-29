@@ -30,18 +30,23 @@ export const MonitorDashboard = () => {
   const [lastRefresh, setLastRefresh] = useState(null);
   // 滑动窗口：最近 30 次查询的延迟，前端累积
   const latencyWindow = useRef([]);
+  const requestController = useRef(null);
 
   const fetchAll = async () => {
+    requestController.current?.abort();
+    const controller = new AbortController();
+    requestController.current = controller;
     setLoading(true);
     setError(null);
     try {
       const [mRes, kRes] = await Promise.all([
-        fetch(`${API_BASE}/api/metrics`),
-        fetch(`${API_BASE}/api/kb_stats`),
+        fetch(`${API_BASE}/api/metrics`, { signal: controller.signal }),
+        fetch(`${API_BASE}/api/kb_stats`, { signal: controller.signal }),
       ]);
       if (!mRes.ok) throw new Error(`metrics ${mRes.status}`);
       const m = await mRes.json();
       const k = kRes.ok ? await kRes.json() : null;
+      if (controller.signal.aborted) return;
       setMetrics(m);
       setKbStats(k);
       setLastRefresh(new Date());
@@ -50,16 +55,26 @@ export const MonitorDashboard = () => {
         latencyWindow.current = [...latencyWindow.current, Math.round(m.avg_latency_ms)].slice(-30);
       }
     } catch (e) {
-      setError(e.message);
+      if (e.name !== 'AbortError') setError(e.message);
     } finally {
-      setLoading(false);
+      if (requestController.current === controller) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchAll();
-    const t = setInterval(fetchAll, 10000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => {
+      if (document.visibilityState === 'visible') fetchAll();
+    }, 30000);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === 'visible') fetchAll();
+    };
+    document.addEventListener('visibilitychange', refreshWhenVisible);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshWhenVisible);
+      requestController.current?.abort();
+    };
   }, []);
 
   const fmtTime = (d) => d ? d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '—';
