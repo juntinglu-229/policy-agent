@@ -3,7 +3,8 @@ import {ArrowRight,CheckCircle2,Cpu,Database,Github,Globe,Layers,User,Zap,Shield
 import EvidenceWorkspace from './EvidenceWorkspace.jsx';
 import PoliciesModule from './PoliciesModule.jsx';
 import PlansModule from './PlansModule.jsx';
-import {loadState,persistState,activeSession,createSession,switchSession,deleteSession,setQuestion,editField,prepareSubmission,completeSubmission,failSubmission,savePlan,openPlan,selectEvidence} from './sessionStore.mjs';
+import {requestAnswer,RECOVERY_MESSAGES} from './consultationRequest.mjs';
+import {loadState,persistState,activeSession,createSession,switchSession,deleteSession,setQuestion,setGuideYear,editField,prepareSubmission,prepareRetry,completeSubmission,failSubmission,savePlan,openPlan,selectEvidence} from './sessionStore.mjs';
 const API_BASE=import.meta.env.VITE_API_BASE_URL||window.location.origin;
 const NAV=[{id:'chat',icon:ShieldCheck,label:'政策助手'},{id:'policies',icon:FileText,label:'政策库'},{id:'plans',icon:Calculator,label:'我的方案'}];
 const getStorage=()=>{try{return localStorage}catch{return null}};
@@ -214,11 +215,32 @@ const LandingPage = ({ onStart }) => {
 
 
 const MainApp=({onBack,initialModule='chat'})=>{
- const [activeModule,setActiveModule]=useState(initialModule==='service'?'chat':initialModule),[showMobileMenu,setShowMobileMenu]=useState(false),[health,setHealth]=useState({status:'unknown'}),[selectedSource,setSelectedSource]=useState(null),[store,setStore]=useState(()=>loadState(getStorage())),storeRef=useRef(store),[storageError,setStorageError]=useState('');
+ const [activeModule,setActiveModule]=useState(initialModule==='service'?'chat':initialModule),[showMobileMenu,setShowMobileMenu]=useState(false),[health,setHealth]=useState({status:'unknown'}),[selectedSource,setSelectedSource]=useState(null),[store,setStore]=useState(()=>loadState(getStorage())),storeRef=useRef(store),requests=useRef(new Map()),alive=useRef(true),[storageError,setStorageError]=useState('');
  const session=activeSession(store); const nav=tab=>{setActiveModule(tab);setShowMobileMenu(false);setSessionValue('wzj-original-module',tab)};
  function apply(fn){const next=fn(storeRef.current);storeRef.current=next;setStore(next);setStorageError(persistState(getStorage(),next)?'':'本地空间不足或不可用，本次记录仅保留在内存。');return next;}
  useEffect(()=>{const c=new AbortController();fetch(`${API_BASE}/api/health`,{signal:c.signal}).then(r=>r.ok?r.json():Promise.reject(Error('health'))).then(setHealth).catch(()=>{});return()=>c.abort()},[]);
- const controller={store,session,storageError,updateQuestion:v=>apply(s=>setQuestion(s,s.activeId,v)),editField:(k,v)=>apply(s=>editField(s,s.activeId,k,v)),confirmFields:values=>{const next=apply(s=>{let state=s;for(const key of ['product_category','purchase_date','energy_level','purchase_amount'])if(key in values)state=editField(state,s.activeId,key,values[key]);return state});return activeSession(next).confirmed_facts},newChat:()=>{apply(createSession);nav('chat')},selectSession:id=>{apply(s=>switchSession(s,id));nav('chat')},deleteSession:id=>{if(window.confirm('删除此会话及其保存方案？'))apply(s=>deleteSession(s,id))},selectEvidence:m=>apply(s=>selectEvidence(s,s.activeId,m)),save:m=>apply(s=>savePlan(s,s.activeId,m)),openPlan:p=>{apply(s=>openPlan(s,p));nav('chat')},deletePlan:id=>{if(window.confirm('删除这份本机方案？'))apply(s=>({...s,plans:s.plans.filter(p=>p.id!==id)}))},openSource:s=>{setSelectedSource(s);nav('policies')},ask:async (text,options)=>{const submitted=prepareSubmission(storeRef.current,storeRef.current.activeId,text,undefined,options);if(!submitted)return;apply(()=>submitted.state);try{const response=await fetch(`${API_BASE}/api/answer`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(submitted.request)});const data=await response.json();if(!response.ok)throw Error(typeof data.detail==='string'?data.detail:`请求失败 ${response.status}`);apply(s=>completeSubmission(s,submitted,data));}catch(e){apply(s=>failSubmission(s,submitted,e instanceof TypeError?'本机答复服务暂不可用，请检查服务后重试。':e.message||'本机答复服务不可用'));}}};
+ useEffect(()=>{alive.current=true;const current=requests.current;return()=>{alive.current=false;for(const item of current.values())item.controller.abort();current.clear()}},[]);
+ async function runSubmission(submitted){
+  if(!submitted)return;
+  apply(()=>submitted.state);
+  if(submitted.blocked)return;
+  const controller=new AbortController();requests.current.set(submitted.token,{controller,submitted});
+  try{
+   const data=await requestAnswer(`${API_BASE}/api/answer`,submitted.request,{controller});
+   if(!alive.current)return;
+   if(storeRef.current.sessions.some(s=>s.id===submitted.sessionId&&s.pending===submitted.token))setHealth(h=>({...h,status:'healthy'}));
+   apply(s=>completeSubmission(s,submitted,data));
+  }catch(e){
+   if(!alive.current)return;
+   if(['network','timeout'].includes(e.kind)&&storeRef.current.sessions.some(s=>s.id===submitted.sessionId&&s.pending===submitted.token))setHealth(h=>({...h,status:'unknown'}));
+   apply(s=>failSubmission(s,submitted,e.message||RECOVERY_MESSAGES.network));
+  }finally{requests.current.delete(submitted.token)}
+ }
+ function cancelWait(){
+  const token=activeSession(storeRef.current).pending,item=requests.current.get(token);if(!item)return;
+  apply(s=>failSubmission(s,item.submitted,RECOVERY_MESSAGES.cancelled));item.controller.abort()
+ }
+ const controller={store,session,storageError,updateQuestion:v=>apply(s=>setQuestion(s,s.activeId,v)),setGuideYear:v=>apply(s=>setGuideYear(s,s.activeId,v)),retry:()=>runSubmission(prepareRetry(storeRef.current,storeRef.current.activeId)),cancelWait,editField:(k,v)=>apply(s=>editField(s,s.activeId,k,v)),confirmFields:values=>{const next=apply(s=>{let state=s;for(const key of ['product_category','purchase_date','energy_level','purchase_amount'])if(key in values)state=editField(state,s.activeId,key,values[key]);return state});return activeSession(next).confirmed_facts},newChat:()=>{apply(createSession);nav('chat')},selectSession:id=>{apply(s=>switchSession(s,id));nav('chat')},deleteSession:id=>{if(window.confirm('删除此会话及其保存方案？'))apply(s=>deleteSession(s,id))},selectEvidence:m=>apply(s=>selectEvidence(s,s.activeId,m)),save:m=>apply(s=>savePlan(s,s.activeId,m)),openPlan:p=>{apply(s=>openPlan(s,p));nav('chat')},deletePlan:id=>{if(window.confirm('删除这份本机方案？'))apply(s=>({...s,plans:s.plans.filter(p=>p.id!==id)}))},openSource:s=>{setSelectedSource(s);nav('policies')},ask:(text,options)=>runSubmission(prepareSubmission(storeRef.current,storeRef.current.activeId,text,undefined,options))};
  return <div className="civic-app flex h-screen bg-slate-50 font-sans overflow-hidden animate-fade-in">
  <aside className="hidden md:flex flex-col w-64 bg-white border-r border-slate-200 z-20 transition-all duration-300 shadow-sm">
         <div className="h-20 flex items-center px-6 border-b border-slate-100 cursor-pointer hover:bg-slate-50 transition-colors" onClick={onBack}>
