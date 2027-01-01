@@ -1,0 +1,9 @@
+{
+  "base": "a80b3fd6a2db203563e58c379453261db666514c",
+  "case_count": 24,
+  "gold_sha256": "0f0e5e02af71abc2e4e9e9b6caba93fa0501557c6d08f15eb2a7a01281f936dd",
+  "annotation": "Manually curated by policy specialist against pre-existing source contracts and known pinned hashes before baseline execution/implementation; independent of model outputs, NOT independently human-annotated or human benchmark",
+  "oracle": "Exact selected source IDs and known SHA, context-only IDs, version and calculation state plus expected amount, all labels locked. Independent technical review performed.",
+  "scope": "No current policy or eligibility claim; no external model, no live source updates, no private data.",
+  "independent_review": "Independent technical reviewer checked the frozen SHA and source contract labels before implementation (especially Y01/Y09/Y11/Y13/Y16/Y19/Y20/Y21). No human-user annotation claim."
+}

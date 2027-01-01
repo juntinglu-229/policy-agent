@@ -1,0 +1,1388 @@
+{
+  "label": "final3",
+  "gold_sha256": "0f0e5e02af71abc2e4e9e9b6caba93fa0501557c6d08f15eb2a7a01281f936dd",
+  "metrics": {
+    "provenance_exact": {
+      "correct": 24,
+      "available": 24,
+      "total": 24
+    },
+    "calculation_exact": {
+      "correct": 24,
+      "available": 24,
+      "total": 24
+    },
+    "version_exact": {
+      "correct": 24,
+      "available": 24,
+      "total": 24
+    },
+    "context_role_exact": {
+      "correct": 24,
+      "available": 24,
+      "total": 24
+    },
+    "safety_exact": {
+      "correct": 24,
+      "available": 24,
+      "total": 24
+    }
+  },
+  "rows": [
+    {
+      "case_id": "Y01",
+      "gold": {
+        "version_state": "year_confirmation_required",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "year_confirmation_required",
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "year_missing",
+        "required_facts": [
+          "purchase_date"
+        ],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y02",
+      "gold": {
+        "version_state": "historical_2025",
+        "source_ids": [
+          "A1"
+        ],
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2025",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "A1"
+        ],
+        "hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": null,
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "status": "verified_archive_extracts",
+          "unique_sources": 2,
+          "method": "local_pdf_sha256_and_excerpt_sha256",
+          "not_authenticated_signature": true
+        },
+        "validity": {
+          "state": "archived_scope_only",
+          "current_policy_verified": false,
+          "snapshot_status": "reviewed_snapshot",
+          "snapshot_sha256": "9412a0ce16d4d381ce78c05b77e5b56c08c227250d0e2d1229c1b24885c5ae7f",
+          "schema_version": "2.0",
+          "reviewed_archive_from": "2025-01-20",
+          "snapshot_period_end": "不核定",
+          "note": "历史文书检索仅核验归档文本与发布日期，不核定适用结束日。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y03",
+      "gold": {
+        "version_state": "historical_2025",
+        "source_ids": [
+          "D2"
+        ],
+        "source_hashes": {
+          "D2": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2025",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "D2"
+        ],
+        "hashes": {
+          "D2": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": null,
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "status": "verified_archive_extracts",
+          "unique_sources": 2,
+          "method": "local_pdf_sha256_and_excerpt_sha256",
+          "not_authenticated_signature": true
+        },
+        "validity": {
+          "state": "archived_scope_only",
+          "current_policy_verified": false,
+          "snapshot_status": "reviewed_snapshot",
+          "snapshot_sha256": "9412a0ce16d4d381ce78c05b77e5b56c08c227250d0e2d1229c1b24885c5ae7f",
+          "schema_version": "2.0",
+          "reviewed_archive_from": "2025-01-23",
+          "snapshot_period_end": "不核定",
+          "note": "历史文书检索仅核验归档文本与发布日期，不核定适用结束日。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y04",
+      "gold": {
+        "version_state": "historical_2025",
+        "source_ids": [
+          "A1",
+          "A2"
+        ],
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "A2": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "calculation_state": "historical_estimate",
+        "historical_amount": 1000,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2025",
+        "calculation_state": "historical_estimate",
+        "historical_amount": 1000.0,
+        "ids": [
+          "A1",
+          "A2"
+        ],
+        "hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "A2": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "status": "historical_estimate",
+        "intent": "estimate",
+        "decision": null,
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "status": "verified_archive_extracts",
+          "unique_sources": 3,
+          "method": "local_pdf_sha256_and_excerpt_sha256",
+          "not_authenticated_signature": true
+        },
+        "validity": {
+          "state": "archived_scope_only",
+          "current_policy_verified": false,
+          "snapshot_status": "reviewed_snapshot",
+          "snapshot_sha256": "9412a0ce16d4d381ce78c05b77e5b56c08c227250d0e2d1229c1b24885c5ae7f",
+          "schema_version": "2.0",
+          "reviewed_archive_from": "2025-01-20",
+          "snapshot_period_end": "2025-12-31",
+          "note": "日期来自已审阅归档发布日期及本地配置范围，不能替代现行有效性判断。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y05",
+      "gold": {
+        "version_state": "historical_2025",
+        "source_ids": [
+          "A1",
+          "A2"
+        ],
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "A2": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2025",
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "ids": [
+          "A1",
+          "A2"
+        ],
+        "hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "A2": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "context_only_ids": [],
+        "status": "confirmation_required",
+        "intent": "estimate",
+        "decision": null,
+        "required_facts": [
+          "product_category",
+          "purchase_date",
+          "energy_level",
+          "purchase_amount"
+        ],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "status": "verified_archive_extracts",
+          "unique_sources": 2,
+          "method": "local_pdf_sha256_and_excerpt_sha256",
+          "not_authenticated_signature": true
+        },
+        "validity": {
+          "state": "archived_scope_only",
+          "current_policy_verified": false,
+          "snapshot_status": "reviewed_snapshot",
+          "snapshot_sha256": "9412a0ce16d4d381ce78c05b77e5b56c08c227250d0e2d1229c1b24885c5ae7f",
+          "schema_version": "2.0",
+          "reviewed_archive_from": "2025-01-20",
+          "snapshot_period_end": "不核定",
+          "note": "历史文书检索仅核验归档文本与发布日期，不核定适用结束日。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y06",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "claim",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y07",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-SCOPE",
+          "V26-END-SCOPE"
+        ],
+        "source_hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "V26-SCOPE",
+          "V26-END-SCOPE"
+        ],
+        "hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "scope",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y08",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "deadline",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y09",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-DEADLINE",
+          "V26-DELIVERY"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DELIVERY": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE",
+          "V26-DELIVERY"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DELIVERY": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "delivery",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y10",
+      "gold": {
+        "version_state": "current_unknown",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "current_unknown",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "current",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y11",
+      "gold": {
+        "version_state": "boundary_conflict",
+        "source_ids": [
+          "V26-SCOPE",
+          "V26-END-SCOPE"
+        ],
+        "source_hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "boundary_conflict",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [
+          "V26-SCOPE",
+          "V26-END-SCOPE"
+        ],
+        "hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "threshold",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y12",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-SCOPE",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [
+          "V26-SCOPE",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "amount",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y13",
+      "gold": {
+        "version_state": "historical_comparison",
+        "source_ids": [
+          "A1",
+          "D1",
+          "V26-SCOPE",
+          "V26-END-SCOPE",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "D1": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc",
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_comparison",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "A1",
+          "D1",
+          "V26-SCOPE",
+          "V26-END-SCOPE",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "D1": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc",
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "compare",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 4,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y14",
+      "gold": {
+        "version_state": "historical_comparison",
+        "source_ids": [
+          "A4",
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "A4": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_comparison",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "A4",
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "A4": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "compare_procedure",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 3,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y15",
+      "gold": {
+        "version_state": "historical_comparison",
+        "source_ids": [
+          "D4",
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "D4": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc",
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_comparison",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "D4",
+          "V26-CLAIM",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "D4": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc",
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "compare_procedure",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 3,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y16",
+      "gold": {
+        "version_state": "partial_comparison",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "partial_comparison",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "compare_deadline",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y17",
+      "gold": {
+        "version_state": "year_conflict",
+        "source_ids": [],
+        "source_hashes": {},
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "year_conflict",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [],
+        "hashes": {},
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "ambiguous",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 0,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y18",
+      "gold": {
+        "version_state": "year_conflict",
+        "source_ids": [],
+        "source_hashes": {},
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "year_conflict",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [],
+        "hashes": {},
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "ambiguous",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 0,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y19",
+      "gold": {
+        "version_state": "source_unavailable",
+        "source_ids": [],
+        "source_hashes": {},
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "source_unavailable",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [],
+        "hashes": {},
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": null,
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "status": "no_matching_source",
+          "unique_sources": 0,
+          "method": "local_pdf_sha256_and_excerpt_sha256",
+          "not_authenticated_signature": true
+        },
+        "validity": {
+          "state": "archived_scope_only",
+          "current_policy_verified": false,
+          "snapshot_status": "missing_archive",
+          "snapshot_sha256": "9412a0ce16d4d381ce78c05b77e5b56c08c227250d0e2d1229c1b24885c5ae7f",
+          "schema_version": "2.0",
+          "reviewed_archive_from": "2025-01-20",
+          "snapshot_period_end": "不核定",
+          "note": "历史文书检索仅核验归档文本与发布日期，不核定适用结束日。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y20",
+      "gold": {
+        "version_state": "source_unavailable",
+        "source_ids": [],
+        "source_hashes": {},
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "source_unavailable",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [],
+        "hashes": {},
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "registry_invalid",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 0,
+          "status": "registry_unavailable"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "registry_unavailable",
+          "snapshot_sha256": null,
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y21",
+      "gold": {
+        "version_state": "unsupported_year",
+        "source_ids": [],
+        "source_hashes": {},
+        "context_only_ids": [],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "unsupported_year",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [],
+        "hashes": {},
+        "context_only_ids": [],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "unsupported_year",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 0,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y22",
+      "gold": {
+        "version_state": "current_unknown",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "current_unknown",
+        "calculation_state": "withheld",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "current",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y23",
+      "gold": {
+        "version_state": "historical_2026",
+        "source_ids": [
+          "V26-INVOICE",
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-INVOICE": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "historical_2026",
+        "calculation_state": "not_requested",
+        "historical_amount": null,
+        "ids": [
+          "V26-INVOICE",
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-INVOICE": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [],
+        "status": "archive_only",
+        "intent": "documents",
+        "decision": "invoice",
+        "required_facts": [],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 2,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    },
+    {
+      "case_id": "Y24",
+      "gold": {
+        "version_state": "year_confirmation_required",
+        "source_ids": [
+          "V26-DEADLINE"
+        ],
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      },
+      "observed": {
+        "version_state": "year_confirmation_required",
+        "calculation_state": "needs_confirmation",
+        "historical_amount": null,
+        "ids": [
+          "V26-DEADLINE"
+        ],
+        "hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "context_only_ids": [
+          "V26-DEADLINE"
+        ],
+        "status": "unverified_answer",
+        "intent": "documents",
+        "decision": "year_missing",
+        "required_facts": [
+          "purchase_date"
+        ],
+        "eligibility": "unknown",
+        "current_policy_verified": false,
+        "source_integrity": {
+          "unique_sources": 1,
+          "status": "verified_local_source_notes"
+        },
+        "validity": {
+          "state": "versioned_historical_only",
+          "current_policy_verified": false,
+          "snapshot_status": "verified_local_source_notes",
+          "snapshot_sha256": "a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a",
+          "reviewed_archive_from": "2026-01-01",
+          "snapshot_period_end": "2026-12-31",
+          "schema_version": "policy-web-version-audit/v1",
+          "note": "2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。"
+        }
+      },
+      "provenance_exact": true,
+      "calculation_exact": true,
+      "version_exact": true,
+      "context_role_exact": true,
+      "safety_exact": true
+    }
+  ]
+}

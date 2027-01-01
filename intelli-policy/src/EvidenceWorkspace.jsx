@@ -1,6 +1,7 @@
 import React, {useEffect,useState} from 'react';
 import './EvidenceWorkspace.css';
 import {citizenAnswer} from './citizenAnswer.mjs';
+import {versionAuditView} from './versionAuditView.mjs';
 import {citizenActionChecklist} from './citizenActionChecklist.mjs';
 import {confirmableCandidates,hasCompleteCandidates} from './candidateConfirmation.mjs';
 
@@ -42,6 +43,10 @@ function AuditPanel({data}){
  {result&&<div role="status" className={'ev-replay '+(result.status==='REPRODUCED'?'ok':'bad')}><strong>{result.status==='REPRODUCED'?'重放一致':'无法核验（UNKNOWN）'}</strong><p>{result.explanation}</p></div>}
  </section>;
 }
+function VersionAuditSummary({data}){
+ const v=versionAuditView(data?.selection?.version_audit);if(!v)return null;
+ return <section aria-label="政策版本核对" className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200 text-sm leading-6 text-slate-700 break-words"><h3 className="font-semibold text-slate-800">政策版本：{v.label}</h3><p>本次询问年份：{v.requested}</p>{v.sourceLines.map((line,i)=><p key={'source-'+i}>{line}</p>)}{v.boundaryLines.length>0&&<details className="mt-2"><summary className="cursor-pointer font-medium text-slate-700">查看适用时间与截止区别</summary><ul className="list-disc pl-5">{v.boundaryLines.map((line,i)=><li key={i}>{line}</li>)}</ul></details>}{v.conflicts.map((line,i)=><p key={'conflict-'+i} className="text-amber-800">{line}</p>)}{v.missing&&<p className="text-amber-800">{v.missing}</p>}</section>;
+}
 function Result({data,onOpenSource,onSave,onSupplement,onContinue,onEdit,saved}){
  const view=citizenAnswer(data),hasEstimate=reviewed(data),ok=hasEstimate&&view.kind==='estimate';
  const checklist=citizenActionChecklist(data);
@@ -50,7 +55,7 @@ function Result({data,onOpenSource,onSave,onSupplement,onContinue,onEdit,saved})
  <div className="ev-kicker">{ok?'历史估算':view.kind==='missing'?'待补充信息':view.kind==='unknown'?'暂未确认':'咨询结果'}</div>
  <h2 className="!text-2xl">{view.title}</h2><p>{view.lead}</p>
  {view.blocks.map(block=><div key={block.id} className="mt-4"><h3 className="font-semibold text-slate-800 text-sm mb-2">{block.label}</h3>{block.ordered?<ol className="list-decimal pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ol>:<ul className="list-disc pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ul>}</div>)}
- <div className="ev-unknown"><strong>适用范围：</strong>{view.scope}</div><div className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200"><strong className="text-sm text-slate-800">接下来可以做什么</strong><p>{view.next}</p></div>
+ <div className="ev-unknown"><strong>适用范围：</strong>{view.scope}</div><VersionAuditSummary data={data}/><div className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200"><strong className="text-sm text-slate-800">接下来可以做什么</strong><p>{view.next}</p></div>
  <section className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200" aria-label="办理动作清单"><h3 className="font-semibold text-slate-800 text-sm">办理动作清单</h3><div className="grid gap-3 mt-2 text-sm leading-6 text-slate-700"><div><strong>已核实的历史动作</strong>{checklist.verified.length?<ul className="list-disc pl-5">{checklist.verified.map((x,i)=><li key={`${x.source_id}-${i}`}>{x.text} <span className="text-slate-500">（依据 {x.source_id}）</span></li>)}</ul>:<p>本轮没有可从已核条款确认的办理动作。</p>}</div><div><strong>待补材料或信息</strong>{checklist.missing.length?<p>{checklist.missing.join('、')}</p>:<p>本轮没有必须补填的测算字段；完整办理材料清单仍需官方确认。</p>}</div><div><strong>需官方确认</strong><ul className="list-disc pl-5">{checklist.official.map((x,i)=><li key={i}>{x}</li>)}</ul></div></div></section>
  <div className="flex flex-wrap gap-2 mt-4">{view.kind==='missing'&&onSupplement&&<button className="ev-primary" onClick={onSupplement}>补充购买信息</button>}{ok&&<><button className="ev-primary" disabled={saved} onClick={onSave}>{saved?'已保存到我的方案':'保存估算'}</button>{onEdit&&<button className="ev-secondary !mt-0" onClick={onEdit}>修改购买信息</button>}</>}<button className="ev-secondary !mt-0" onClick={onContinue}>继续咨询</button></div></section>
  {<details className="ev-card"><summary className="cursor-pointer font-semibold text-sm text-slate-700">{hasEstimate?'查看政策依据与计算过程':'查看政策依据'}</summary><div className="space-y-3 mt-3">
