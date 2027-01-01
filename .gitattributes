@@ -1,0 +1,2 @@
+rules/subsidy_rules.json -text whitespace=cr-at-eol
+rules/policy_web_2026.json -text whitespace=cr-at-eol
