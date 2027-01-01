@@ -44,3 +44,40 @@ def test_confirmed_2026_amount_still_unknown(client):
  d=client.post('/api/answer',json={'question':'请按确认条件重新测算家电补贴','mode':'estimate','facts':{'product_category':'电冰箱','purchase_date':'2026-02-01','energy_level':'1级能效','purchase_amount':5000}}).json();assert d['selection']['decision']=='amount' and d['historical_amount'] is None;assert d['confirmed_facts']=={}
 def test_2025_amount_unchanged(client):
  d=client.post('/api/answer',json={'question':'请按确认条件重新测算家电补贴','mode':'estimate','facts':{'product_category':'电冰箱','purchase_date':'2025-02-01','energy_level':'1级能效','purchase_amount':5000}}).json();assert d['historical_amount']==1000 and d['formula']['source_id']=='A2'
+
+def test_first_use_without_year_requires_real_date(client):
+ d=client.post('/api/answer',json={'question':'冰箱补贴怎么办？'}).json()
+ assert d['selection']['decision']=='year_missing' and d['status']=='unverified_answer'
+ assert d['required_facts']==['purchase_date'] and d['historical_amount'] is None
+ assert '2027' in d['summary'] and '2025' in d['summary']
+ assert client.post('/api/evidence/replay',json={'evidence':d['evidence']}).json()['status']=='REPRODUCED'
+
+def test_confirmed_date_routes_without_year_in_question(client):
+ q='冰箱补贴办理流程是什么？'
+ old=client.post('/api/answer',json={'question':q,'mode':'documents','facts':{'purchase_date':'2025-02-01'}}).json()
+ new=client.post('/api/answer',json={'question':q,'mode':'documents','facts':{'purchase_date':'2026-02-01'}}).json()
+ current=client.post('/api/answer',json={'question':q,'mode':'documents','facts':{'purchase_date':'2027-02-01'}}).json()
+ assert old['selection']['kind']!='versioned_policy' and old['historical_amount'] is None
+ assert new['selection']['decision']=='claim' and new['historical_amount'] is None
+ assert current['selection']['decision']=='current' and current['historical_amount'] is None
+
+def test_current_question_with_historical_year_does_not_reuse_old_rule(client):
+ d=client.post('/api/answer',json={'question':'2025年买的冰箱现在还能领补贴吗？'}).json()
+ assert d['selection']['decision']=='current' and d['historical_amount'] is None
+
+def test_invalid_confirmed_date_cannot_choose_policy_year(client):
+ d=client.post('/api/answer',json={'question':'冰箱补贴怎么办？','facts':{'purchase_date':'2025-13-45'}}).json()
+ assert d['selection']['decision']=='year_missing' and d['historical_amount'] is None and d['required_facts']==['purchase_date']
+
+
+def test_historical_library_explicit_queries_preserve_main_gate(client):
+ old=['家电补贴范围','家电补贴标准','家电补贴办理流程','数码补贴范围','数码补贴标准','数码补贴办理流程','家电补贴资格如何核销','数码补贴资格如何核销','家电交旧回收要求','家电销售发票要求','数码销售发票要求','数码拆封激活要求']
+ expected={'A1','A2','A4','A5','A6','A7F','D1','D2','D4','D5','D6A','D6F'};ids=set()
+ for q in old:
+  d=client.post('/api/answer',json={'question':'2025年'+q,'mode':'documents','facts':{}}).json();assert d['status']=='archive_only' and d['historical_amount'] is None;ids.update(s['id'] for s in d['sources'])
+ assert ids==expected
+ ids=set()
+ for q in ['家电数码补贴范围','家电补贴办理流程','家电活动什么时候截止','家电发票要求','家电送货安装期限']:
+  d=client.post('/api/answer',json={'question':'2026年'+q,'mode':'documents','facts':{}}).json();assert d['historical_amount'] is None;ids.update(s['id'] for s in d['sources'])
+ assert ids=={'V26-SCOPE','V26-END-SCOPE','V26-CLAIM','V26-DEADLINE','V26-INVOICE','V26-DELIVERY'}
+ d=client.post('/api/answer',json={'question':'家电补贴范围','mode':'documents','facts':{}}).json();assert d['selection']['decision']=='year_missing' and d['historical_amount'] is None

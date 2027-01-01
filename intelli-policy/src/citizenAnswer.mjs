@@ -18,7 +18,7 @@ export function citizenAnswer(data){
  const required=Array.isArray(data.required_facts)?data.required_facts:[];const rows=Array.isArray(data.sources)?data.sources:[];const kind=data.presentation?.kind;
  if(data.selection?.kind==='versioned_policy'){
   const v=data.presentation;const blocks=rows.map(s=>({id:s.id,label:s.source_format==='official_html_summary'?`${s.reference} · ${s.section}`:s.clause,lines:s.source_format==='official_html_summary'?s.excerpt.split('\n').filter(Boolean):guidanceLines(s),ordered:false}));
-  return {kind:v.kind==='unknown'?'unknown':'documents',title:v.title,lead:v.body,blocks,next:v.next,scope:'2026年度历史活动。如果涉及2027年新购买或当期资格，仍需官方核实。'};
+  return {kind:required.length?'missing':v.kind==='unknown'?'unknown':'documents',title:v.title,lead:v.body,blocks,next:v.next,scope:'所引来源为2026年度历史活动；2027年新购买或当期资格尚未核实。'};
  }
  const q=String(data.question||'');const asksCurrent=/(?:当前|现在|目前|最新|今年|202[67]年)/.test(q)&&(!/(?:历史|2025年)/.test(q)||/(?:现在|当前|目前).{0,8}(?:能|可|是否|还)/.test(q));
  if(asksCurrent)return {kind:'unknown',title:'当前政策暂未核实',lead:'你问的是现在能否办理。本地只有2025年历史文件，不能据此判断当前规定或资格。',blocks:[],next:'请向官方确认当期有效文件、办理入口和个人资格；也可以查看已找到的历史依据。',scope:baseScope};

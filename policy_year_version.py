@@ -1,5 +1,6 @@
 """Explicit historical-year routing; verified local summaries of official public HTML, never current eligibility."""
 from pathlib import Path
+from datetime import date
 import json,re,hmac
 from policy_audit import digest_bytes,canonical_json,envelope_digest
 REGISTRY=Path(__file__).resolve().parent/'rules'/'policy_web_2026.json'
@@ -25,8 +26,10 @@ def load_registry():
 
 def requested_year(question,facts):
     years={int(x) for x in YEAR.findall(question)}
-    date=str(facts.get('purchase_date') or '')
-    if re.fullmatch(r'20\d{2}-\d{2}-\d{2}',date):years.add(int(date[:4]))
+    purchase_date=str(facts.get('purchase_date') or '')
+    if re.fullmatch(r'20\d{2}-\d{2}-\d{2}',purchase_date):
+        try:years.add(date.fromisoformat(purchase_date).year)
+        except ValueError:pass
     return years
 
 def route_decision(question,facts):
@@ -34,6 +37,8 @@ def route_decision(question,facts):
     if not DOMAIN.search(question) and not facts:return None
     if OTHER.search(question) and not re.search(r'家电|数码|手机|冰箱|平板|空调|智能眼镜',question):return None
     if question.startswith('适用年份待确认：'):return 'ambiguous'
+    if not years:return 'current' if CURRENT.search(question) else 'year_missing'
+    if years=={2025} and CURRENT.search(question):return 'current'
     if not years.intersection({2026,2027}):return None
     if years-{2025,2026,2027}:return 'ambiguous'
     if years=={2025,2026} and COMPARISON.search(question) and not CURRENT.search(question):return 'ambiguous' if AMOUNT.search(question) or re.search(r'流程|申领|发票|截止|配送|签收',question) else 'compare'
@@ -62,7 +67,9 @@ def build_version_answer(question,facts):
     if not reg:
         decision='registry_invalid';status='unverified_answer';title='2026来源无法核验';lead='本地来源登记缺失或摘要不匹配，暂不提供政策结论。'
     elif decision=='current':
-        status='unverified_answer';title='2027新申请仍待核实';lead='不能把2026年历史活动视为2027年的新补贴资格或资金余额。';keys=['V26-DEADLINE'];nextstep='新购买或新领券，请核对最新官方文件；历史订单请确认具体日期和履约状态。'
+        status='unverified_answer';title='2027新申请仍待核实';lead='不能把2026年历史活动视为2027年的新补贴资格或资金余额。';keys=['V26-DEADLINE'];nextstep='请确认实际购买日期；新购买或新领券还需核对最新官方文件。'
+    elif decision=='year_missing':
+        status='unverified_answer';title='先确认购买年份';lead='若是现在咨询，2027年新申请政策和个人资格尚未核实；不能默认套用2025年历史规则。';keys=['V26-DEADLINE'];nextstep='请确认实际购买日期，或说明只是查询哪个年度的历史文件。'
     elif decision=='ambiguous':
         status='unverified_answer';title='请明确适用年份';lead='本次商品或适用年份尚未确认，不能把旧年度规则与新申请混用。';nextstep='请说明是比较两年政策、2026年已购订单履约，还是2027年新购买。'
     elif decision=='threshold':
@@ -102,7 +109,10 @@ def build_version_answer(question,facts):
     view={'kind':'documents' if status=='archive_only' else 'unknown','title':title,'body':lead,'next':nextstep}
     sel={'kind':'versioned_policy','version':'2026','decision':decision,'complete':status=='archive_only','groups':[],'dimension':None,'selected_ids':[s['id'] for s in rows],'missing_ids':[],'retrieval_query':question}
     inputs={k:{'value':None,'state':'not_evaluated'} for k in ('product_category','purchase_date','energy_level','purchase_amount')}
-    base={'status':status,'intent':'documents','mode':'documents','candidate_facts':{},'confirmed_facts':{},'required_facts':[],'question':question,'summary':lead,'presentation':view,'sources':rows,'follow_up':[],'inputs':inputs,'historical_amount':None,'formula':None,'eligibility':eligibility,'validity':validity,'limitations':limitations,'operations':ops,'next_step':nextstep,'selection':sel}
+    needs_date=decision in ('year_missing','current') and not requested_year(question,facts)
+    required=['purchase_date'] if needs_date else []
+    follow=[{'field':'purchase_date','label':'实际购买日期','state':'confirmation_required','question':'请确认实际购买日期；如果尚未购买，请说明计划购买年份。'}] if needs_date else []
+    base={'status':status,'intent':'documents','mode':'documents','candidate_facts':{},'confirmed_facts':{},'required_facts':required,'question':question,'summary':lead,'presentation':view,'sources':rows,'follow_up':follow,'inputs':inputs,'historical_amount':None,'formula':None,'eligibility':eligibility,'validity':validity,'limitations':limitations,'operations':ops,'next_step':nextstep,'selection':sel}
     audit={**base,'audit_schema':SCHEMA,'request':{'question':question,'facts':facts},'evidence_id':digest_bytes(canonical_json({'question':question,'sources':[s['id'] for s in rows],'registry':validity['snapshot_sha256']}))[:20],'source_integrity':{'unique_sources':len({s['source_sha256'] for s in rows}),'status':validity['snapshot_status']},'field_provenance':{}}
     audit['audit_digest']=envelope_digest(audit);return {**base,'evidence':audit}
 
