@@ -9,7 +9,6 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from typing import List, Optional
-from agent import PolicyAgent
 import uvicorn
 import time
 import os
@@ -19,6 +18,14 @@ import threading
 from collections import defaultdict
 from datetime import datetime, timedelta
 import hashlib
+
+AGENT_MODE = os.getenv("POLICY_AGENT_MODE", "agent").lower()
+if AGENT_MODE not in {"agent", "evidence"}:
+    raise RuntimeError("POLICY_AGENT_MODE 只支持 agent 或 evidence")
+
+def agent_unavailable_detail():
+    return ("当前为本机离线证据模式；通用 Agent 和模型未启用。历史政策请使用 /api/answer。"
+            if AGENT_MODE == "evidence" else "智能体未初始化")
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -149,6 +156,10 @@ async def check_rate_limit(request: Request):
 async def startup_event():
     """启动时初始化智能体"""
     global agent
+    if AGENT_MODE == "evidence":
+        print("本机离线证据模式：跳过 Agent、BGE 和 FAISS 初始化。")
+        return
+    from agent import PolicyAgent
     print("正在初始化政策咨询智能体...")
     agent = PolicyAgent()
     agent.initialize(force_rebuild=False)
@@ -229,7 +240,8 @@ async def health_check():
             kb_ready = False
 
     return {
-        "status": "healthy" if agent is not None else "initializing",
+        "status": "healthy" if agent is not None or AGENT_MODE == "evidence" else "initializing",
+        "mode": "offline_evidence" if AGENT_MODE == "evidence" else "agent",
         "agent_ready": agent is not None,
         "kb_ready": kb_ready,
         "kb_doc_count": kb_doc_count,
@@ -426,7 +438,7 @@ async def query(request: QuestionRequest, http_request: Request):
     支持地理位置优化
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     await check_rate_limit(http_request)
 
@@ -491,7 +503,7 @@ async def batch_query(request: BatchQuestionRequest):
     批量问题咨询
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     if not request.questions:
         raise HTTPException(status_code=400, detail="问题列表不能为空")
@@ -519,7 +531,7 @@ async def evaluate(request: EvalRequest):
     评测接口：计算准确率与平均响应时间（粗略基于关键词命中）
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     if not request.cases:
         raise HTTPException(status_code=400, detail="评测用例不能为空")
     try:
@@ -540,7 +552,7 @@ async def get_history():
     获取对话历史
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     return {"history": agent.get_conversation_history()}
 
@@ -551,7 +563,7 @@ async def clear_history():
     清空对话历史
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     agent.clear_history()
     return {"message": "对话历史已清空"}
@@ -563,7 +575,7 @@ async def rebuild_knowledge_base():
     重建知识库（用于政策更新）
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     try:
         await asyncio.to_thread(agent.initialize, force_rebuild=True)
@@ -576,7 +588,7 @@ async def rebuild_knowledge_base():
 async def get_metrics():
     """获取性能指标"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     return agent.get_metrics()
 
@@ -585,7 +597,7 @@ async def get_metrics():
 async def get_kb_stats():
     """获取知识库统计信息"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         stats = await asyncio.to_thread(agent.kb.get_stats)
         return stats
@@ -601,7 +613,7 @@ async def list_policies(q: Optional[str] = None, top_k: int = 10):
     列出/检索政策文档
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         query = q.strip() if q else "以旧换新"
         results = await asyncio.to_thread(agent.kb.search_with_score, query, top_k=top_k)
@@ -628,7 +640,7 @@ async def sync_policies():
     增量同步政策库：新增文件增量入库，检测到修改则重建索引
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         await asyncio.to_thread(agent.kb.sync_knowledge_base, force_rebuild_on_modified=True)
         return {"message": "政策库同步完成"}
@@ -679,7 +691,7 @@ async def compare_policies(file_a: str, file_b: str):
 async def kb_index_file(file_path: str):
     """单文件快速入库（T+0），传入绝对或相对路径"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         safe_path = _safe_docs_path(file_path)
         result = await asyncio.to_thread(agent.kb.index_file, safe_path)
@@ -693,7 +705,7 @@ async def kb_index_file(file_path: str):
 @api_router.get("/kb/boosts")
 async def kb_get_boosts():
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     return agent.kb.get_boosts()
 
 
@@ -701,7 +713,7 @@ async def kb_get_boosts():
 async def kb_set_boost(target_type: str, key: str, weight: float):
     """设置boost权重：target_type=source/category，weight建议0~1"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         boosts = agent.kb.set_boost(target_type, key, weight)
         return {"message": "boost更新成功", "boosts": boosts}
@@ -712,7 +724,7 @@ async def kb_set_boost(target_type: str, key: str, weight: float):
 @api_router.delete("/kb/boost")
 async def kb_clear_boost(target_type: str, key: str):
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
     try:
         boosts = agent.kb.clear_boost(target_type, key)
         return {"message": "boost已移除", "boosts": boosts}
@@ -742,7 +754,7 @@ class DataValidateRequest(BaseModel):
 async def keyword_extract(request: KeywordExtractRequest):
     """关键词提取插件API"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     try:
         if not agent.plugin_manager:
@@ -767,7 +779,7 @@ async def keyword_extract(request: KeywordExtractRequest):
 async def policy_compare(request: PolicyCompareRequest):
     """政策对比插件API"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     try:
         if not agent.plugin_manager:
@@ -788,7 +800,7 @@ async def policy_compare(request: PolicyCompareRequest):
 async def data_validate(request: DataValidateRequest):
     """数据验证插件API"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     try:
         if not agent.plugin_manager:
@@ -813,7 +825,7 @@ async def data_validate(request: DataValidateRequest):
 async def list_plugins():
     """获取可用插件列表"""
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     try:
         if not agent.plugin_manager:
@@ -871,7 +883,7 @@ async def stream_query(
     支持地理位置参数
     """
     if agent is None:
-        raise HTTPException(status_code=503, detail="智能体未初始化")
+        raise HTTPException(status_code=503, detail=agent_unavailable_detail())
 
     await check_rate_limit(request)
 
