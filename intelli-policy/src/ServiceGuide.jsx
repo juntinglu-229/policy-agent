@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import { isReviewedHistoricalEstimate } from './policyEstimateView.mjs';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';

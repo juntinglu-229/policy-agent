@@ -1,0 +1,6 @@
+// Only server-provided candidates can be offered; clicking is the explicit confirmation event.
+export const CONFIRM_ORDER=['product_category','purchase_date','energy_level','purchase_amount'];
+function validDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s;}
+function valid(key,value){if(key==='purchase_date')return validDate(value);if(key==='purchase_amount')return typeof value==='number'&&Number.isFinite(value)&&value>0;if(key==='energy_level')return typeof value==='string'&&/^(?:1级能效|2级能效|1级水效|2级水效)$/.test(value);return typeof value==='string'&&value.trim()!==''&&value.length<=100;}
+export function confirmableCandidates(data,submittedFacts={}){if(data?.intent!=='estimate'||!Array.isArray(data.required_facts)||!data.candidate_facts||typeof data.candidate_facts!=='object')return {};return Object.fromEntries(CONFIRM_ORDER.flatMap(key=>{const v=data.candidate_facts[key];if(!data.required_facts.includes(key)||!valid(key,v))return [];const old=submittedFacts?.[key];if(old!==undefined&&old!==''&&String(old)!==String(v))return [];return [[key,String(v)]];}));}
+export function hasCompleteCandidates(values){return CONFIRM_ORDER.every(k=>k in values);}

@@ -1,0 +1,104 @@
+{
+  "schema": "jinan-policy-web-snapshot/v1",
+  "version": "2026",
+  "retrieval": "Windows HTTPS HTTP 200 raw HTML read and independently verified official browser pages; raw HTML not persisted; local curated facts snapshot separately pinned; no live refresh",
+  "records": {
+    "J26-RULE": {
+      "title": "济南市2026年家电以旧换新、数码和智能产品购新补贴实施细则",
+      "reference": "济商务字〔2026〕3号",
+      "published": "2026-01-06",
+      "source_url": "https://jnbusiness.jinan.gov.cn/col/col25064/art/2026/art_9be60bca1df04988b862675b4f191917.html",
+      "source_sha256": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+      "retrieved_at": "2027-01-01T19:07:59.698479Z",
+      "http_status": 200,
+      "source_bytes": 35344,
+      "web_sections": {
+        "scope": "一、补贴品类、范围及标准",
+        "claim": "二、补贴资格申领及使用（一）（二）",
+        "delivery": "五、组织实施（五）",
+        "invoice": "三、参与经营主体（三）参与责任"
+      }
+    },
+    "J26-START": {
+      "title": "济南市2026年家电以旧换新、数码和智能产品购新补贴活动公告",
+      "reference": "济南市商务局2026-01-05活动公告",
+      "published": "2026-01-05",
+      "source_url": "https://jnbusiness.jinan.gov.cn/col8672/art/2026/art_8672_4785683.html",
+      "source_sha256": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+      "retrieved_at": "2027-01-01T19:07:59.876610Z",
+      "http_status": 200,
+      "source_bytes": 22080,
+      "web_sections": {
+        "claim": "二、补贴流程（一）至（三）",
+        "invoice": "三、注意事项第3项"
+      }
+    },
+    "J26-END": {
+      "title": "关于济南市2026年消费品以旧换新截止时间的公告",
+      "reference": "济南市商务局2026-12-21截止公告",
+      "published": "2026-12-21",
+      "source_url": "https://jnbusiness.jinan.gov.cn/col/col8672/art/2026/art_05db50a31e954cf4b87a05d3ca6a2084.html",
+      "source_sha256": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+      "retrieved_at": "2027-01-01T19:08:00.027880Z",
+      "http_status": 200,
+      "source_bytes": 17309,
+      "web_sections": {
+        "scope": "二、家电以旧换新、数码和智能产品购新、自主品类补贴（首段）",
+        "deadline": "二、家电以旧换新、数码和智能产品购新、自主品类补贴（第二段）"
+      }
+    }
+  },
+  "clauses": {
+    "V26-SCOPE": {
+      "record": "J26-RULE",
+      "section": "scope",
+      "facts": [
+        "2026年1月1日启动的历史方案：六类家电，即冰箱、洗衣机、电视、空调、热水器、电脑，要求一级能效或水效。",
+        "四类数码及智能产品为手机、平板、智能手表（手环）、智能眼镜；细则的价格条件含6000元边界。",
+        "资金设限，耗尽即结束；不得据此认定资金仍有余额。"
+      ]
+    },
+    "V26-CLAIM": {
+      "record": "J26-START",
+      "section": "claim",
+      "facts": [
+        "活动期间历史申请可经爱山东的政务事项、泉城购或公告电商渠道，按要求实名认证。",
+        "领券后应到参与企业或平台按单件商品支付核销；只有一次核销。",
+        "有效期从领取日起算两个自然日；失效或退货消耗一次机会，每类最多三次领取。"
+      ]
+    },
+    "V26-INVOICE": {
+      "record": "J26-START",
+      "section": "invoice",
+      "facts": [
+        "历史办理要求领券、付款和收货主体一致，发票抬头与领券人一致。",
+        "销售企业须按单件商品开实名发票，并分别列明初始价格、补贴和实付，初始价不包含配送安装服务费用。"
+      ]
+    },
+    "V26-DEADLINE": {
+      "record": "J26-END",
+      "section": "deadline",
+      "facts": [
+        "2026年度活动的用券及开票最后日期是2026年12月31日。",
+        "已购家电的配送、安装及全部补贴商品的消费者签收，最后日期是2027年1月15日；超过截止未完成则不予受理。",
+        "资金用尽即停止，不代表截至日期之前一定能领券或获得补贴。"
+      ]
+    },
+    "V26-DELIVERY": {
+      "record": "J26-RULE",
+      "section": "delivery",
+      "facts": [
+        "2026年销售的家电通常应从销售起30天内完成配送安装和签收。",
+        "特殊需求的延期原则上最长90天且不得超过活动结束后15天；该年度家电最后完成时间是2027年1月15日。"
+      ]
+    },
+    "V26-END-SCOPE": {
+      "record": "J26-END",
+      "section": "scope",
+      "facts": [
+        "截止公告对四类数码商品的价格使用“6000元以下”表述；与实施细则价格上限措辞并不一致，恰好6000元的情形需向官方核实。",
+        "截止公告还记载地方自主品类；本候选未完整核验该品类细则，不提供个人范围或金额判定。"
+      ]
+    }
+  }
+}

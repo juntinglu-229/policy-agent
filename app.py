@@ -280,11 +280,22 @@ async def policy_evidence_query(request: EvidenceRequest):
     return await asyncio.to_thread(answer_evidence,request.question,request.mode,facts)
 
 
+from product_answer_api import ProductAnswerRequest, ProductAnswerResponse, build_product_answer
+
+@api_router.post("/answer", response_model=ProductAnswerResponse)
+async def product_answer_query(request: ProductAnswerRequest):
+    if not request.question.strip():
+        raise HTTPException(status_code=400,detail="请输入政策问题")
+    return await asyncio.to_thread(build_product_answer,request)
+
+
 class EvidenceReplayRequest(BaseModel):
     evidence: dict
 
 @api_router.post("/evidence/replay")
 async def policy_evidence_replay(request: EvidenceReplayRequest):
+    from policy_year_version import SCHEMA,replay_version_audit
+    if request.evidence.get("audit_schema")==SCHEMA:return await asyncio.to_thread(replay_version_audit,request.evidence)
     from policy_audit import replay_audit
     from policy_evidence import answer_evidence
     return await asyncio.to_thread(replay_audit,request.evidence,answer_evidence)

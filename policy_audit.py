@@ -5,8 +5,8 @@ from copy import deepcopy
 
 AUDIT_SCHEMA="policy-evidence-audit/v2"
 TRUSTED={
- "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935":{"reference":"济商务字〔2025〕5号","published":"2025-01-20","ids":{"A1":(3,3),"A2":(4,4),"A4":(4,4)}},
- "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc":{"reference":"济商务字〔2025〕6号","published":"2025-01-23","ids":{"D1":(3,3),"D2":(3,4),"D4":(4,4)}},
+ "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935":{"reference":"济商务字〔2025〕5号","published":"2025-01-20","ids":{"A1":(3,3),"A2":(4,4),"A4":(4,4),"A5":(4,5),"A6":(5,5),"A7F":(6,6)}},
+ "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc":{"reference":"济商务字〔2025〕6号","published":"2025-01-23","ids":{"D1":(3,3),"D2":(3,4),"D4":(4,4),"D5":(4,4),"D6F":(6,6),"D6A":(5,6)}},
 }
 FIELD_KEYS=("product_category","purchase_date","energy_level","purchase_amount")
 def canonical_json(value):
@@ -73,7 +73,7 @@ def verify_archived_records(sources):
                 raw=paths[sh].read_bytes()
                 if digest_bytes(raw)!=sh:return "archive_digest_mismatch"
                 with fitz.open(stream=raw,filetype="pdf") as d:
-                    pages[sh]={i:re.sub(r"\s+","",d[i-1].get_text()) for i in (3,4)}
+                    pages[sh]={i:re.sub(r"\s+","",d[i-1].get_text()) for i in range(3,7)}
             text="".join(pages[sh][i] for i in range(record["page"],record.get("page_end",record["page"])+1))
             if record["excerpt"] not in re.sub(r"—\d+—","",text) and record["excerpt"] not in text:
                 return "source_excerpt_unverified"

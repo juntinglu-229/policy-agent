@@ -7,11 +7,6 @@ $ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location -LiteralPath $ProjectRoot
 
-if (-not (Test-Path -LiteralPath '.env')) {
-    Write-Host '缺少 .env。请复制 .env.example 为 .env，并填写 DEEPSEEK_API_KEY。' -ForegroundColor Yellow
-    exit 1
-}
-
 if (-not (Test-Path -LiteralPath 'intelli-policy/dist/index.html')) {
     Write-Host '前端构建文件不存在，正在构建前端…'
     Push-Location 'intelli-policy'
@@ -39,7 +34,7 @@ $logDir = Join-Path $ProjectRoot 'logs'
 New-Item -ItemType Directory -Path $logDir -Force | Out-Null
 $stdoutLog = Join-Path $logDir 'server-startup.log'
 $stderrLog = Join-Path $logDir 'server-error.log'
-$server = Start-Process -FilePath $python.Source -ArgumentList @('-u', '-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', "$Port") -WorkingDirectory $ProjectRoot -PassThru -WindowStyle Minimized -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
+$server = Start-Process -FilePath $python.Source -ArgumentList @('-u', '-m', 'uvicorn', 'app:app', '--host', '127.0.0.1', '--port', "$Port") -WorkingDirectory $ProjectRoot -PassThru -WindowStyle Hidden -RedirectStandardOutput $stdoutLog -RedirectStandardError $stderrLog
 $url = "http://127.0.0.1:$Port"
 Write-Host "正在启动问政济南… PID $($server.Id)"
 

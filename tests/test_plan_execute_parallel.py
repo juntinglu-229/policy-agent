@@ -54,6 +54,7 @@ def compiled_graph():
 
     with mock.patch("nodes.retrieve_node._get_kb", lambda: _FakeKB()), \
          mock.patch("nodes.retrieve_node._bm25_search", lambda q, top_k=5: []), \
+         mock.patch("llm_client.get_llm_client", lambda: object()), \
          mock.patch.object(pe, "_plan", _fake_plan), \
          mock.patch.object(pe, "_synthesize", _fake_synthesize):
         yield build_graph().compile()

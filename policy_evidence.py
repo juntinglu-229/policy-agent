@@ -42,7 +42,7 @@ REASONS={
 SPECS=(
  ("A1",3,"第一条补贴范围","第二条",("家电","品类","范围","冰箱","电视","洗衣机","空调","电脑","热水器","净水器","洗碗机","微波炉","电饭煲"),"补贴范围"),
  ("A2",4,"第二条补贴标准","第二章",("补贴","标准","计算","多少钱","金额","能效","水效","上限","比例","成交价"),"补贴标准"),
- ("A4",4,"第四条补贴资格领取","第五条",("申请","资格","领取","实名","名额","核销","平台"),"资格领取流程"),
+ ("A4",4,"第四条补贴资格领取","第五条",("申请","资格","领取","实名","名额","核销","平台","办理","流程"),"资格领取流程"),
 )
 def _normalize(text):
     return re.sub(r"\s+","",text)
@@ -158,6 +158,11 @@ def _base_answer_evidence(question, mode="estimate", facts=None, *, as_of=None):
             if sources:archived_status="archive_verified"
     else:
         archived_status,sources=retrieve_archive(question,calculation=(mode=="estimate" and is_appliance)) if is_appliance and not other_product else ("no_relevant_clause",[])
+    if mode=="documents":
+        from policy_citizen_clauses import retrieve_extended
+        if is_appliance and not automobile:sources+=retrieve_extended(question,'appliance')
+        if digital and not automobile:sources+=retrieve_extended(question,'digital')
+        if sources:archived_status='archive_verified'
     status="unverified_rule";reason="";formula=None;amount=None;context={};missing=[];conflicts=[];provenance_state=snap.code
     if mode=="documents":
         if sources:

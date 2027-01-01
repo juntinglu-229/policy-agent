@@ -1,16 +1,16 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect,useState} from 'react';
 import './EvidenceWorkspace.css';
+import {citizenAnswer} from './citizenAnswer.mjs';
+import {confirmableCandidates,hasCompleteCandidates} from './candidateConfirmation.mjs';
 
-const API_BASE=import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
-const EXAMPLES=[
- {label:'完整历史算例',mode:'estimate',q:'2025年2月1日购买电冰箱，1级能效，5000元，补贴多少？'},
- {label:'缺少必要字段',mode:'estimate',q:'我想买一台5000元的冰箱，能补贴多少？'},
- {label:'品类与金额冲突',mode:'estimate',q:'2025年2月1日购买冰箱或空调，1级能效，3000元或5000元，补贴多少？'},
- {label:'过期／未知政策',mode:'estimate',q:'2026年12月31日购买电冰箱，1级能效，5000元，补贴多少？'},
- {label:'检索资格领取原文',mode:'documents',q:'济南市家电补贴资格如何领取？'},
- {label:'检索数码归档原文',mode:'documents',q:'济南市手机购新补贴的申请资格如何领取？'},
+const API_BASE=import.meta.env.VITE_API_BASE_URL||window.location.origin;
+const QUICK=[
+ {label:'查补贴怎么算',q:'2025年济南家电补贴标准和比例是什么？'},
+ {label:'查申请／办理条件',q:'2025年济南家电领取资格有哪些要求？'},
+ {label:'查办理流程',q:'2025年济南家电补贴办理流程是什么？'},
+ {label:'比较家电和数码政策',q:'2025年家电与数码补贴标准有什么区别？'},
 ];
-const LABELS={historical_estimate:'历史算例已核验',missing_facts:'缺少必要事实',conflicting_facts:'事实存在冲突',outside_verified_period:'超出已核验日期',unverified_rule:'规则无法核验',source_unavailable:'来源不可核验',archive_only:'已找到历史条款',no_relevant_archive:'未找到可核验条款'};
+const OFFICIAL_URLS=new Set(['https://jnbusiness.jinan.gov.cn/col/col25064/art/2026/art_9be60bca1df04988b862675b4f191917.html','https://jnbusiness.jinan.gov.cn/col8672/art/2026/art_8672_4785683.html','https://jnbusiness.jinan.gov.cn/col/col8672/art/2026/art_05db50a31e954cf4b87a05d3ca6a2084.html']);
 const OPS={complete:'完成',blocked:'受阻',not_evaluated:'未计算',requires_official_check:'需官方核验'};
 const EMPTY={product_category:'',purchase_date:'',energy_level:'',purchase_amount:''};
 const FIELDS=[['product_category','产品品类'],['purchase_date','实际购买日期'],['energy_level','能效等级'],['purchase_amount','优惠后成交价（元）']];
@@ -41,48 +41,56 @@ function AuditPanel({data}){
  {result&&<div role="status" className={'ev-replay '+(result.status==='REPRODUCED'?'ok':'bad')}><strong>{result.status==='REPRODUCED'?'重放一致':'无法核验（UNKNOWN）'}</strong><p>{result.explanation}</p></div>}
  </section>;
 }
-function Result({data}){
- const ok=reviewed(data);const state=LABELS[data.status]||'证据状态未知';
- return <article className="ev-result" aria-live="polite">
-  <section className={'ev-summary '+(ok?'ev-good':'ev-warn')}>
-   <div className="ev-kicker">核验结论 <span className="ev-badge">{state}</span></div>
-   <h2>{ok?money(data.historical_amount):'未计算金额'}{ok&&<small>（仅历史算例）</small>}</h2>
-   <p>{data.summary}</p>
-   <div className="ev-unknown">实际资格：<strong>{data.eligibility?.label||'未知'}</strong></div>
-   <div className="ev-id">证据编号 {data.evidence_id} · 核验日 {data.assessed_on}</div>
-  </section>
-  {ok&&<section className="ev-card"><h3>可复算公式</h3><p>{data.formula.expression}</p><div className="ev-formula"><span>{money(data.formula.input_price)} <small>成交价</small></span><b>×</b><span>{(data.formula.nominal_rate*100).toLocaleString('zh-CN')}% <small>归档比例</small></span><b>→</b><span>{money(data.formula.uncapped)} <small>未封顶</small></span></div><div className="ev-caps">单件上限 {money(data.formula.cap)} · 历史测算 <strong>{money(data.formula.historical_estimate)}</strong> · 依据 {data.formula.source_id}</div></section>}
-  <AuditPanel key={data.evidence_id} data={data}/>
+function Result({data,onOpenSource,onSave,onSupplement,onContinue,onEdit,saved}){
+ const view=citizenAnswer(data),hasEstimate=reviewed(data),ok=hasEstimate&&view.kind==='estimate';
+ return <article className="ev-result" aria-live="polite" id="consultation-result">
+ <section className={'ev-summary '+(ok?'ev-good':view.kind==='unknown'||view.kind==='missing'?'ev-warn':'ev-good')}>
+ <div className="ev-kicker">{ok?'历史估算':view.kind==='missing'?'待补充信息':view.kind==='unknown'?'暂未确认':'咨询结果'}</div>
+ <h2 className="!text-2xl">{view.title}</h2><p>{view.lead}</p>
+ {view.blocks.map(block=><div key={block.id} className="mt-4"><h3 className="font-semibold text-slate-800 text-sm mb-2">{block.label}</h3>{block.ordered?<ol className="list-decimal pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ol>:<ul className="list-disc pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ul>}</div>)}
+ <div className="ev-unknown"><strong>适用范围：</strong>{view.scope}</div><div className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200"><strong className="text-sm text-slate-800">接下来可以做什么</strong><p>{view.next}</p></div>
+ <div className="flex flex-wrap gap-2 mt-4">{view.kind==='missing'&&onSupplement&&<button className="ev-primary" onClick={onSupplement}>补充购买信息</button>}{ok&&<><button className="ev-primary" disabled={saved} onClick={onSave}>{saved?'已保存到我的方案':'保存估算'}</button>{onEdit&&<button className="ev-secondary !mt-0" onClick={onEdit}>修改购买信息</button>}</>}<button className="ev-secondary !mt-0" onClick={onContinue}>继续咨询</button></div></section>
+ {<details className="ev-card"><summary className="cursor-pointer font-semibold text-sm text-slate-700">{hasEstimate?'查看政策依据与计算过程':'查看政策依据'}</summary><div className="space-y-3 mt-3">
+  {hasEstimate&&<section className="ev-card"><h3>可复算公式</h3><p>{data.formula.expression}</p><div className="ev-formula"><span>{money(data.formula.input_price)} <small>成交价</small></span><b>×</b><span>{(data.formula.nominal_rate*100).toLocaleString('zh-CN')}% <small>归档比例</small></span><b>→</b><span>{money(data.formula.uncapped)} <small>未封顶</small></span></div><div className="ev-caps">单件上限 {money(data.formula.cap)} · 历史测算 <strong>{money(data.formula.historical_estimate)}</strong> · 依据 {data.formula.source_id}</div></section>}
+  <section className="ev-card"><h3>政策来源 <small>{data.sources.length} 条本地匹配</small></h3>{data.sources.length===0&&<p>无可核验原文，不能据此得出金额或资格结论。</p>}{data.sources.map(s=><details key={s.id} className="ev-source"><summary><span className="ev-source-id">{s.id}</span><div><strong>{s.source_format==='official_html_summary'?s.section:`${s.clause} · 第 ${s.page}${s.page_end&&s.page_end!==s.page?'–'+s.page_end:''} 页`}</strong><p>{s.reference} · {s.published} · {s.source_format==='official_html_summary'?'2026 已核官方网页摘要':'2025 历史档案'}</p></div><span>{s.source_format==='official_html_summary'?'展开官方来源':'展开原文'}</span></summary><h4>{s.title}</h4><p>{s.issuer} · {s.reference}</p>{s.source_format==='official_html_summary'?<><p>已核对网页摘要（非逐字全文），获取时间：{s.retrieved_at}</p><blockquote>{s.excerpt}</blockquote>{OFFICIAL_URLS.has(s.source_url)&&<a className="ev-secondary inline-block" href={s.source_url} target="_blank" rel="noopener noreferrer">查看济南市商务局官方原文</a>}</>:<><blockquote>{s.excerpt}</blockquote><button className="ev-secondary" onClick={()=>onOpenSource(s)}>在政策库查看</button></>}<div className="ev-hash">匹配词 {s.matched_terms?.join('、')||'核算必要条款'}<br/>{s.source_format==='official_html_summary'?'抓取时HTML':'原文'} SHA-256 {s.source_sha256}</div></details>)}</section>
+  <details className="ev-card"><summary className="cursor-pointer text-sm font-semibold">更多核验记录和审计重放</summary>
+  <details className="ev-card"><summary className="cursor-pointer text-sm font-semibold">字段级来源与审计重放</summary><p>审计包保留原始检索记录；结论依据见本轮选中原文。</p><AuditPanel key={data.evidence.evidence_id} data={data.evidence}/></details>
   <section className="ev-card"><h3>核验操作记录 <small>可观察步骤，不代表模型推理</small></h3><ol className="ev-steps">{data.operations.map((op,i)=><li key={i}><span className={'ev-step-dot '+op.status}>{i+1}</span><div><strong>{op.operation}</strong><span className={'ev-chip '+op.status}>{OPS[op.status]||op.status}</span><p>{op.detail}</p></div></li>)}</ol></section>
-  <section className="ev-card"><h3>官方原文证据 <small>{data.sources.length} 条本地匹配</small></h3>{data.sources.length===0&&<p>无可核验原文，不能据此得出金额或资格结论。</p>}{data.sources.map(s=><details key={s.id} className="ev-source"><summary><span className="ev-source-id">{s.id}</span><div><strong>{s.clause} · 第 {s.page}{s.page_end&&s.page_end!==s.page?'–'+s.page_end:''} 页</strong><p>{s.reference} · {s.published} · 历史档案</p></div><span>展开原文</span></summary><h4>{s.title}</h4><p>{s.issuer} · {s.reference}</p><blockquote>{s.excerpt}</blockquote><div className="ev-hash">匹配词 {s.matched_terms.join('、')||'核算必要条款'}<br/>原文 SHA-256 {s.source_sha256}</div></details>)}</section>
-  <section className="ev-card"><h3>办理前仍需核验</h3><ul className="ev-list">{data.eligibility.required_checks.map(x=><li key={x}>{x}</li>)}</ul><details><summary>证据范围与限制</summary><ul className="ev-list">{data.limitations.map(x=><li key={x}>{x}</li>)}</ul></details><button className="ev-secondary" onClick={()=>downloadEvidence(data)}>导出本次证据 JSON</button></section>
- </article>
+  <section className="ev-card"><h3>办理前仍需核验</h3><ul className="ev-list">{data.eligibility.required_checks.map(x=><li key={x}>{x}</li>)}</ul><details><summary>证据范围与限制</summary><ul className="ev-list">{data.limitations.map(x=><li key={x}>{x}</li>)}</ul></details><button className="ev-secondary" onClick={()=>downloadEvidence(data.evidence)}>导出本次证据 JSON</button></section></details></div></details>}
+ </article>;
 }
-export default function EvidenceWorkspace(){
- const [question,setQuestion]=useState(''),[mode,setMode]=useState('estimate'),[data,setData]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[facts,setFacts]=useState(EMPTY),[history,setHistory]=useState([]);
- const request=useRef(null);
- useEffect(()=>()=>request.current?.abort(),[]);
- const show=(next)=>{setData(next);setFacts(Object.fromEntries(FIELDS.map(([k])=>[k,next.inputs?.[k]?.state==='resolved'?String(next.inputs[k].value):''])));};
- const send=async(q=question,m=mode,f=null)=>{
-  if(!q.trim()||busy)return;setQuestion(q);setMode(m);setBusy(true);setErr('');request.current?.abort();const controller=new AbortController();request.current=controller;
-  try{
-   const res=await fetch(API_BASE+'/api/evidence/query',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q,mode:m,facts:f}),signal:controller.signal});
-   const body=await res.json();if(!res.ok||body.schema!=='policy-evidence/v1')throw Error('证据服务不可用，请稍后重试。');
-   show(body);setHistory(prev=>[body,...prev.filter(x=>x.evidence_id!==body.evidence_id)].slice(0,5));
-  }catch(e){if(e.name!=='AbortError'){setData(null);setErr('无法连接证据核验服务。本次未给出任何金额或资格。');}}
-  finally{if(!controller.signal.aborted)setBusy(false);}
- };
- const verifyFacts=(e)=>{e.preventDefault();const cleaned={};for(const [k] of FIELDS){if(facts[k].trim()){cleaned[k]=k==='purchase_amount'?Number(facts[k]):facts[k].trim();}}send('按我确认的单件家电事实核验历史归档','estimate',cleaned);};
- return <div className="ev-workspace"><header className="ev-header"><div><div className="ev-kicker">问政济南 / EVIDENCE DESK</div><h1>政策证据问答工作台</h1><p>从问题到官方条款、适用日期、可复算金额与资格缺口。每一步都能核验。</p></div><div className="ev-header-badge"><strong>本地证据模式</strong><span>已审阅 2025 年家电与数码归档 · 当前政策未核验</span></div></header>
- <section className="ev-query ev-card"><div className="ev-mode"><button disabled={busy} className={mode==='estimate'?'active':''} onClick={()=>setMode('estimate')}>家电金额核验</button><button disabled={busy} className={mode==='documents'?'active':''} onClick={()=>setMode('documents')}>归档原文检索</button><span>无需外部模型</span></div>
- <form onSubmit={e=>{e.preventDefault();send();}}><label htmlFor="ev-question">描述你的政策问题</label><textarea id="ev-question" value={question} disabled={busy} onChange={e=>setQuestion(e.target.value)} placeholder="例如：2025年2月1日购买电冰箱，1级能效，5000元，补贴多少？" rows={3} maxLength={2048}/><button className="ev-primary" disabled={busy||!question.trim()}>{busy?'正在核对归档…':'开始证据核验 →'}</button></form>
- <div className="ev-example-label">体验合成案例（不是实际申请）</div><div className="ev-examples">{EXAMPLES.map(x=><button key={x.label} disabled={busy} onClick={()=>send(x.q,x.mode)}>{x.label}</button>)}</div></section>
+export default function EvidenceWorkspace({controller}){
+ const {session,store,storageError,updateQuestion,editField,confirmFields,newChat,selectSession,deleteSession,selectEvidence,ask,save,openSource}=controller;
+ const [ack,setAck]=useState(''),[manualEdit,setManualEdit]=useState('');
+ const question=session.question,busy=!!session.pending,err=session.error||store.storageWarning||storageError,facts={...EMPTY,...session.confirmed_facts};
+ const latest=session.messages.at(-1)?.role==='assistant'?session.messages.at(-1):null;
+ const pendingInfo=latest?.data.intent==='estimate'&&latest?.data.required_facts?.length&&citizenAnswer(latest.data).kind==='missing'&&(!session.evidence||session.evidence.id===latest.id)?latest:null;
+ const planEditing=question==='请按修改后的条件重算';const editing=planEditing||manualEdit===session.id;
+ const activeForm=!busy&&(editing||!!pendingInfo);const formFields=editing?FIELDS:FIELDS.filter(([k])=>pendingInfo?.data.required_facts.includes(k));
+ const candidates=confirmableCandidates(pendingInfo?.data,pendingInfo?.input?.facts);
+ const completeCandidates=hasCompleteCandidates(candidates);
+ const allCandidatesFilled=completeCandidates&&Object.entries(candidates).every(([k,v])=>String(facts[k])===v);
+ const displayMessage=session.evidence||(!busy&&!editing?pendingInfo:null),data=displayMessage?.data||null;
+ const formToken=values=>session.id+':'+(pendingInfo?.id||'edit')+':'+JSON.stringify(values);
+ const formKey=formToken(session.confirmed_facts);
+ const acceptCandidate=key=>{if(key in candidates){confirmFields({[key]:candidates[key]});setAck('')}};
+ const acceptAllCandidates=()=>{if(completeCandidates){const next=confirmFields(candidates);setAck(formToken(next));}};
+ const prior=session.messages.filter(m=>m.role==='assistant');
+ useEffect(()=>{if(displayMessage?.id){const frame=requestAnimationFrame(()=>document.getElementById('consultation-result')?.scrollIntoView({block:'start',behavior:'smooth'}));return()=>cancelAnimationFrame(frame)}},[displayMessage?.id]);
+ useEffect(()=>{if(planEditing){const frame=requestAnimationFrame(()=>document.getElementById('purchase-confirmation')?.scrollIntoView({block:'center',behavior:'smooth'}));return()=>cancelAnimationFrame(frame)}},[planEditing]);
+ function submit(text){setManualEdit('');setAck('');ask(text)}
+ const focusQuestion=()=>{document.getElementById('ev-question')?.scrollIntoView({block:'center',behavior:'smooth'});document.getElementById('ev-question')?.focus()};
+ const focusForm=()=>document.getElementById('purchase-confirmation')?.scrollIntoView({block:'start',behavior:'smooth'});
+ const verifyFacts=e=>{e.preventDefault();if(ack===formKey){setAck('');setManualEdit('');ask('按确认条件重新测算')}};
+ return <div className="ev-workspace"><header className="ev-header"><div><div className="ev-kicker">问政济南</div><h1>你想办理什么？</h1><p>可以咨询济南市 2025、2026 年家电和数码补贴的历史规定；现在能否办理仍需官方确认。</p></div><div className="ev-header-badge"><strong>历史政策查询</strong><span>当前政策与个人资格尚未核实</span></div></header>
+ <section className="ev-query ev-card"><div className="ev-mode"><button type="button" className="active" onClick={()=>{setAck('');setManualEdit('');newChat()}}>＋ 新建咨询</button><span>直接说出你想了解的问题</span></div>
+ <form onSubmit={e=>{e.preventDefault();submit(question)}}><label htmlFor="ev-question">你想咨询的问题</label><textarea id="ev-question" value={question} disabled={busy} onChange={e=>updateQuestion(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(question.trim()&&!busy)submit(question)}}} placeholder="例如：手机补贴当时怎么领？我买了一台冰箱，想知道历史补贴怎么算。" rows={3} maxLength={2048}/><button className="ev-primary" disabled={busy||!question.trim()}>{busy?'正在查找相关规定…':'开始咨询'}</button></form>
+ <div className="ev-example-label">常见问题</div><div className="ev-examples">{QUICK.map(x=><button key={x.label} disabled={busy} onClick={()=>submit(x.q)}>{x.label}</button>)}</div></section>
  {err&&<div role="alert" className="ev-error">{err}</div>}
- <div className="ev-grid"><main>{data?<Result data={data}/>:<section className="ev-card ev-empty"><h2>每个结论都有证据链</h2><p>选择上面的完整、缺失、冲突或者超期案例，对比系统如何检索、拒绝猜测及提供下一步。</p><div className="ev-preview"><span>1 输入字段</span><span>2 版本校验</span><span>3 原文证据</span><span>4 计算或拒绝</span></div></section>}</main>
- <aside className="ev-aside"><section className="ev-card"><h3>确认事实</h3><p>如原问题缺失或冲突，请在这里确认单件商品，不沿用冲突原文。</p>
- {data?.follow_up?.length>0&&<ul className="ev-list ev-questions">{data.follow_up.map(x=><li key={x.field}><strong>{x.state==='conflict'?'冲突：':'缺失：'}{x.label}</strong><br/>{x.question}</li>)}</ul>}
- <form className="ev-facts" onSubmit={verifyFacts}>{FIELDS.map(([k,l])=><label key={k}>{l}{data?.inputs?.[k]&&<span className={'ev-field '+data.inputs[k].state}>{({resolved:'已识别',missing:'待确认',conflict:'存在冲突',not_evaluated:'未核验'})[data.inputs[k].state]}</span>}{k==='energy_level'?<select value={facts[k]} onChange={e=>setFacts(v=>({...v,[k]:e.target.value}))}><option value="">请选择</option>{['1级能效','2级能效','1级水效','无能效'].map(x=><option key={x}>{x}</option>)}</select>:<input type={k==='purchase_date'?'date':k==='purchase_amount'?'number':'text'} min={k==='purchase_amount'?'0.01':undefined} step={k==='purchase_amount'?'0.01':undefined} value={facts[k]} onChange={e=>setFacts(v=>({...v,[k]:e.target.value}))} placeholder={k==='product_category'?'电冰箱':undefined}/>}</label>)}<button className="ev-primary" disabled={busy||!Object.values(facts).some(x=>x.trim())}>用确认字段重新核验</button></form></section>
- <section className="ev-card"><h3>版本与适用范围</h3><dl className="ev-dl"><dt>已审阅起始日</dt><dd>{data?.validity?.reviewed_archive_from||'2025-01-20'}</dd><dt>本地归档配置结束</dt><dd>{data?.validity?.snapshot_period_end||'2025-12-31'}</dd><dt>当前政策</dt><dd>未核验</dd><dt>规则版本</dt><dd>{data?.validity?.schema_version||'2.0'}</dd></dl>{data&&<><p>{data.validity.note}</p><details><summary>版本摘要</summary><p className="ev-hash">{data.validity.snapshot_sha256||'不可核验'}</p><p>{data.validity.snapshot_status}</p></details></>}</section>
- {history.length>0&&<section className="ev-card"><h3>本次会话记录</h3>{history.map(h=><button key={h.evidence_id} className="ev-history" disabled={busy} onClick={()=>{setQuestion(h.question);setMode(h.mode);show(h);}}><strong>{LABELS[h.status]}</strong><span>{h.question}</span></button>)}</section>}</aside></div></div>
+ <div className="ev-grid"><main>{data?<><section className="ev-card"><h3>本轮问题</h3><p>{displayMessage.input.question}</p></section><Result key={displayMessage.id} data={data} saved={store.plans.some(p=>p.session_id===session.id&&p.evidence?.evidence?.audit_digest===data.evidence?.audit_digest)} onOpenSource={openSource} onSave={()=>save(displayMessage)} onSupplement={activeForm?focusForm:undefined} onContinue={focusQuestion} onEdit={displayMessage.id===latest?.id?()=>{setManualEdit(session.id);setAck('');requestAnimationFrame(focusForm)}:undefined}/></>:!activeForm&&<section className="ev-card ev-empty"><h2>不知道从哪里开始？</h2><p>你可以先选一个常见问题，也可以直接说出商品和你想了解的内容。只有需要估算时，才会请你确认购买信息。</p></section>}
+ {activeForm&&<section className="ev-card" id="purchase-confirmation"><h3>请确认购买信息</h3><p>{editing?'修改你已经确认的购买信息，重新估算。':'核对你刚才提到的信息。不需要重复手打；你可以确认使用或修改，未知项暂时留空。'}</p>{completeCandidates&&<div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-lg"><p>请核对从你刚才的问题中识别的四项信息：</p><p className="font-semibold !text-slate-800">{candidates.product_category} · {candidates.purchase_date} · {candidates.energy_level} · ¥{Number(candidates.purchase_amount).toLocaleString('zh-CN')}</p><button type="button" className="ev-primary mt-2" disabled={allCandidatesFilled} onClick={acceptAllCandidates}>{allCandidatesFilled?'已填入以上信息':'核对并使用以上信息'}</button></div>}
+ <form className="ev-facts" onSubmit={verifyFacts}>{formFields.map(([k,l])=><div key={k}><label htmlFor={'confirm-field-'+k}>{l}</label>{k in candidates?<div className="flex flex-wrap items-center gap-2 mt-1"><span className="text-xs font-normal text-slate-500">你刚才提到：{candidates[k]}{String(facts[k])===candidates[k]?'（已确认使用）':'（尚未确认）'}</span>{String(facts[k])!==candidates[k]&&<button type="button" className="ev-secondary !mt-0" aria-label={`确认使用${l}`} onClick={()=>acceptCandidate(k)}>确认使用</button>}<button type="button" className="ev-secondary !mt-0" aria-label={`修改${l}`} onClick={()=>document.getElementById('confirm-field-'+k)?.focus()}>修改</button></div>:k==='purchase_date'&&<span className="block text-xs font-normal text-slate-500 mt-1">没有可确认的实际购买日期，请填写真实购买日；咨询、开票或预计购买日期不能代替。</span>}{k==='energy_level'?<select id={'confirm-field-'+k} aria-label="能效等级" value={facts[k]} onChange={e=>editField(k,e.target.value)}><option value="">请选择</option>{['1级能效','2级能效','1级水效','无能效'].map(x=><option key={x}>{x}</option>)}</select>:<input id={'confirm-field-'+k} aria-label={l} type={k==='purchase_date'?'date':k==='purchase_amount'?'number':'text'} min={k==='purchase_amount'?'0.01':undefined} step={k==='purchase_amount'?'0.01':undefined} value={facts[k]} onChange={e=>editField(k,e.target.value)} placeholder={k==='product_category'?'例如：电冰箱':undefined}/>}</div>)}
+ <label className="flex items-start gap-2"><input aria-label="我确认填写的是实际购买信息" type="checkbox" checked={ack===formKey} onChange={e=>setAck(e.target.checked?formKey:'')} style={{width:'auto',marginTop:3}}/><span>我确认填写的是实际购买信息，未知项可以留空。</span></label><button type="submit" className="ev-primary" disabled={ack!==formKey||!Object.values(facts).some(x=>String(x).trim())}>{editing?'按修改后的信息重新估算':'提交已确认的信息'}</button></form></section>}</main>
+ <aside className="ev-aside"><section className="ev-card"><h3>我的咨询</h3>{store.sessions.every(s=>!s.messages.length)?<p>完成一次咨询后，可以在这里继续查看记录。</p>:store.sessions.map(s=><div key={s.id} className="flex items-start gap-2"><button className="ev-history" aria-current={s.id===store.activeId?'true':undefined} onClick={()=>{setAck('');setManualEdit('');selectSession(s.id)}}><strong>{s.title}{s.id===store.activeId?'（当前）':''}</strong><span>{s.messages.length} 条消息</span></button><button className="ev-secondary shrink-0 whitespace-nowrap" aria-label={`删除会话 ${s.title}`} onClick={()=>deleteSession(s.id)}>删除</button></div>)}</section>
+ {prior.length>0&&<section className="ev-card"><h3>本次咨询记录</h3>{prior.slice().reverse().map(m=><button key={m.id} className="ev-history" onClick={()=>selectEvidence(m)}><strong>{citizenAnswer(m.data).title}</strong><span>{m.input.question}</span></button>)}</section>}</aside></div></div>
 }
-

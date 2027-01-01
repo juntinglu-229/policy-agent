@@ -1,80 +1,63 @@
 # 问政济南
 
-济南市消费品以旧换新政策咨询项目，包含 React 前端、FastAPI 服务、LangGraph 问答流程和 FAISS/BM25 混合检索。
+面向济南消费品政策咨询的本地应用。React 页面将咨询、来源核查和保存方案放在一个流程中；FastAPI 提供可审计的历史政策答复、2025 年受限算例和原有 Agent 问答接口。**它不判断现行申请资格，也不连接商户、资金或审批系统。**
 
-## 快速体验（Windows）
+## 本地运行（Windows）
 
-### 首次准备
-
-1. 安装 Python 3.11、Node.js 20 或更高版本。
-2. 在项目目录运行 `python -m pip install -r requirements.txt`。
-3. 复制 `.env.example` 为 `.env`，填写 `DEEPSEEK_API_KEY`。不要把 `.env` 分享或提交。
-4. 在 `intelli-policy` 目录运行 `npm ci`。
-5. 返回项目根目录运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1`。
-
-脚本会构建前端（缺少构建文件时）、启动本地服务并打开浏览器。访问地址为 `http://127.0.0.1:8000`。首次启动需要加载向量模型，可能需要等待。
-
-若 8000 端口已被占用，可运行 `powershell -ExecutionPolicy Bypass -File .\start.ps1 -Port 8010`。
-
-### 停止服务
-
-启动脚本会输出进程 PID。运行 `Stop-Process -Id <PID>` 停止服务。
-
-## 开发模式
-
-后端：
+准备 Python 3.11、Node.js 20+。从仓库根目录执行：
 
 ```powershell
-python -m uvicorn app:app --host 127.0.0.1 --port 8000
+python -m pip install -r requirements.txt
+Set-Location .\intelli-policy
+npm.cmd ci
+npm.cmd run build
+Set-Location ..
+.\start.ps1 -Port 8000
 ```
 
-前端热更新：
+浏览器访问 `http://127.0.0.1:8000/`。首次启动会加载本地 BGE 模型并构建或读取 FAISS 索引，可能需要数分钟；启动脚本会报告服务 PID。关闭时运行 `Stop-Process -Id <PID>`。端口被占用时改用 `-Port 8010`。历史政策 `/api/answer` 不需要模型密钥。原有开放式 `/api/query`、`/api/stream_query` 仍依赖单独配置的模型服务；只有明确启用并配置时才使用，不能把它们的结果当政策资格结论。
+
+开发时可直接在仓库根目录运行 `python -m uvicorn app:app --host 127.0.0.1 --port 8000`。前端默认请求同源 API；分开运行 Vite 时使用 `VITE_API_BASE_URL` 指定后端。
+
+## 能做什么
+
+- **历史证据问答**：`/api/answer` 从已核来源选取条款，返回问题意图、引用、结论范围和下一步；来源不够时给未知结论。前端可展开文书/官方链接和审计信息。
+- **受限测算**：仅在 2025 家电归档、实际购买日期、品类、能效和优惠后成交价得到明确确认时，按已审阅规则计算历史算例。实际资格和当前金额始终未知。
+- **年份与截止日期**：2026 年已核官方材料可用于查历史范围、流程和截止条件；**2026 年金额不自动测算，2027 年新购买资格未知**。来源登记表有固定 SHA，篡改或缺失时拒绝沿用结论。
+- **会话与方案**：追问保留同一商品的已确认事实；新商品或年份不明时要求重新确认。方案只存当前浏览器，修改条件后重新核验。来源可在政策库查看。
+- **审计回放**：`/api/evidence/replay` 将答复封套和本地审阅快照重新比对；摘要是内部一致性校验，并非政府签名或实时有效性证明。
+
+2026 年本地登记表只保存简要核对摘要及可点击官方链接，不保存抓取的原始网页。相关公开来源：[实施细则](https://jnbusiness.jinan.gov.cn/col/col25064/art/2026/art_9be60bca1df04988b862675b4f191917.html)、[活动公告](https://jnbusiness.jinan.gov.cn/col8672/art/2026/art_8672_4785683.html)、[截止时间公告](https://jnbusiness.jinan.gov.cn/col/col8672/art/2026/art_05db50a31e954cf4b87a05d3ca6a2084.html)。2025 年两份 PDF 已在仓库中公开，运行时按固定哈希校验。官方原文及实际申请条件仍应以主管部门为准。
+
+## 架构入口
+
+| 路径 | 作用 |
+|---|---|
+| `app.py` | FastAPI、静态页面和 API 路由 |
+| `product_answer_api.py`、`policy_answer_selection.py` | 问题分流、证据选择和结构化答复 |
+| `policy_evidence.py`、`policy_provenance.py`、`policy_audit.py` | 2025 归档检索、受限测算与回放 |
+| `policy_year_version.py`、`rules/policy_web_2026.json` | 2026/2027 年份边界和官方网页摘要登记 |
+| `agent.py`、`agent_graph.py`、`nodes/`、`knowledge_base.py` | 原有 Agent 和 BGE/BM25 检索链 |
+| `intelli-policy/src/App.jsx`、`EvidenceWorkspace.jsx`、`PlansModule.jsx` | 用户界面、证据工作台与方案 |
+
+## 验证与复现
 
 ```powershell
-Set-Location intelli-policy
-npm run dev
-```
-
-开发前端默认请求 `http://localhost:8000`。如需更换后端地址，可在前端环境中设置 `VITE_API_BASE_URL`。
-
-## 检查
-
-```powershell
-python -m pytest tests/ -q
-Set-Location intelli-policy
+python -m pytest tests -q
+Set-Location .\intelli-policy
+$testFiles = Get-ChildItem .\tests -Filter '*.test.mjs' -File | ForEach-Object FullName
+node --test $testFiles
 npm.cmd run lint
 npm.cmd run build
 ```
 
-## 目录
+本次独立发布候选从批准提交 `1c62ed46` 建立 worktree，执行结果：**236 项 Python 通过，48 项 Node 通过，lint/build 退出码 0**；本机 Microsoft Edge 16 项流程通过，含 2025 历史算例、2026/2027 年份边界、来源链接、刷新与移动页面，页面错误和意外外部请求均为 0。首次 Python 测试因规则 JSON 字节与审阅哈希不同失败，恢复已审阅的同内容版本后通过；一项依赖私人 fixture 的内部 Node 测试未纳入公开仓库。完整原始日志、JUnit、截图留在本机独立验收目录，不放入仓库。
 
-- `app.py`：FastAPI 接口与前端静态文件服务
-- `agent.py`、`agent_graph.py`、`nodes/`：智能体和 LangGraph 调用流程
-- `knowledge_base.py`、`kb_lock.py`：知识库和进程内读写同步
-- `plugins/`、`tools.py`：插件和政策计算工具
-- `intelli-policy/`：React 前端
-- `tests/`：自动化测试
-- `eval/`：离线评测数据和脚本
-- `start.ps1`：Windows 本地启动入口
+这些是功能与回归证据，**没有对商业同类产品做盲测或统一数据集的质量排名**。当前可以对照的能力是：来源追溯、历史规则计算、版本边界、多轮事实隔离和错误回放；在线准确率、最新政策覆盖率、真实办理成功率均未验证。
 
-知识库和模型缓存可重新生成，不随项目源码包提供。没有可用索引时，首次启动会尝试按项目配置加载或构建知识库。
+## 已知限制
 
-## Historical policy evidence and audit replay (2027-01-01)
-
-This update integrates an evidence-first workbench for **historical Jinan 2025 policies**, not live eligibility or approval.
-
-- Provenance-checked local archive snapshots and rule version gating. The two reviewed municipal policy documents are already tracked in the repository; their expected SHA-256 digests are verified before use.
-- Structured appliance subsidy estimates require valid purchase dates, categories and efficiency levels, and actual purchase amounts. Conflicting or missing inputs do not become zero and cannot silently produce a definitive answer.
-- The evidence workbench provides the authoritative document name, clause/page, validity information, input-field provenance, the arithmetic for supported historical examples, and a JSON audit envelope.
-- The replay endpoint recomputes an exported envelope against the current reviewed snapshots and rule logic; altered amounts, malformed structure, invalid dates, tampered/missing archives or unavailable evidence fail closed as UNKNOWN. A digest is a consistency check, not an official signature.
-- Historical digital-device evidence is limited to source verification; it does not fabricate or guarantee amounts for unsupported categories.
-
-**Validation:** The formal integrated source passed 211 Python tests, 6 Node tests, 16 live loopback browser interactions, and 2 legacy FastAPI query/SSE route compatibility checks using a synthetic agent. The historical workbench browser used the real evidence API; no external model calls or live retrieval were performed in that acceptance run. The legacy compatibility check is not a benchmark of LLM/RAG accuracy.
-
-To run the local Python suite, use a test environment without real model secrets and with outbound calls disabled. Some mocked client constructors require a synthetic test-only key. Node view-model regression:
-
-```bash
-node --test intelli-policy/tests/policyEstimateView.test.mjs
-```
-
-The original Agent workflow still requires separately configured model/retrieval dependencies for live queries. Current program eligibility, application channels, available funds, deadlines and formal approval must be confirmed with the competent authority. The repository does not provide legal/financial advice or live policy guarantees. Do not commit local `.env`, user data, uploaded files, live databases or logs.
+- 2026 来源是固定时间核对的官方网页摘要，不是实时监测；2027 年新规、资金余额、商户清单和个人资格没有接入。
+- 2026 年单件 6000 元边界在来源措辞上存在需复核点，系统拒绝给个人资格或金额结论。
+- 通用 Agent 路线与确定性政策答复属于不同验证范围，公开仓库未附私有评测集、个人材料、本机凭证或运行日志。
+- 首次本机索引构建依赖本地模型和已有公开文档，耗时与硬件有关。

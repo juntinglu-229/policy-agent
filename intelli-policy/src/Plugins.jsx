@@ -214,13 +214,13 @@ export const PolicyComparator = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [policyA, setPolicyA] = useState({
-    name: '2024年家电补贴政策',
-    content: '补贴标准为购买金额的10%，单台最高1000元。活动时间为2024年1月1日至2024年12月31日。',
+    name: '合成示例 A',
+    content: '合成规则 A：补贴标准为购买金额的10%，单件最高100元。演示日期为2025-01-01。',
     date: '2024-01-01'
   });
   const [policyB, setPolicyB] = useState({
-    name: '2025年家电补贴政策',
-    content: '补贴标准为购买金额的15%，单台最高1500元。活动时间为2025年1月1日至2025年12月31日。需提供旧机回收证明。',
+    name: '合成示例 B',
+    content: '合成规则 B：补贴标准为购买金额的15%，单件最高150元。演示日期为2025-06-01。另需提供合成回收凭证。',
     date: '2025-01-01'
   });
   const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
@@ -249,6 +249,7 @@ export const PolicyComparator = () => {
 
   return (
     <div className="space-y-4">
+      <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">当前为本机文本差异演示；示例内容是合成数据，结果不构成政策事实或资格判断。</p>
       <div className="grid md:grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-slate-200 p-4">
           <h5 className="font-bold text-slate-700 mb-3">政策 A</h5>
