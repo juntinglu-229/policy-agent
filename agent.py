@@ -245,7 +245,17 @@ class PolicyAgent:
             if route == "tool":
                 yield {"type": "tool", "message": "正在调用工具计算..."}
                 state.update(tool_node(state))
-                if route_after_tool(state) == "retrieve":
+                tool_route = route_after_tool(state)
+                if tool_route == "format":
+                    # Controlled clarification/historical-unavailable result is already an answer.
+                    # Keep streaming consistent with the synchronous graph; never generate numbers from missing data.
+                    from nodes.format_node import format_node
+                    state.update(format_node(state))
+                    if state.get("answer"):
+                        yield {"type": "chunk", "content": state["answer"]}
+                    yield {"type": "complete", "result": self._finalize(state, question, start)}
+                    return
+                if tool_route == "retrieve":
                     # 工具失败降级到检索（与图路径 tool→retrieve 边一致，不做改写）
                     yield {"type": "retrieval", "message": "工具未命中，转为检索..."}
                     state.update(retrieve_node(state))

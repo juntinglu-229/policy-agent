@@ -10,6 +10,23 @@ import config
 retrieval = importlib.import_module('nodes.retrieve_node')
 
 
+def test_appliance_service_estimate_returns_cited_historical_rule():
+    request = app.ApplianceEstimateRequest(
+        product_category='电冰箱', purchase_amount=5000,
+        energy_level='1级能效', purchase_date='2025-02-01',
+    )
+    result = asyncio.run(app.appliance_service_estimate(request))
+    assert result['subsidy'] == 1000
+    assert result['actual_rate'] == 0.2
+    assert '济南市2025年家电以旧换新补贴实施细则' in result['policy_source']
+    assert '需官方确认' in result['policy_status']
+    assert '当时官方公告' in result['application_status']
+    assert result['purchase_date'] == '2025-02-01'
+    assert result['source_file'].endswith('.pdf')
+    assert 'None' not in result['application_status']
+    assert result['qualification_deadline'] is None
+
+
 def test_force_rebuild_reuses_instance(monkeypatch):
     kb = Mock()
     monkeypatch.setattr(retrieval, '_kb_instance', kb)

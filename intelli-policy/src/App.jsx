@@ -37,6 +37,8 @@ const PolicyComparator = lazy(() => import('./Plugins').then((module) => ({ defa
 const DataValidator = lazy(() => import('./Plugins').then((module) => ({ default: module.DataValidator })));
 const MonitorDashboard = lazy(() => import('./Monitor').then((module) => ({ default: module.MonitorDashboard })));
 const PoliciesModule = lazy(() => import('./PoliciesModule'));
+const ServiceGuide = lazy(() => import('./ServiceGuide'));
+const EvidenceWorkspace = lazy(() => import('./EvidenceWorkspace'));
 const ModuleLoading = () => <div className="p-6 text-sm text-slate-400" role="status">模块加载中…</div>;
 
 /**
@@ -97,7 +99,7 @@ const LandingPage = ({ onStart }) => {
             <button onClick={() => scrollToSection('team')} className="hover:text-blue-600 transition-colors">核心能力</button>
           </div>
           <button 
-            onClick={onStart}
+            onClick={() => onStart('chat')}
             className="px-5 py-2 bg-slate-900 text-white text-sm font-bold rounded-full hover:bg-blue-600 transition-all hover:shadow-lg"
           >
             进入系统
@@ -112,7 +114,7 @@ const LandingPage = ({ onStart }) => {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
           </span>
-          政务政策智能问答 · 以旧换新专项服务
+          可追溯政策证据 · 本地已审阅历史归档
         </div>
 
         <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-4 animate-fade-in-up delay-100">
@@ -120,7 +122,7 @@ const LandingPage = ({ onStart }) => {
         </h1>
         
         <h2 className="text-2xl md:text-3xl font-medium text-slate-600 mb-6 animate-fade-in-up delay-200">
-          读懂政策，安心换新
+          先核验来源，再谈金额
         </h2>
 
         <div className="flex items-center justify-center gap-6 text-sm text-slate-500 mb-10 animate-fade-in-up delay-300">
@@ -132,16 +134,16 @@ const LandingPage = ({ onStart }) => {
         </div>
 
         <p className="text-lg text-slate-500 max-w-2xl mx-auto mb-12 leading-relaxed animate-fade-in-up delay-400">
-          从申请条件到补贴测算，把您的换新问题说清楚。<br/>
-          查看政策解答和参考来源，具体办理以政府官方文件为准。
+          从输入事实到归档原文、适用日期与可复算公式。<br/>
+          当前政策和实际资格尚未核验；未知规则不出具自动金额。
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 animate-fade-in-up delay-400">
           <button 
-            onClick={onStart}
+            onClick={() => onStart('chat')}
             className="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white transition-all duration-200 bg-blue-600 rounded-full focus:outline-none hover:bg-blue-700 hover:shadow-xl hover:shadow-slate-300 hover:-translate-y-1"
           >
-            立即开启咨询
+            立即体验证据问答
             <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
           <button
@@ -151,6 +153,24 @@ const LandingPage = ({ onStart }) => {
             <Github size={20} className="mr-2 fill-slate-700 group-hover:fill-blue-600 transition-colors" />
             查看项目源码
           </button>
+        </div>
+      </section>
+
+      <section id="services" className="bg-white px-5 py-16 md:px-8 md:py-20">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div><p className="text-sm font-semibold text-emerald-700">从这里开始</p><h2 className="mt-2 text-3xl font-bold text-slate-900">你想先做什么？</h2><p className="mt-2 text-slate-600">选一个任务开始，随时查看政策出处。</p></div>
+            <span className="text-sm text-slate-500">济南消费品以旧换新服务</span>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              { module: 'service', title: '估算家电补贴', detail: '按品类、价格和能效等级测算，并查看政策依据。', action: '开始测算' },
+              { module: 'chat', title: '证据问答工作台', detail: '查看归档原文、可复算公式、缺失与冲突字段、核验记录。', action: '开始证据核验' },
+              { module: 'policies', title: '查找政策文件', detail: '搜索政策文件和相关片段，核对原文出处。', action: '查政策' },
+            ].map((item) => <button key={item.module} onClick={() => onStart(item.module)} className="group rounded-2xl border border-slate-200 bg-slate-50 p-6 text-left transition hover:-translate-y-0.5 hover:border-emerald-700 hover:bg-white hover:shadow-lg focus-visible:outline-emerald-800">
+              <h3 className="text-xl font-bold text-slate-900">{item.title}</h3><p className="mt-3 min-h-12 text-sm leading-6 text-slate-600">{item.detail}</p><span className="mt-5 inline-flex items-center font-semibold text-emerald-800">{item.action}<ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+            </button>)}
+          </div>
         </div>
       </section>
 
@@ -255,8 +275,8 @@ const LandingPage = ({ onStart }) => {
 };
 
 // 2. 主应用界面 (保持原样，仅做微调)
-const MainApp = ({ onBack }) => {
-  const [activeModule, setActiveModule] = useState('chat'); // chat, calculator, policies, plugins
+const MainApp = ({ onBack, initialModule = 'chat' }) => {
+  const [activeModule, setActiveModule] = useState(initialModule); // chat, service, calculator, policies, plugins
   const [showMobileMenu, setShowMobileMenu] = useState(false);
   const [health, setHealth] = useState({ status: 'unknown', agent_ready: false });
   const [userLocation, setUserLocation] = useState(null); // 新增：用户位置状态
@@ -304,7 +324,9 @@ const MainApp = ({ onBack }) => {
 
         <nav className="flex-1 py-6 px-4 space-y-2">
           {[
-            { id: 'chat', icon: MessageSquare, label: '智能政策咨询' },
+            { id: 'chat', icon: ShieldCheck, label: '政策证据问答' },
+            { id: 'legacyChat', icon: MessageSquare, label: '通用问答（未核验）' },
+            { id: 'service', icon: CheckCircle2, label: '家电换新引导' },
             { id: 'calculator', icon: Calculator, label: '最优组合计算' },
             { id: 'policies', icon: FileText, label: '政策公示大厅' },
             { id: 'plugins', icon: Boxes, label: '智能插件工具' },
@@ -410,7 +432,9 @@ const MainApp = ({ onBack }) => {
         {showMobileMenu && (
           <div className="absolute top-16 left-0 w-full bg-white border-b border-slate-200 shadow-xl z-20 md:hidden p-4 space-y-2 animate-fade-in">
              {[
-                { id: 'chat', label: '智能政策咨询' },
+                { id: 'chat', label: '政策证据问答' },
+                { id: 'legacyChat', label: '通用问答（未核验）' },
+                { id: 'service', label: '家电换新引导' },
                 { id: 'calculator', label: '最优组合计算' },
                 { id: 'policies', label: '政策公示大厅' },
                 { id: 'plugins', label: '智能插件工具' },
@@ -432,7 +456,9 @@ const MainApp = ({ onBack }) => {
 
         {/* 内容容器 */}
         <div className="flex-1 overflow-hidden relative">
-          {activeModule === 'chat' && <ChatModule onLocationChange={setUserLocation} />}
+          {activeModule === 'chat' && <Suspense fallback={<ModuleLoading />}><EvidenceWorkspace /></Suspense>}
+          {activeModule === 'legacyChat' && <ChatModule onLocationChange={setUserLocation} />}
+          {activeModule === 'service' && <Suspense fallback={<ModuleLoading />}><ServiceGuide /></Suspense>}
           {activeModule === 'calculator' && <CalculatorModule />}
           {activeModule === 'policies' && <Suspense fallback={<ModuleLoading />}><PoliciesModule /></Suspense>}
           {activeModule === 'plugins' && <PluginsModule />}
@@ -1428,6 +1454,7 @@ const PluginsModule = () => {
 // 主程序入口
 const App = () => {
   const [started, setStarted] = useState(false);
+  const [initialModule, setInitialModule] = useState('chat');
 
   // 全局动画样式
   useEffect(() => {
@@ -1451,9 +1478,9 @@ const App = () => {
   }, []);
 
   if (started) {
-    return <MainApp onBack={() => setStarted(false)} />;
+    return <MainApp initialModule={initialModule} onBack={() => setStarted(false)} />;
   } else {
-    return <LandingPage onStart={() => setStarted(true)} />;
+    return <LandingPage onStart={(module) => { setInitialModule(module); setStarted(true); }} />;
   }
 };
 

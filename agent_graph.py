@@ -84,12 +84,15 @@ def route_after_retrieve(state: AgentState) -> Literal["generate", "fallback"]:
     return "generate"
 
 
-def route_after_tool(state: AgentState) -> Literal["generate", "retrieve"]:
+def route_after_tool(state: AgentState) -> Literal["generate", "retrieve", "format"]:
     """
     工具调用后：
     - 成功 → generate（工具结果 + LLM 解释）
     - 失败 → retrieve（降级到检索，不直接 fallback，尽量给答案）
     """
+    result = state.get("tool_result") or {}
+    if result.get("kind") in {"clarification", "historical_rule_unavailable"} or (result.get("policy_provenance") or {}).get("status") == "reviewed_historical_estimate":
+        return "format"
     if state.get("tool_success"):
         return "generate"
     return "retrieve"
@@ -155,7 +158,7 @@ def build_graph() -> StateGraph:
     g.add_conditional_edges(
         "tool",
         route_after_tool,
-        {"generate": "generate", "retrieve": "retrieve"},
+        {"generate": "generate", "retrieve": "retrieve", "format": "format"},
     )
     g.add_conditional_edges(
         "generate",

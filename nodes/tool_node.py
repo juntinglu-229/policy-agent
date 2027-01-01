@@ -13,6 +13,8 @@ import json
 import time
 import config
 from nodes.state import AgentState
+from nodes.policy_appliance_gate_candidate import historical_appliance, controlled_answer, is_controlled_result
+from policy_provenance import reject_unverified_tool, unavailable
 
 # ── Function Calling Schema ───────────────────────────────────
 TOOLS_SCHEMA = [
@@ -20,7 +22,7 @@ TOOLS_SCHEMA = [
         "type": "function",
         "function": {
             "name": "calculate_subsidy",
-            "description": "精确计算家电或数码产品的补贴金额，结果由代码保证100%准确",
+            "description": "家电按保存的历史规则快照计算，信息不足或冲突须先澄清；非当前政策资格确认",
             "parameters": {
                 "type": "object",
                 "properties": {
@@ -33,10 +35,12 @@ TOOLS_SCHEMA = [
                         "type": "number",
                         "description": "购买金额（元）",
                     },
+                    "product_category": {"type": "string", "description": "明确家电品类"},
+                    "purchase_date": {"type": "string", "description": "明确采购日期，YYYY-MM-DD"},
                     "energy_level": {
                         "type": "string",
-                        "enum": ["1级能效", "2级能效", "无能效"],
-                        "description": "能效等级（仅家电需要，1级补贴20%、2级15%、无能效15%，默认2级）",
+                        "enum": ["1级能效", "2级能效", "1级水效", "无能效"],
+                        "description": "家电能效或水效等级；缺失或冲突时不默认，由门控要求澄清",
                     },
                 },
                 "required": ["product_type", "purchase_amount"],
@@ -85,14 +89,15 @@ def tool_node(state: AgentState) -> dict:
         params, tool_name = _call_function_calling(question, intent)
 
         # ── Step 2: 代码精确计算 ───────────────────────────────
-        result = _execute_tool(tool_name, params)
+        result = _execute_tool(tool_name, params, question)
 
         latency = (time.time() - t0) * 1000
         return {
             "tool_name": tool_name,
             "tool_result": result,
             "tool_success": True,
-            "confidence": 1.0,  # 工具计算结果置信度 100%
+            "confidence": 0.0 if is_controlled_result(result) else 1.0,
+            "answer": controlled_answer(result) if is_controlled_result(result) else "",
             "node_path": path,
             "timings": {**state.get("timings", {}), "tool_ms": latency},
             "error": None,
@@ -106,16 +111,17 @@ def tool_node(state: AgentState) -> dict:
             valid = (
                 result.get("subsidy", 0) is not None or "selected_products" in result
             )
-            if valid and (
+            if result.get("kind") == "historical_rule_result" or is_controlled_result(result) or (valid and (
                 result.get("subsidy", 0) > 0 or "selected_products" in result
-            ):
+            )):
                 result["fallback"] = "regex"
                 latency = (time.time() - t0) * 1000
                 return {
                     "tool_name": tool_name,
                     "tool_result": result,
                     "tool_success": True,
-                    "confidence": 1.0,  # 代码计算，仍 100% 准确
+                    "confidence": 0.0 if is_controlled_result(result) else 1.0,
+                    "answer": controlled_answer(result) if is_controlled_result(result) else "",
                     "node_path": path,
                     "timings": {**state.get("timings", {}), "tool_ms": latency},
                     "error": None,
@@ -123,8 +129,13 @@ def tool_node(state: AgentState) -> dict:
         except Exception as e2:
             print(f"[tool_node] 正则兜底也失败: {e2}")
 
-        # 正则也失败（如问题里没有金额）→ 降级到 RAG
+        # A public monetary calculation must not fall into free-form RAG if both paths fail.
         latency = (time.time() - t0) * 1000
+        if intent in {"CALCULATION", "RECOMMENDATION"}:
+            result=unavailable("tool_execution_unverified")
+            return {"tool_name":None,"tool_result":result,"tool_success":True,
+                    "confidence":0.0,"answer":controlled_answer(result),"node_path":path,
+                    "timings":{**state.get("timings",{}),"tool_ms":latency},"error":None}
         return {
             "tool_name": None,
             "tool_result": None,
@@ -173,31 +184,24 @@ def _call_function_calling(question: str, intent: str):
 # ── 代码执行层（保证数值零幻觉）────────────────────────────────
 
 
-def _execute_tool(tool_name: str, params: dict) -> dict:
-    from tools import SubsidyCalculator, RecommendationEngine
+def _execute_tool(tool_name: str, params: dict, question: str = "") -> dict:
+    from tools import SubsidyCalculator
 
     calc = SubsidyCalculator()
-    engine = RecommendationEngine()
+    
 
     if tool_name == "calculate_subsidy":
         product_type = params.get("product_type", "家电")
-        amount = float(params.get("purchase_amount", 0))
-        energy_level = params.get("energy_level", "2级能效")
-
         if product_type == "家电":
-            result = calc.calculate_appliance_subsidy(amount, energy_level=energy_level)
+            result = historical_appliance(calc, params, question, public=True)
         else:
-            result = calc.calculate_digital_subsidy(product_type, amount)
+            result = reject_unverified_tool("calculate_subsidy")
         result["tool"] = "calculate_subsidy"
         result["params"] = params
         return result
 
     elif tool_name == "recommend_plan":
-        budget = float(params.get("budget", 10000))
-        needs = params.get("needs", [])
-        result = engine.recommend_max_subsidy_plan(
-            budget, needs if needs else None, algorithm="dp"
-        )
+        result = reject_unverified_tool("recommend_plan")
         result["tool"] = "recommend_plan"
         result["params"] = params
         return result
@@ -212,16 +216,15 @@ def _regex_fallback(question: str, intent: str) -> tuple:
     正则从问题里提参，作为 FC 失败时的兜底。
     调用方：在 tool_node 的 except 里单独调用此函数再试一次。
     """
-    from tools import SubsidyCalculator, RecommendationEngine
+    from tools import SubsidyCalculator
 
     calc = SubsidyCalculator()
-    engine = RecommendationEngine()
+    
 
     amounts = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)", question)]
 
     if intent == "RECOMMENDATION":
-        budget = amounts[0] if amounts else 10000
-        result = engine.recommend_max_subsidy_plan(budget, algorithm="dp")
+        result = reject_unverified_tool("recommend_plan")
         return "recommend_plan", result
 
     # CALCULATION 兜底
@@ -232,8 +235,8 @@ def _regex_fallback(question: str, intent: str) -> tuple:
             product = p
             break
     if product == "家电":
-        result = calc.calculate_appliance_subsidy(amount)
+        result = historical_appliance(calc, {}, question, public=True)
     else:
-        result = calc.calculate_digital_subsidy(product, amount)
+        result = reject_unverified_tool("calculate_subsidy")
     result["fallback"] = "regex"
     return "calculate_subsidy", result

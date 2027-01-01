@@ -5,19 +5,19 @@
 from typing import Dict, List, Tuple
 import json
 import os
-from datetime import datetime
+from datetime import date, datetime
 
 
 # 规则文件路径（相对项目根目录）
 _RULES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules", "subsidy_rules.json")
 
 # 兜底规则（规则文件缺失/损坏时使用，保证系统可用）
-# 注意：家电用能效等级分档，与 rules/subsidy_rules.json 保持一致（15%/20%/2000）
+# 兜底规则仅在规则文件不可读时使用，不能替代带来源和有效期的正式规则。
 _FALLBACK_RULES = {
     "家电": {
-        "tiers": {"1级能效": 0.20, "2级能效": 0.15, "无能效": 0.15},
-        "max_per_item": 2000, "min_purchase": 500,
-        "categories": ["电视", "冰箱", "洗衣机", "空调", "热水器"]
+        "tiers": {"1级能效": 0.15, "1级水效": 0.15},
+        "max_per_item": 1500, "min_purchase": 0,
+        "categories": ["电冰箱", "洗衣机", "电视机", "空调", "电脑", "热水器"]
     },
     "数码": {
         "手机": {"rate": 0.15, "max": 500, "min_purchase": 1000},
@@ -31,6 +31,7 @@ _FALLBACK_RULES = {
 }
 
 
+# Internal fixture arithmetic; public requests must use policy_provenance.py.
 class SubsidyCalculator:
     """补贴计算器 - 精确计算补贴金额，规则从 JSON 文件加载"""
 
@@ -48,8 +49,8 @@ class SubsidyCalculator:
             if os.path.exists(_RULES_FILE):
                 with open(_RULES_FILE, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                    rules = data.get("rules", {})
-                    if rules:
+                    rules = data.get("rules", {}) if isinstance(data, dict) else {}
+                    if isinstance(rules, dict) and rules:
                         return rules
         except (json.JSONDecodeError, OSError) as e:
             print(f"⚠️ 补贴规则文件加载失败，使用内置兜底规则: {e}")
@@ -73,14 +74,16 @@ class SubsidyCalculator:
     def calculate_appliance_subsidy(self,
                                    purchase_amount: float,
                                    category: str = None,
-                                   energy_level: str = "2级能效") -> Dict:
+                                   energy_level: str = "1级能效",
+                                   purchase_date: date | str | None = None) -> Dict:
         """
         计算家电补贴（支持能效等级，符合政策原文）
 
         Args:
             purchase_amount: 购买金额
-            category: 产品类别
-            energy_level: 能效等级（"1级能效"/"2级能效"/"无能效"），默认2级
+            category: 产品类别；空值表示用户尚未提供必要品类
+            energy_level: 能效或水效等级
+            purchase_date: 计划购买日期，用于匹配政策版本
 
         Returns:
             {
@@ -90,9 +93,87 @@ class SubsidyCalculator:
                 "actual_rate": 实际补贴率
             }
         """
-        rules = self.rules["家电"]
+        if isinstance(purchase_date, str):
+            try:
+                purchase_date = date.fromisoformat(purchase_date)
+            except ValueError:
+                return {
+                    "subsidy": None, "eligible": None,
+                    "calculation": "购买日期格式无效，无法匹配政策版本。",
+                    "missing_fields": ["purchase_date"],
+                }
+        if purchase_date is None:
+            purchase_date = date.today()
+
+        current = self.rules.get("家电", {})
+        historical = self.rules.get("历史家电规则", {})
+        candidates = [current, self.rules.get("济南自主家电品类", {}), historical]
+        date_rules = [rule for rule in candidates if rule and
+                      rule.get("effective_from") and
+                      date.fromisoformat(rule["effective_from"]) <= purchase_date <=
+                      date.fromisoformat(rule["effective_to"])]
+        rules = date_rules[0] if date_rules else None
+        if rules is None:
+            return {
+                "subsidy": 0, "eligible": False,
+                "calculation": f"{purchase_date.isoformat()} 暂无已配置的济南家电补贴规则，未套用其他年份标准。",
+                "actual_rate": 0, "max_subsidy": 0,
+                "energy_level": energy_level, "purchase_date": purchase_date.isoformat(),
+                "policy_source": None, "policy_status": "无对应日期规则，需补充核实政策依据。",
+            }
+
+        aliases = {
+            "冰箱": "电冰箱", "电视": "电视机", "灶具": "家用燃气灶（含集成灶）",
+            "扫地机器人": "扫地机器人（含洗地机）", "洗地机": "扫地机器人（含洗地机）",
+            "家用灶具": "家用燃气灶（含集成灶）", "集成灶": "家用燃气灶（含集成灶）",
+            "运动相机": "运动相机（含云台相机、全景相机）",
+        }
+        category_key = category.strip() if isinstance(category, str) else None
+        if category_key and not any(category_key in rule.get("categories", []) for rule in date_rules):
+            category_key = aliases.get(category_key, category_key)
+        matched_rules = [rule for rule in date_rules if category_key and category_key in rule.get("categories", [])]
+        if len(matched_rules) > 1:
+            return {
+                "subsidy": None, "eligible": None,
+                "calculation": "保存的规则中同日期同品类存在多个匹配，需核实规则来源，未自动选择。",
+                "missing_fields": ["policy_rule"],
+                "energy_level": energy_level, "purchase_date": purchase_date.isoformat(),
+            }
+        if matched_rules:
+            rules = matched_rules[0]
+        if category_key and not matched_rules:
+            return {
+                "subsidy": 0, "eligible": False,
+                "calculation": f"{category} 不在该日期已核实的补贴品类中，未套用补贴比例。",
+                "actual_rate": 0, "max_subsidy": 0,
+                "energy_level": energy_level, "purchase_date": purchase_date.isoformat(),
+                "policy_source": rules.get("source"), "category_group": rules.get("category_group"),
+                "policy_status": "该品类不符合当前已配置规则；以官方产品目录和商户核验为准。",
+            }
+        if not category_key:
+            return {
+                "subsidy": None, "eligible": None,
+                "calculation": "尚缺产品品类，无法判断适用规则。",
+                "missing_fields": ["product_category"],
+                "energy_level": energy_level, "purchase_date": purchase_date.isoformat(),
+            }
+
         tiers = rules.get("tiers", {})
-        rate = tiers.get(energy_level, tiers.get("2级能效", 0.15))
+        tier_key = energy_level if isinstance(energy_level, str) and energy_level in tiers else None
+        if tier_key is None and "不限" in tiers and energy_level in (
+                "1级能效", "2级能效", "1级水效", "无能效", "不限"):
+            # Use only the explicitly configured unrestricted fixture; never invent a fallback rate.
+            tier_key = "不限"
+        if tier_key is None:
+            return {
+                "subsidy": 0, "eligible": False,
+                "calculation": f"{energy_level} 不符合该日期该品类已配置的能效/水效条件。",
+                "actual_rate": 0, "max_subsidy": rules.get("max_per_item", 0),
+                "energy_level": energy_level, "purchase_date": purchase_date.isoformat(),
+                "policy_source": rules.get("source"), "category_group": rules.get("category_group"),
+                "policy_status": "能效或水效条件不符合已配置规则，需核验产品目录。",
+            }
+        rate = tiers[tier_key]
         max_per_item = rules.get("max_per_item", 2000)
         min_purchase = rules.get("min_purchase", 0)
 
@@ -103,6 +184,9 @@ class SubsidyCalculator:
                 "max_subsidy": 0,
                 "actual_rate": 0,
                 "energy_level": energy_level,
+                "eligible": False,
+                "purchase_date": purchase_date.isoformat(),
+                "policy_source": rules.get("source"),
             }
 
         # 计算补贴金额
@@ -124,6 +208,17 @@ class SubsidyCalculator:
             "max_subsidy": max_per_item,
             "actual_rate": subsidy / purchase_amount if purchase_amount > 0 else 0,
             "energy_level": energy_level,
+            "eligible": True,
+            "purchase_date": purchase_date.isoformat(),
+            "category": category_key,
+            "category_group": rules.get("category_group"),
+            "policy_source": rules.get("source"),
+            "source_file": rules.get("source_file"),
+            "source_url": rules.get("source_url"),
+            "qualification_deadline": rules.get("qualification_deadline"),
+            "invoice_deadline": rules.get("invoice_deadline"),
+            "delivery_deadline": rules.get("delivery_deadline"),
+            "qualification_url": rules.get("qualification_url"),
         }
     
     def calculate_digital_subsidy(self, 
@@ -157,44 +252,48 @@ class SubsidyCalculator:
         }
     
     def calculate_total_subsidy(self, shopping_list: List[Dict]) -> Dict:
-        """
-        计算多个商品的总补贴
-        
-        Args:
-            shopping_list: [
-                {"type": "家电", "category": "冰箱", "amount": 3000},
-                {"type": "数码", "category": "手机", "amount": 5000}
-            ]
-        """
-        total_subsidy = 0
+        """Sum resolved fixture calculations only; an unresolved appliance item makes total unknown."""
+        known_subtotal = 0
         details = []
-        
+        unresolved = False
         for item in shopping_list:
             if item["type"] == "家电":
-                result = self.calculate_appliance_subsidy(
-                    item["amount"], 
-                    item.get("category")
-                )
+                fields = (("product_category", "category"), ("purchase_date", "purchase_date"),
+                          ("energy_level", "energy_level"), ("purchase_amount", "amount"))
+                missing = [name for name, key in fields
+                           if item.get(key) is None or (isinstance(item.get(key), str) and not item.get(key).strip())]
+                if missing:
+                    result = {"subsidy": None, "calculation": "家电项需补充品类、采购日期、能效及金额。",
+                              "missing_fields": missing}
+                else:
+                    result = self.calculate_appliance_subsidy(
+                        item["amount"], category=item["category"],
+                        energy_level=item["energy_level"], purchase_date=item["purchase_date"]
+                    )
+                    if "policy_source" in result and result["policy_source"] is None:
+                        # No archived rule for this date: numeric zero is not a verified aggregate.
+                        result = {**result, "subsidy": None, "missing_fields": ["policy_rule"]}
             elif item["type"] == "数码":
-                result = self.calculate_digital_subsidy(
-                    item["category"],
-                    item["amount"]
-                )
+                result = self.calculate_digital_subsidy(item["category"], item["amount"])
             else:
                 continue
-            
-            total_subsidy += result.get("subsidy", 0)
+            subsidy = result.get("subsidy")
+            if subsidy is None:
+                unresolved = True
+            else:
+                known_subtotal += subsidy
             details.append({
-                "item": item,
-                "subsidy": result.get("subsidy", 0),
-                "calculation": result.get("calculation")
+                "item": item, "subsidy": subsidy, "calculation": result.get("calculation"),
+                "missing_fields": result.get("missing_fields", []),
             })
-        
         return {
-            "total_subsidy": total_subsidy,
+            "total_subsidy": None if unresolved else known_subtotal,
+            "known_subsidy_subtotal": known_subtotal,
+            "complete": not unresolved,
             "items_count": len(shopping_list),
             "details": details,
-            "summary": f"共{len(shopping_list)}件商品，总补贴¥{total_subsidy:.2f}"
+            "summary": "存在未明确的商品项目，暂不能给出总额。"
+                       if unresolved else f"共{len(shopping_list)}件产品，按保存规则计算小计￥{known_subtotal:.2f}",
         }
 
 

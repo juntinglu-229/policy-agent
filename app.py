@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, APIRouter, Request, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import List, Optional
 from agent import PolicyAgent
 import uvicorn
@@ -186,6 +186,13 @@ class BatchQuestionRequest(BaseModel):
     questions: List[str]
 
 
+class ApplianceEstimateRequest(BaseModel):
+    product_category: str
+    purchase_amount: float
+    energy_level: str
+    purchase_date: str
+
+
 class AnswerResponse(BaseModel):
     question: str
     answer: str
@@ -226,6 +233,129 @@ async def health_check():
         "agent_ready": agent is not None,
         "kb_ready": kb_ready,
         "kb_doc_count": kb_doc_count,
+    }
+
+
+
+class EvidenceFacts(BaseModel):
+    product_category: str | None = Field(default=None, max_length=100)
+    purchase_date: str | None = Field(default=None, max_length=40)
+    energy_level: str | None = Field(default=None, max_length=40)
+    purchase_amount: float | None = Field(default=None, allow_inf_nan=False, strict=True)
+
+class EvidenceRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=2048)
+    mode: str = Field(default="estimate", pattern="^(estimate|documents)$")
+    facts: EvidenceFacts | None = None
+
+class EvidenceResponse(BaseModel):
+    schema_version: str = Field(alias="schema")
+    status: str
+    summary: str
+    question: str
+    mode: str
+    assessed_on: str
+    inputs: dict
+    follow_up: list[dict]
+    historical_amount: int | float | None
+    formula: dict | None
+    eligibility: dict
+    validity: dict
+    sources: list[dict]
+    operations: list[dict]
+    limitations: list[str]
+    evidence_id: str
+    audit_schema: str
+    audit_digest: str
+    request: dict
+    field_provenance: dict
+    source_integrity: dict
+
+@api_router.post("/evidence/query", response_model=EvidenceResponse)
+async def policy_evidence_query(request: EvidenceRequest):
+    from policy_evidence import answer_evidence
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="请输入政策问题")
+    facts=request.facts.model_dump(exclude_none=True) if request.facts else {}
+    return await asyncio.to_thread(answer_evidence,request.question,request.mode,facts)
+
+
+class EvidenceReplayRequest(BaseModel):
+    evidence: dict
+
+@api_router.post("/evidence/replay")
+async def policy_evidence_replay(request: EvidenceReplayRequest):
+    from policy_audit import replay_audit
+    from policy_evidence import answer_evidence
+    return await asyncio.to_thread(replay_audit,request.evidence,answer_evidence)
+
+@api_router.post("/service/appliance-estimate")
+async def appliance_service_estimate(request: ApplianceEstimateRequest):
+    """Return a transparent estimate using the configured appliance rules."""
+    if not request.product_category.strip():
+        raise HTTPException(status_code=400, detail="请选择产品品类")
+    if request.energy_level not in {"1级能效", "1级水效", "不限", "2级能效", "无能效"}:
+        raise HTTPException(status_code=400, detail="请选择有效的能效或水效等级")
+    if request.purchase_amount <= 0 or request.purchase_amount > 10000000:
+        raise HTTPException(status_code=400, detail="购买金额必须大于0且不超过1000万元")
+    try:
+        purchase_date = datetime.strptime(request.purchase_date, "%Y-%m-%d").date()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="购买日期格式应为 YYYY-MM-DD") from exc
+
+    from tools import SubsidyCalculator
+
+    from policy_provenance import public_appliance_estimate
+    calculator = SubsidyCalculator()
+    result = public_appliance_estimate(calculator,
+        request.purchase_amount,
+        category=request.product_category,
+        energy_level=request.energy_level,
+        purchase_date=purchase_date,
+    )
+    source = result.get("policy_source", "")
+    source_file = result.get("source_file", "")
+    if result.get("kind") == "historical_rule_result":
+        policy_status = (
+            f"按保存的适用规则估算，属于{result.get('category_group', '相应品类')}。"
+            "实际资格、产品目录及名额需官方确认；本结果不代表当前可申请。"
+        )
+        qualification = result.get("qualification_deadline")
+        invoice = result.get("invoice_deadline")
+        delivery = result.get("delivery_deadline")
+        if qualification and invoice and delivery:
+            application_status = (
+                f"保存的规则期限：资格券使用截止 {qualification}；发票开具截止 {invoice}；"
+                f"交货、安装及签收截止 {delivery}。不代表当前可申请。"
+            )
+        else:
+            application_status = "归档规则未保存完整申请期限，请查阅当时官方公告；不代表当前可申请。"
+    else:
+        policy_status = result.get("policy_status", "当前规则无法确认适用资格。")
+        application_status = "请先核实日期、品类及能效/水效条件；系统未接入资格核验和资金余额。"
+    return {
+        "product_category": request.product_category,
+        "purchase_amount": request.purchase_amount,
+        "energy_level": request.energy_level,
+        "purchase_date": request.purchase_date,
+        "subsidy": result.get("subsidy"),
+        "calculation": result["calculation"],
+        "actual_rate": result.get("actual_rate"),
+        "max_subsidy": result.get("max_subsidy"),
+        "minimum_purchase": result.get("minimum_purchase"),
+        "eligible": result.get("eligible"),
+        "missing_fields": result.get("missing_fields", []),
+        "category_group": result.get("category_group"),
+        "policy_status": policy_status,
+        "policy_source": source,
+        "policy_provenance": result.get("policy_provenance"),
+        "source_file": source_file,
+        "source_url": result.get("source_url"),
+        "qualification_url": result.get("qualification_url"),
+        "qualification_deadline": result.get("qualification_deadline"),
+        "invoice_deadline": result.get("invoice_deadline"),
+        "delivery_deadline": result.get("delivery_deadline"),
+        "application_status": application_status,
     }
 
 
