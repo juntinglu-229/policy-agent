@@ -3,6 +3,7 @@ from pathlib import Path
 from datetime import date
 import json,re,hmac
 from policy_audit import digest_bytes,canonical_json,envelope_digest
+from policy_boundary_supplement import load_supplement,SUPPLEMENT_SHA,historical_pause_request,NATIONAL_TOPIC,NATIONAL_SCOPE
 REGISTRY=Path(__file__).resolve().parent/'rules'/'policy_web_2026.json'
 REGISTRY_SHA='a0abfcce6bc78d3739a4aa6a5eea0156c6f29082264253864b452b9799adfb7a'
 SCHEMA='policy-web-version-audit/v1'
@@ -34,10 +35,12 @@ def requested_year(question,facts):
 
 def route_decision(question,facts):
     years=requested_year(question,facts)
+    if years=={2027} and NATIONAL_TOPIC.search(question) and NATIONAL_SCOPE.search(question):return 'national2027'
     if not DOMAIN.search(question) and not facts:return None
     if OTHER.search(question) and not re.search(r'家电|数码|手机|冰箱|平板|空调|智能眼镜',question):return None
     if question.startswith('适用年份待确认：'):return 'ambiguous'
     if not years:return 'current' if CURRENT.search(question) else 'year_missing'
+    if years=={2025} and historical_pause_request(question,facts):return 'pause2025'
     if years=={2025} and CURRENT.search(question):return 'current'
     if years=={2025} and re.search(r'(?:年度|活动).{0,15}(?:截止|结束)|(?:截止|结束).{0,15}(?:年度|活动)',question):return 'legacy_deadline_unknown'
     if years-{2025,2026,2027}:return 'unsupported_year' if len(years)==1 else 'ambiguous'
@@ -63,15 +66,24 @@ def route_decision(question,facts):
     return 'scope' if re.search(r'范围|品类|哪些|覆盖|家电|数码|手机|冰箱|平板|眼镜',question) else 'unknown'
 
 def source_row(reg,sid):
-    c=reg['clauses'][sid];r=reg['records'][c['record']];text='\n'.join(c['facts']);return {**{k:r[k] for k in ('title','reference','published','source_url','source_sha256','retrieved_at')},'id':sid,'source_id':sid,'issuer':'济南市商务局','page':1,'source_format':'official_html_summary','section':r['web_sections'][c['section']],'clause':r['web_sections'][c['section']],'excerpt':text,'excerpt_sha256':digest_bytes(text.encode()),'validity':'historical_archive_only','matched_terms':[c['section']]}
+    c=reg['clauses'][sid];r=reg['records'][c['record']];text='\n'.join(c['facts'])
+    return {**{k:r[k] for k in ('title','reference','published','source_url','source_sha256','retrieved_at')},**{k:r[k] for k in ('policy_year','issued') if k in r},'id':sid,'source_id':sid,'issuer':r.get('issuer','济南市商务局'),'page':1,'source_format':r.get('source_format','official_html_summary'),'section':r['web_sections'][c['section']],'clause':r['web_sections'][c['section']],'excerpt':text,'excerpt_sha256':digest_bytes(text.encode()),'validity':'national_context_local_unverified' if r.get('policy_year')==2027 else 'historical_archive_only','matched_terms':[c['section']]}
 
 def build_version_answer(question,facts):
     decision=route_decision(question,facts)
     if decision is None:return None
-    reg=load_registry()
+    supplemental=decision in ('pause2025','national2027')
+    requested_decision=decision
+    reg=load_supplement() if supplemental else load_registry()
+    registry_sha=SUPPLEMENT_SHA if supplemental else REGISTRY_SHA
     keys=[];status='archive_only';title='2026年度历史政策';lead='以下属于2026年度济南活动，不是2027年新申请规则。';nextstep='请以官方文件及主管部门核实的个人情况为准。'
     if not reg:
-        decision='registry_invalid';status='unverified_answer';title='2026来源无法核验';lead='本地来源登记缺失或摘要不匹配，暂不提供政策结论。'
+        decision='registry_invalid';status='unverified_answer';title='补充官方来源无法核验' if supplemental else '2026来源无法核验';lead='本地来源登记缺失或摘要不匹配，暂不提供政策结论。'
+        if supplemental:nextstep='请核对相应年度官方原件和个人实际情况；不得用旧规则替代。'
+    elif decision=='pause2025':
+        status='unverified_answer';title='2025活动暂停及旧资格核销';lead='济南市商务局2025年12月1日公告明确，12月3日24时起暂停家电、手机等数码购新补贴。暂停前已取得的资格仅可在原有效期内核销；本次不确认有效券、后续恢复或个人金额。';keys=['P25-PAUSE'];nextstep='核对原领券时间、实际资格有效期和核销记录，及是否有适用的后续官方调整；向原商家或主管部门确认。不要套用年底或2027规则。'
+    elif decision=='national2027':
+        status='unverified_answer';title='2027国家通知已核对，济南地方待核实';lead='国家发展改革委、财政部发布了2027年以旧换新通知和附件，国家支持重点与往年不同。该文件不是济南办理细则；未核到济南相应现行实施来源，不判断个人资格、办理渠道或金额。';keys=['N27-NOTICE','N27-ATTACHMENT'];nextstep='可展开国家通知和附件核对支持范围；若要在济南实际办理，请等候或核实当地主管部门正式实施细则、开始时间、商品范围和资格。'
     elif decision=='current':
         status='unverified_answer';title='2027新申请仍待核实';lead='不能把2026年历史活动视为2027年的新补贴资格或资金余额。';keys=['V26-DEADLINE'];nextstep='请确认实际购买日期；新购买或新领券还需核对最新官方文件。'
     elif decision=='year_missing':
@@ -126,12 +138,17 @@ def build_version_answer(question,facts):
             lead+=' 2025归档列明泉城购实名认证领资格；2026活动公告还列明爱山东及公告电商渠道。两年所引领取条款均说明资格2个自然日内使用、每类3次机会。';rows=old+rows
         else:status='unverified_answer';lead='旧年同对象申领来源缺失，不能比较两个年度的流程。';rows=[]
     checks=['实际个人资格','实际资金余额','具体商品目录及交易状态','现行政策']
+    if requested_decision=='pause2025':checks=['是否于2025年12月3日24时前实际领取资格','原资格有效期及核销记录','后续官方调整及实际订单状态','实际个人资格及资金']
+    elif requested_decision=='national2027':checks=['济南地方实施细则与开始时间','具体商品品类及办理入口','个人资格与资金余额','国家通知及后续官方解释']
     eligibility={'state':'unknown','label':'尚未确认个人资格','required_checks':checks}
-    validity={'state':'versioned_historical_only','current_policy_verified':False,'snapshot_status':'verified_local_source_notes' if reg else 'registry_unavailable','snapshot_sha256':REGISTRY_SHA if reg else None,'reviewed_archive_from':'2026-01-01','snapshot_period_end':'2026-12-31','schema_version':SCHEMA,'note':'2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。'}
+    validity={'state':'versioned_historical_only','current_policy_verified':False,'snapshot_status':'verified_local_source_notes' if reg else 'registry_unavailable','snapshot_sha256':registry_sha if reg else None,'reviewed_archive_from':'2026-01-01','snapshot_period_end':'2026-12-31','schema_version':SCHEMA,'note':'2026历史来源，不是2027新申请；网页在记录时实际HTTP200，非实时同步。'}
+    if supplemental:
+        validity.update(state='supplemental_official_context',reviewed_archive_from='2025-12-01' if requested_decision=='pause2025' else '2026-12-29',snapshot_period_end='不核定',note='官方暂停公告不等于年度最终结束证明；旧资格仅看原有效期。' if requested_decision=='pause2025' else '国家2027政策文件已核对；济南地方实施及个人资格仍未核实。')
     limitations=['未验证个人资格、资金余额或2027新政策','未验收2026计算器；不返回个人金额','网页段落为简洁核对摘要，不是逐字全文；原始HTML hash为抓取时测量，局部登记另有摘要。']
+    if supplemental:limitations=['补充官方文件为抓取时核对摘要；不是实时同步','国家文件不等于地方实施及个人资格；未核实地方2027、原券、资金或后续调整','不进行任何补充来源个人金额计算']
     ops=[{'operation':'核对年份','status':'complete','detail':decision},{'operation':'检查本地版本来源','status':'complete' if reg else 'blocked','detail':validity['snapshot_status']},{'operation':'个人资格与金额','status':'not_evaluated','detail':'不做资格或金额判断'}]
     view={'kind':'documents' if status=='archive_only' else 'unknown','title':title,'body':lead,'next':nextstep}
-    sel={'kind':'versioned_policy','version':'2026','decision':decision,'complete':status=='archive_only','groups':[],'dimension':None,'selected_ids':[s['id'] for s in rows],'missing_ids':[],'retrieval_query':question}
+    sel={'kind':'versioned_policy','version':'2025-pause' if requested_decision=='pause2025' else '2027-national' if requested_decision=='national2027' else '2026','decision':decision,'complete':status=='archive_only','groups':[],'dimension':None,'selected_ids':[s['id'] for s in rows],'missing_ids':[],'retrieval_query':question}
     inputs={k:{'value':None,'state':'not_evaluated'} for k in ('product_category','purchase_date','energy_level','purchase_amount')}
     needs_date=decision in ('year_missing','current') and not requested_year(question,facts)
     required=['purchase_date'] if needs_date else []
@@ -143,8 +160,8 @@ def build_version_answer(question,facts):
 def replay_version_audit(audit):
     try:
         if audit.get('audit_schema')!=SCHEMA or len(canonical_json(audit))>160000 or not hmac.compare_digest(audit.get('audit_digest',''),envelope_digest(audit)):raise ValueError('invalid digest')
-        if not load_registry():raise ValueError('source missing')
         req=audit['request'];fresh=build_version_answer(req['question'],req['facts'])['evidence']
+        if fresh.get('validity',{}).get('snapshot_status')!='verified_local_source_notes':raise ValueError('source missing')
         if not hmac.compare_digest(fresh['audit_digest'],audit['audit_digest']) or canonical_json(fresh)!=canonical_json(audit):raise ValueError('not equal')
-        return {'status':'REPRODUCED','explanation':'已用当前本地已核验2026版本登记重新生成相同历史答复。','evidence_id':fresh['evidence_id'],'audit_digest':fresh['audit_digest'],'eligibility':'unknown','historical_amount':None}
+        return {'status':'REPRODUCED','explanation':'已用当前本地已核验对应官方版本登记重新生成相同答复。' if fresh.get('selection',{}).get('version')!='2026' else '已用当前本地已核验2026版本登记重新生成相同历史答复。','evidence_id':fresh['evidence_id'],'audit_digest':fresh['audit_digest'],'eligibility':'unknown','historical_amount':None}
     except (ValueError,TypeError,KeyError,AttributeError):return {'status':'UNKNOWN','explanation':'版本、来源或证据不一致，未能重放。','historical_amount':None,'eligibility':'unknown'}

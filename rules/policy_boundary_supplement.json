@@ -1,0 +1,83 @@
+{
+  "schema": "policy-official-boundary-supplement/v1",
+  "scope": "Official source summaries, pinned local evidence. No new local 2027 implementation or personal eligibility. No automatic online refresh.",
+  "records": {
+    "J25-PAUSE": {
+      "title": "关于暂停济南市2025年家电以旧换新及手机、平板、智能手表（手环）购新补贴活动的公告",
+      "reference": "济南市商务局2025-12-01暂停公告",
+      "published": "2025-12-01",
+      "issued": "2025-12-01",
+      "issuer": "济南市商务局",
+      "policy_year": 2025,
+      "source_format": "official_html_summary",
+      "source_url": "https://jnbusiness.jinan.gov.cn/col8672/art/2025/art_8672_4785334.html",
+      "source_sha256": "477efc0aa24d40912d309c0cfeb0ff47dfa025995afa348f406a31738ed35140",
+      "retrieved_at": "2027-01-02T07:13:17.368177+00:00",
+      "http_status": 200,
+      "source_bytes": 14149,
+      "web_sections": {
+        "main": "公告首两段"
+      }
+    },
+    "N27-NOTICE": {
+      "title": "国家发展改革委 财政部关于2027年实施大规模设备更新和消费品以旧换新政策的通知",
+      "reference": "发改环资〔2026〕1897号",
+      "published": "2026-12-29",
+      "issued": "2026-12-28",
+      "issuer": "国家发展改革委、财政部",
+      "policy_year": 2027,
+      "source_format": "official_html_summary",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/t20261229_1410918.html",
+      "source_sha256": "a6329700dee131674a7f7d12245062980c87b7477c21e791841918010b69509e",
+      "retrieved_at": "2027-01-02T07:13:25.453352+00:00",
+      "http_status": 200,
+      "source_bytes": 19174,
+      "web_sections": {
+        "main": "第二部分及第五部分（十二）"
+      }
+    },
+    "N27-ATTACHMENT": {
+      "title": "2027年消费品以旧换新支持内容和补助标准（附件）",
+      "reference": "发改环资〔2026〕1897号附件",
+      "published": "2026-12-29",
+      "issued": "2026-12-28",
+      "issuer": "国家发展改革委、财政部",
+      "policy_year": 2027,
+      "source_format": "official_pdf_summary",
+      "source_url": "https://www.ndrc.gov.cn/xxgk/zcfb/tz/202612/P020261229649544948749.pdf",
+      "source_sha256": "16b54e925d805ff03aa38487cdbe72ebc866ff2dc1381405bd11ed9b9eee4a11",
+      "retrieved_at": "2027-01-02T07:13:27.461387+00:00",
+      "http_status": 200,
+      "source_bytes": 156395,
+      "web_sections": {
+        "main": "附件第1页支持类别表"
+      }
+    }
+  },
+  "clauses": {
+    "P25-PAUSE": {
+      "record": "J25-PAUSE",
+      "section": "main",
+      "facts": [
+        "公告明确：济南2025年度家电以旧换新和手机、平板、智能手表（手环）购新活动自2025年12月3日24时暂停。",
+        "暂停前已领的资格仅能在原有效期内到参与商家核销；不能自动确认旧券有效、后续活动恢复或个人资格。"
+      ]
+    },
+    "N27-NOTICE": {
+      "record": "N27-NOTICE",
+      "section": "main",
+      "facts": [
+        "国家层面2027通知将消费品支持重点列为乘用车新能源替代、家庭安全节能适老更新及家庭清洁机器人、北方地区特定燃气壁挂炉换新。",
+        "相关部门按职责制定领域细则、各地组织落实；国家通知不是济南地方实施细则或个人申请资格。"
+      ]
+    },
+    "N27-ATTACHMENT": {
+      "record": "N27-ATTACHMENT",
+      "section": "main",
+      "facts": [
+        "附件列家庭燃气安全节能、卫生间节水适老改造和扫地或擦窗机器人等具体支持项目，未把常规电冰箱或手机列入该附件类别。",
+        "这只是附件中所列国家支持结构；不能据此推断济南另有或没有地方措施，也不能沿用2025/2026的商品比例或认定当前金额。"
+      ]
+    }
+  }
+}

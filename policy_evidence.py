@@ -26,6 +26,8 @@ QUESTIONS={"product_category":"确认是一件什么家电？请勿混填多件�
 REASONS={
  "current_or_future_date_unverified":"当前或未来规则未有审阅证据，不能测算。",
  "no_reviewed_archive_for_date":"该日期不在本地已审阅历史归档范围内。",
+ "historical_suspension_unresolved":"2025年度活动从12月3日24时暂停；此前领到的资格仅在有效期核销。未核验原资格或后续恢复公告，不自动计算金额。",
+ "historical_suspension_source_unavailable":"晚期购买日期缺少已核验的补充边界来源，不能沿用历史规则自动测算。",
  "unverified_category_or_tier":"该品类或等级不能从已审阅条款计算。",
  "unverified_minimum_purchase":"归档条款未能独立确认最低成交价，不能据此给出金额。",
  "no_reviewed_matching_rule":"品类与已审阅配置未匹配。",
@@ -149,7 +151,12 @@ def _base_answer_evidence(question, mode="estimate", facts=None, *, as_of=None):
     digital=any(word in question for word in ("手机","平板","手表","手环","数码"))
     automobile=any(word in question for word in ("汽车","新能源车"))
     other_product=digital or automobile
-    if mode=="documents" and digital and not automobile:
+    from policy_boundary_supplement import pause_route,pause_metadata
+    from policy_year_version import requested_year
+    pause_request=requested_year(question,facts)=={2025} and pause_route(question,facts) and not automobile
+    if pause_request:
+        archived_status,sources="no_relevant_clause",[]
+    elif mode=="documents" and digital and not automobile:
         archived_status,sources=retrieve_digital_archive(question)
         if is_appliance:
             a,additional=retrieve_archive(question)
@@ -158,13 +165,18 @@ def _base_answer_evidence(question, mode="estimate", facts=None, *, as_of=None):
             if sources:archived_status="archive_verified"
     else:
         archived_status,sources=retrieve_archive(question,calculation=(mode=="estimate" and is_appliance)) if is_appliance and not other_product else ("no_relevant_clause",[])
-    if mode=="documents":
+    if mode=="documents" and not pause_request:
         from policy_citizen_clauses import retrieve_extended
         if is_appliance and not automobile:sources+=retrieve_extended(question,'appliance')
         if digital and not automobile:sources+=retrieve_extended(question,'digital')
         if sources:archived_status='archive_verified'
-    status="unverified_rule";reason="";formula=None;amount=None;context={};missing=[];conflicts=[];provenance_state=snap.code
-    if mode=="documents":
+    status="unverified_rule";reason="";formula=None;amount=None;context={};missing=[];conflicts=[];provenance_state=snap.code;boundary_source=None
+    if pause_request:
+        boundary_source=pause_metadata()
+        provenance_state="historical_suspension_unresolved" if boundary_source else "historical_suspension_source_unavailable"
+        status="unverified_rule" if boundary_source else "source_unavailable"
+        reason=REASONS[provenance_state]
+    elif mode=="documents":
         if sources:
             status="archive_only";reason="检索到已审阅的历史归档条款，仅说明当时文件记载；当前政策尚未核实。"
         else:
@@ -194,6 +206,7 @@ def _base_answer_evidence(question, mode="estimate", facts=None, *, as_of=None):
             status="outside_verified_period" if code in {"current_or_future_date_unverified","no_reviewed_archive_for_date"} else "unverified_rule"
             reason=REASONS.get(code,"历史规则或对应原文不足，未自动计算金额。")
             provenance_state=code
+            boundary_source=result.get("policy_provenance",{}).get("boundary_source")
     # Unknown is never zero; qualifying state is purposefully separate from historical arithmetic.
     inputs={name:{"label":LABELS[name],"value":context.get({"product_category":"category"}.get(name,name),facts.get(name)),
                    "state":"conflict" if name in conflicts else "missing" if name in missing else "resolved" if context.get({"product_category":"category"}.get(name,name)) is not None else "not_evaluated"} for name in LABELS}
@@ -214,6 +227,9 @@ def _base_answer_evidence(question, mode="estimate", facts=None, *, as_of=None):
                         "note":"历史文书检索仅核验归档文本与发布日期，不核定适用结束日。" if mode=="documents" else "日期来自已审阅归档发布日期及本地配置范围，不能替代现行有效性判断。"},
             "sources":sources,"operations":trace,
             "limitations":["仅使用本地审阅家电/数码归档；数码仅检索原文，不自动测算；不实时查政策、不调用外部模型","原文未独立核实的最小成交价/无标档位不自动计算","历史金额不代表实际可领金额；未核验当前政策"] }
+    if boundary_source:
+        output["validity"]["boundary_source"]=boundary_source
+        output["operations"].append(_operation("补充官方暂停公告核对","complete","固定摘要及原始公开来源SHA已核；不属于原PDF片段匹配。"))
     output["evidence_id"]=hashlib.sha256(json.dumps(output,sort_keys=True,ensure_ascii=False,allow_nan=False).encode()).hexdigest()[:24]
     return output
 

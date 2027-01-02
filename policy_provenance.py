@@ -141,6 +141,20 @@ def public_appliance_estimate(calc, purchase_amount, category=None, energy_level
         return unavailable("current_or_future_date_unverified",snap.digest)
     if not ARCHIVE_PUBLISHED <= when <= ARCHIVE_LIMIT:
         return unavailable("no_reviewed_archive_for_date",snap.digest)
+    # The archive's Dec31 local review ceiling is not proof that the activity
+    # remained open. A verified later municipal suspension narrows calculation.
+    from policy_boundary_supplement import pause_day,pause_metadata,PAUSE_EXPLANATION,MISSING_EXPLANATION
+    if pause_day(when):
+        source=pause_metadata()
+        reason='historical_suspension_unresolved' if source else 'historical_suspension_source_unavailable'
+        result=unavailable(reason,snap.digest)
+        result['policy_status']=PAUSE_EXPLANATION if source else MISSING_EXPLANATION
+        result['calculation']=result['policy_status']
+        if source:
+            result['policy_source']=source['reference']
+            result['source_url']=source['source_url']
+            result['policy_provenance']['boundary_source']=source
+        return result
     if not isinstance(category,str) or not category.strip() or energy_level not in ("1级能效","2级能效"):
         return unavailable("unverified_category_or_tier",snap.digest)
     if not _number(purchase_amount,0) or purchase_amount == 0:

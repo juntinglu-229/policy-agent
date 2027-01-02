@@ -45,14 +45,27 @@ def _valid_date(y, m, d):
 
 def _find_dates(text):
     results = []
-    for rx in (_ISO_RE, _CN_RE):
+    for rx in (_ISO_RE, _CN_RE, _SLASH_RE):
         for m in rx.finditer(text):
             y, mo, d = m.group(1), m.group(2), m.group(3)
             dt = _valid_date(y, mo, d)
+            end=m.end()
+            # Only the newly verified 2025-12-03 24:00 suspension boundary:
+            # a day-only parser must not interpret explicit midnight as Dec 3.
+            # Nonzero/invalid 24-hour minutes/seconds or a time range are
+            # uncertain; preserve the existing confirmation gate.
+            if dt==date(2025,12,3):
+                midnight=re.match(r"(?:T|\s)*24(?::\d{0,2}(?::\d{0,2})?|：\d{0,2}(?:：\d{0,2})?|[时点](?:\s*\d{1,2}分)?(?:\s*\d{1,2}秒)?)",text[end:])
+                if midnight:
+                    clock=re.sub(r"\s+","",midnight.group()).lstrip("T").replace("：",":")
+                    end+=midnight.end()
+                    exact=bool(re.fullmatch(r"24(?::0{1,2}(?::0{1,2})?|[时点](?:0{1,2}分)?(?:0{1,2}秒)?)",clock))
+                    is_range=bool(re.match(r"\s*(?:前|以前|之前|后|以后|之后|起|截至|[.\d])",text[end:]))
+                    dt=date(2025,12,4) if exact and not is_range else None
             results.append({
                 "start": m.start(),
-                "end": m.end(),
-                "raw": m.group(0),
+                "end": end,
+                "raw": text[m.start():end],
                 "date": dt,
                 "valid": dt is not None,
             })

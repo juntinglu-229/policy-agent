@@ -13,12 +13,13 @@ function steps(source){const text=clauseBody(source);const parts=[
  ];return parts.every(Boolean)?parts:sentences(source);}
 const guidanceLines=(s,procedure=false)=>verifiedActions(s)??(s?.source_sha256?["这段原文尚未整理为已核对的办理指引，请查看下方政策依据并向官方确认。"]:procedure?steps(s):sentences(s));
 const sourceLabel=s=>String(s?.id||'').startsWith('D')?'数码历史规定':'家电历史规定';
+const officialSummary=s=>['official_html_summary','official_pdf_summary'].includes(s?.source_format);
 const baseScope='仅依据已审阅的济南市 2025 年历史文件；当前政策、实际申领资格及名额尚未核实。';
 export function citizenAnswer(data){
  const required=Array.isArray(data.required_facts)?data.required_facts:[];const rows=Array.isArray(data.sources)?data.sources:[];const kind=data.presentation?.kind;
  if(data.selection?.kind==='versioned_policy'){
-  const v=data.presentation;const blocks=rows.map(s=>({id:s.id,label:s.source_format==='official_html_summary'?`${s.reference} · ${s.section}`:s.clause,lines:s.source_format==='official_html_summary'?s.excerpt.split('\n').filter(Boolean):guidanceLines(s),ordered:false}));
-  const hasOld=rows.some(s=>/^[AD]/.test(s.id||'')),hasNew=rows.some(s=>s.id?.startsWith('V26-'));const scope=!rows.length?'本次没有可用于该问题的已核验来源；当前资格尚未核实。':hasOld&&hasNew?'两组来源分别属于2025与2026历史版本；不代表现行资格。':hasNew?'所引来源为2026年度历史活动；2027年新购买或当期资格尚未核实。':'所引来源为2025历史归档；当前资格尚未核实。';return {kind:required.length?'missing':v.kind==='unknown'?'unknown':'documents',title:v.title,lead:v.body,blocks,next:v.next,scope};
+  const v=data.presentation;const blocks=rows.map(s=>({id:s.id,label:officialSummary(s)?`${s.reference} · ${s.section}`:s.clause,lines:officialSummary(s)?s.excerpt.split('\n').filter(Boolean):guidanceLines(s),ordered:false}));
+  const hasNational=rows.some(s=>s.id?.startsWith('N27-')),hasPause=rows.some(s=>s.id==='P25-PAUSE'),hasOld=rows.some(s=>/^[AD]/.test(s.id||'')),hasNew=rows.some(s=>s.id?.startsWith('V26-'));const scope=hasNational?'国家2027层面已核；济南地方实施、办理渠道与实际个人资格仍未核实。':hasPause?'仅核实2025历史暂停公告；旧资格有效性、后续恢复及实际个人资格待官方核实。':!rows.length?'本次没有可用于该问题的已核验来源；当前资格尚未核实。':hasOld&&hasNew?'两组来源分别属于2025与2026历史版本；不代表现行资格。':hasNew?'所引来源为2026年度历史活动；2027年新购买或当期资格尚未核实。':'所引来源为2025历史归档；当前资格尚未核实。';return {kind:required.length?'missing':v.kind==='unknown'?'unknown':'documents',title:v.title,lead:v.body,blocks,next:v.next,scope};
  }
  const q=String(data.question||'');const asksCurrent=/(?:当前|现在|目前|最新|今年|202[67]年)/.test(q)&&(!/(?:历史|2025年)/.test(q)||/(?:现在|当前|目前).{0,8}(?:能|可|是否|还)/.test(q));
  if(asksCurrent)return {kind:'unknown',title:'当前政策暂未核实',lead:'你问的是现在能否办理。本地只有2025年历史文件，不能据此判断当前规定或资格。',blocks:[],next:'请向官方确认当期有效文件、办理入口和个人资格；也可以查看已找到的历史依据。',scope:baseScope};
