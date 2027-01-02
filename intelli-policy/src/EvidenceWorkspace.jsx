@@ -3,6 +3,7 @@ import './EvidenceWorkspace.css';
 import {citizenAnswer} from './citizenAnswer.mjs';
 import {versionAuditView} from './versionAuditView.mjs';
 import {citizenActionChecklist} from './citizenActionChecklist.mjs';
+import {buildChecklistExport} from './citizenChecklistExport.mjs';
 import {confirmableCandidates,hasCompleteCandidates} from './candidateConfirmation.mjs';
 import {assistanceStatus,assistedRecovery,budgetLabel} from './assistStatus.mjs';
 import {browserAssistStorage,readAssistMark,writeAssistMark,clearUnusedMark} from './assistConfirmationState.mjs';
@@ -21,6 +22,10 @@ const EMPTY={product_category:'',purchase_date:'',energy_level:'',purchase_amoun
 const FIELDS=[['product_category','产品品类'],['purchase_date','实际购买日期'],['energy_level','能效等级'],['purchase_amount','优惠后成交价（元）']];
 function reviewed(value){return value?.status==='historical_estimate'&&typeof value.historical_amount==='number'&&Number.isFinite(value.historical_amount)&&value.eligibility?.state==='unknown'&&value.formula;}
 function money(n){return typeof n==='number'&&Number.isFinite(n)?'¥'+n.toLocaleString('zh-CN',{maximumFractionDigits:2}):'未核验';}
+function downloadChecklist(data){
+ const blob=new Blob(['\uFEFF',buildChecklistExport(data)],{type:'text/plain;charset=utf-8'});
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='policy-checklist.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
+}
 function downloadEvidence(data){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='policy-evidence-'+data.evidence_id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),0);
@@ -68,7 +73,7 @@ function Result({data,onOpenSource,onSave,onSupplement,onContinue,onEdit,saved})
  <div className="ev-kicker">{ok?'历史估算':view.kind==='missing'?'待补充信息':view.kind==='unknown'?'暂未确认':'咨询结果'}</div>
  <h2 className="!text-2xl">{view.title}</h2><OnlineGuide data={data}/><p>{view.lead}</p>
  <div className="ev-unknown"><strong>适用范围：</strong>{view.scope}</div>{data.sources.length===0&&<p className="ev-no-source">本轮没有可核验来源，不给出金额或资格结论。请补充具体年份和办理事项，或向主管部门核实原始文件。</p>}<div className="ev-next-step"><strong className="text-sm text-slate-800">接下来可以做什么</strong><p>{view.next}</p></div>
- <section className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200" aria-label="办理动作清单"><h3 className="font-semibold text-slate-800 text-sm">办理动作清单</h3><div className="grid gap-3 mt-2 text-sm leading-6 text-slate-700"><div><strong>{data.selection?.kind==='versioned_policy'?'已核对的办理要点（按所引年度或层级）':'已核实的历史动作'}</strong>{checklist.verified.length?<ul className="list-disc pl-5">{checklist.verified.map((x,i)=><li key={`${x.source_id}-${i}`}>{x.text} <span className="text-slate-500">（依据 {x.source_id}）</span></li>)}</ul>:<p>本轮没有可从已核条款确认的办理动作。</p>}</div><div><strong>待补材料或信息</strong>{checklist.missing.length?<p>{checklist.missing.join('、')}</p>:<p>本轮没有必须补填的测算字段；完整办理材料清单仍需官方确认。</p>}</div><div><strong>需官方确认</strong><ul className="list-disc pl-5">{checklist.official.map((x,i)=><li key={i}>{x}</li>)}</ul></div></div></section>
+ <section className="mt-3 p-3 bg-white/75 rounded-lg border border-slate-200" aria-label="办理动作清单"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold text-slate-800 text-sm">办理动作清单</h3><button type="button" className="ev-secondary !mt-0" onClick={()=>downloadChecklist(data)}>下载办理核对清单（TXT）</button></div><div className="grid gap-3 mt-2 text-sm leading-6 text-slate-700"><div><strong>{data.selection?.kind==='versioned_policy'?'已核对的办理要点（按所引年度或层级）':'已核实的历史动作'}</strong>{checklist.verified.length?<ul className="list-disc pl-5">{checklist.verified.map((x,i)=><li key={`${x.source_id}-${i}`}>{x.text} <span className="text-slate-500">（依据 {x.source_id}）</span></li>)}</ul>:<p>本轮没有可从已核条款确认的办理动作。</p>}</div><div><strong>待补材料或信息</strong>{checklist.missing.length?<p>{checklist.missing.join('、')}</p>:<p>本轮没有必须补填的测算字段；完整办理材料清单仍需官方确认。</p>}</div><div><strong>需官方确认</strong><ul className="list-disc pl-5">{checklist.official.map((x,i)=><li key={i}>{x}</li>)}</ul></div></div></section>
  <VersionAuditSummary data={data}/>
  {data.selection?.kind!=='versioned_policy'&&view.blocks.map(block=><div key={block.id} className="mt-4"><h3 className="font-semibold text-slate-800 text-sm mb-2">{block.label}</h3>{block.ordered?<ol className="list-decimal pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ol>:<ul className="list-disc pl-6 space-y-2 text-sm leading-7 text-slate-700">{block.lines.map((line,i)=><li key={i}>{line}</li>)}</ul>}</div>)}
  <div className="flex flex-wrap gap-2 mt-4">{view.kind==='missing'&&onSupplement&&<button className="ev-primary" onClick={onSupplement}>补充购买信息</button>}{ok&&<><button className="ev-primary" disabled={saved} onClick={onSave}>{saved?'已保存到我的方案':'保存估算'}</button>{onEdit&&<button className="ev-secondary !mt-0" onClick={onEdit}>修改购买信息</button>}</>}<button className="ev-secondary !mt-0" onClick={onContinue}>继续咨询</button></div></section>
