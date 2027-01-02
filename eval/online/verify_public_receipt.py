@@ -3,7 +3,15 @@ from pathlib import Path
 import hashlib,json
 ROOT=Path(__file__).resolve().parent
 
+def require_unoptimized():
+    if not __debug__:
+        raise RuntimeError("Public receipt verifier requires non-optimized Python; verification refused")
+
+# Assertions below are mandatory integrity checks, not optional debugging advice.
+require_unoptimized()
+
 def verify():
+    require_unoptimized()
     data=json.loads((ROOT/'public-receipt-20270102.json').read_text(encoding='utf8'))
     factual=(ROOT/'three-day-gold.jsonl').read_bytes(); semantic=(ROOT/'user-goal-gold-v2.jsonl').read_bytes()
     assert hashlib.sha256(factual).hexdigest()==data['factual_gold_sha256']
