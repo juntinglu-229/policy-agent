@@ -7,7 +7,7 @@ from fastapi import FastAPI, HTTPException, APIRouter, Request, Header
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import List, Optional
 import uvicorn
 import time
@@ -301,6 +301,18 @@ async def policy_evidence_query(request: EvidenceRequest):
 
 
 from product_answer_api import ProductAnswerRequest, ProductAnswerResponse, build_product_answer
+
+class PolicyLibraryQuery(BaseModel):
+    model_config=ConfigDict(extra="forbid")
+    question: str=Field(min_length=1,max_length=2048,strict=True)
+
+@api_router.post("/policy-library/query")
+async def local_policy_library(request: PolicyLibraryQuery):
+    """Read-only deterministic source catalogue. Never invoke online consultation guidance."""
+    if not request.question.strip():
+        raise HTTPException(status_code=400,detail="Please enter a policy source query")
+    local=await asyncio.to_thread(build_product_answer,ProductAnswerRequest(question=request.question,mode="documents"))
+    return {"sources":local["sources"],"local_only":True}
 
 class AssistedTicket(BaseModel):
     ticket: str = Field(min_length=32, max_length=32)
