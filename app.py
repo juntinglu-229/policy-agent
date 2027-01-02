@@ -239,7 +239,15 @@ async def health_check():
         except:
             kb_ready = False
 
+    assistance={"state":"disabled","transport":"none","external_connection_verified":False,
+                "confirmation_required":True,"budget_limit_micro_yuan":0,"ledger_state":"not_applicable"}
+    if AGENT_MODE=="online_assisted":
+        from policy_online_assisted import local_status
+        assistance=await asyncio.to_thread(local_status)
+    elif AGENT_MODE=="online_evaluation":
+        assistance={**assistance,"state":"frozen_evaluation"}
     return {
+        "assistance": assistance,
         "status": "healthy" if agent is not None or AGENT_MODE in ("evidence","online_evaluation","online_assisted") else "initializing",
         "mode": AGENT_MODE if AGENT_MODE in ("online_evaluation","online_assisted") else "offline_evidence" if AGENT_MODE == "evidence" else "agent",
         "agent_ready": agent is not None,

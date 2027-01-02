@@ -1,9 +1,11 @@
-import React, {useEffect,useState} from 'react';
+import React, {useEffect,useState,useRef} from 'react';
 import './EvidenceWorkspace.css';
 import {citizenAnswer} from './citizenAnswer.mjs';
 import {versionAuditView} from './versionAuditView.mjs';
 import {citizenActionChecklist} from './citizenActionChecklist.mjs';
 import {confirmableCandidates,hasCompleteCandidates} from './candidateConfirmation.mjs';
+import {assistanceStatus,assistedRecovery,budgetLabel} from './assistStatus.mjs';
+import {browserAssistStorage,readAssistMark,writeAssistMark,clearUnusedMark} from './assistConfirmationState.mjs';
 
 const API_BASE=import.meta.env.VITE_API_BASE_URL||window.location.origin;
 const QUICK=[
@@ -80,9 +82,19 @@ function Result({data,onOpenSource,onSave,onSupplement,onContinue,onEdit,saved})
   <section className="ev-card"><h3>办理前仍需核验</h3><ul className="ev-list">{data.eligibility.required_checks.map(x=><li key={x}>{x}</li>)}</ul><details><summary>证据范围与限制</summary><ul className="ev-list">{data.limitations.map(x=><li key={x}>{x}</li>)}</ul></details><button className="ev-secondary" onClick={()=>downloadEvidence(data.evidence)}>导出本次证据 JSON</button></section></details></div></details>}
  </article>;
 }
+function AssistanceStatus({health,onRefresh}){
+ const status=assistanceStatus(health);
+ return <details className="ev-assist-status" aria-label="在线辅助状态">
+  <summary><span className={'ev-assist-dot '+status.tone} aria-hidden="true"/><span>{status.label}</span><span className="ev-assist-summary-hint">查看说明</span></summary>
+  <div className="ev-assist-status-body"><p>{status.detail}</p>{status.budget!==null&&status.budget!==undefined&&<p>独立预算上限：<strong>{budgetLabel(status.budget)}</strong>（模拟时不产生模型费用）</p>}
+  <p>先获得本地政策答复，再决定是否预览辅助内容。系统不会自动发送；刷新只检查本机，不验证真实模型连接。</p>
+  <details><summary>如何配置线上辅助？</summary><p>仅本机拥有者可以配置独立预算、官方模式和专用凭证，配置后需重启服务。不要在咨询框粘贴密钥或身份信息。本页不读取或保存密钥，不启动付费测试。</p></details>
+  <button type="button" className="ev-secondary" disabled={health?.checking} onClick={onRefresh}>更新本机状态</button></div>
+ </details>;
+}
 export default function EvidenceWorkspace({controller}){
- const {session,store,storageError,health,updateQuestion,setGuideYear,retry,cancelWait,editField,confirmFields,newChat,selectSession,deleteSession,selectEvidence,ask,save,openSource}=controller;
- const [ack,setAck]=useState(''),[manualEdit,setManualEdit]=useState(''),[assist,setAssist]=useState(null),[assistBusy,setAssistBusy]=useState(false);
+ const {session,store,storageError,health,refreshHealth,updateQuestion,setGuideYear,retry,cancelWait,editField,confirmFields,newChat,selectSession,deleteSession,selectEvidence,ask,save,openSource}=controller;
+ const [ack,setAck]=useState(''),[manualEdit,setManualEdit]=useState(''),[assist,setAssist]=useState(null),[assistBusy,setAssistBusy]=useState(false),assistGeneration=useRef(0),assistFlight=useRef(false);
  const question=session.question,busy=!!session.pending,err=session.error||store.storageWarning||storageError,facts={...EMPTY,...session.confirmed_facts};
  const latest=session.messages.at(-1)?.role==='assistant'?session.messages.at(-1):null;
  const pendingInfo=latest?.data.required_facts?.length&&citizenAnswer(latest.data).kind==='missing'&&(!session.evidence||session.evidence.id===latest.id)?latest:null;
@@ -94,11 +106,35 @@ export default function EvidenceWorkspace({controller}){
  const allCandidatesFilled=completeCandidates&&Object.entries(candidates).every(([k,v])=>String(facts[k])===v);
  const displayMessage=session.evidence||(!busy&&!editing?pendingInfo:null),data=displayMessage?.data||null;
  const assistKey=session.id+':'+(displayMessage?.id||'');
- const activeAssist=assist?.key===assistKey?assist:null;
- useEffect(()=>{if(assist?.state==='preview'&&(assist.key!==assistKey||question.trim())){fetch(`${API_BASE}/api/assist/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:assist.ticket})}).catch(()=>{});setAssist(null)}},[assist,assistKey,question]);
- const previewAssist=async()=>{if(!data||assistBusy)return;setAssistBusy(true);try{const response=await fetch(`${API_BASE}/api/assist/preview`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:data.question,mode:data.mode,facts:displayMessage.input.facts})});const result=await response.json();if(!response.ok||!['preview','fallback'].includes(result?.state))throw new Error('invalid_preview');setAssist({key:assistKey,...result});}catch{setAssist({key:assistKey,state:'fallback',code:'service_unavailable'})}finally{setAssistBusy(false)}};
- const cancelAssist=async()=>{const current=activeAssist;setAssist(null);if(current?.ticket)await fetch(`${API_BASE}/api/assist/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:current.ticket})}).catch(()=>{})};
- const confirmAssist=async()=>{if(activeAssist?.state!=='preview'||assistBusy)return;setAssistBusy(true);const current=activeAssist;try{const response=await fetch(`${API_BASE}/api/assist/confirm`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:current.ticket,digest:current.digest})});const result=await response.json();if(!response.ok||!['online_verified','mock_verified','fallback'].includes(result?.state))throw new Error('invalid_confirmation');setAssist({key:assistKey,...result});}catch{setAssist({key:assistKey,state:'fallback',code:'service_unavailable'})}finally{setAssistBusy(false)}};
+ const confirmationMark=readAssistMark(browserAssistStorage(),assistKey);
+ const remembered=displayMessage&&confirmationMark!=='none'?{key:assistKey,state:'fallback',stage:'confirm',code:confirmationMark==='settled'?'client_confirmation_settled':confirmationMark==='unavailable'?'client_confirmation_record_unavailable':'client_confirmation_unknown'}:null;
+ const activeAssist=assist?.key===assistKey?assist:remembered;
+ const availability=assistanceStatus(health);
+ const recovery=activeAssist?.state==='fallback'?assistedRecovery(activeAssist.code,activeAssist.stage):null;
+ useEffect(()=>{assistGeneration.current+=1;return()=>{assistGeneration.current+=1}},[assistKey,question]);
+ const withdrawTicket=async(ticket)=>{if(ticket)await fetch(`${API_BASE}/api/assist/cancel`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket})}).catch(()=>{})};
+ useEffect(()=>{if(assist?.state==='preview'&&(assist.key!==assistKey||question.trim())){withdrawTicket(assist.ticket);setAssist(null)}},[assist,assistKey,question]);
+ const previewAssist=async()=>{
+  if(!data||assistFlight.current||!availability.canPreview||viewingHistory||(activeAssist&&!recovery?.canPreviewAgain))return;
+  assistFlight.current=true;setAssistBusy(true);const generation=assistGeneration.current;
+  try{const response=await fetch(`${API_BASE}/api/assist/preview`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:data.question,mode:data.mode,facts:displayMessage.input.facts})});const result=await response.json();if(!response.ok||!['preview','fallback'].includes(result?.state))throw Error('invalid_preview');
+   if(generation!==assistGeneration.current){if(result.state==='preview')withdrawTicket(result.ticket);return}setAssist({key:assistKey,...result,stage:'preview'});
+  }catch{if(generation===assistGeneration.current)setAssist({key:assistKey,state:'fallback',code:'service_unavailable',stage:'preview'})}finally{assistFlight.current=false;setAssistBusy(false)}
+ };
+ const cancelAssist=async()=>{const current=activeAssist;assistGeneration.current+=1;setAssist(null);await withdrawTicket(current?.ticket)};
+ const confirmAssist=async()=>{
+  if(activeAssist?.state!=='preview'||assistFlight.current||viewingHistory||!availability.canPreview)return;
+  const markerStorage=browserAssistStorage();
+  // Persist only a message-local confirmation marker before any confirmation can be sent.
+  if(readAssistMark(markerStorage,assistKey)!=='none'||!writeAssistMark(markerStorage,assistKey,'pending')){setAssist({key:assistKey,state:'fallback',code:'client_confirmation_record_unavailable',stage:'confirm'});return}
+  assistFlight.current=true;setAssistBusy(true);const current=activeAssist,generation=assistGeneration.current;
+  try{const response=await fetch(`${API_BASE}/api/assist/confirm`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ticket:current.ticket,digest:current.digest})});const result=await response.json();if(!response.ok||!['online_verified','mock_verified','fallback'].includes(result?.state))throw Error('invalid_confirmation');
+   if(result.state==='online_verified'||result.state==='mock_verified')writeAssistMark(markerStorage,assistKey,'settled');
+   else if(result.code==='preview_expired_unused'){if(!clearUnusedMark(markerStorage,assistKey))result.code='client_confirmation_record_unavailable'}
+   else writeAssistMark(markerStorage,assistKey,'blocked');
+   if(generation===assistGeneration.current)setAssist({key:assistKey,...result,stage:'confirm'});
+  }catch{writeAssistMark(markerStorage,assistKey,'blocked');if(generation===assistGeneration.current)setAssist({key:assistKey,state:'fallback',code:'service_unavailable',stage:'confirm'})}finally{assistFlight.current=false;setAssistBusy(false)}
+ };
  const viewingHistory=!!displayMessage&&(displayMessage.id!==latest?.id||!!question.trim());
  const formToken=values=>session.id+':'+(pendingInfo?.id||'edit')+':'+JSON.stringify(values);
  const formKey=formToken(session.confirmed_facts);
@@ -126,10 +162,18 @@ export default function EvidenceWorkspace({controller}){
  {busy&&<div className="ev-wait" role="status"><span>正在接收本轮答复；请勿重复提交。</span><button className="ev-secondary" onClick={cancelWait}>停止等待</button></div>}
  <div className="ev-example-label">常见办理任务 <span>点选填入问题，可修改后再提交</span></div><div className="ev-examples">{QUICK.map(x=><button type="button" key={x.label} disabled={busy} onClick={()=>fillTask(x.q)}>{x.label}</button>)}</div>
  <details className="ev-first-guide" aria-label="首次咨询操作指引"><summary>如何咨询？</summary><ol aria-label="咨询步骤"><li><strong>1 选择年份，提出问题</strong><span>可直接输入问题，年份可选。</span></li><li><strong>2 只补必要信息</strong><span>需要估算时才确认实际购买日期、商品等。</span></li><li><strong>3 查看办理下一步</strong><span>看历史结论、需核实事项和来源。</span></li></ol><p>本轮咨询年份选择在答复完成后清空。若查其他年份，请明确写出；历史规定不证明现在能办理。</p></details>
+ <AssistanceStatus health={health} onRefresh={refreshHealth}/>
  {health?.mode==='online_evaluation'&&<p className="ev-privacy-note">本试验仅对已登记的合成问题使用在线模型；其他问题在本机处理。请勿输入身份证、电话或账户等个人信息。</p>}
  </section>
  {err&&<div role="alert" className="ev-error"><p>{err}</p>{session.retry_request&&!busy&&<div className="ev-recovery"><button className="ev-primary" onClick={retry}>重试本轮咨询</button><button className="ev-secondary" onClick={focusQuestion}>修改问题</button></div>}{session.error&&<p>本轮未收到可核验答复，不使用旧结果判断金额或资格。</p>}</div>}
- <div className="ev-grid"><main>{data?<><section className="ev-card"><h3>{viewingHistory?'已保存的历史答复（不是本轮结果）':'本轮问题'}</h3><p>{displayMessage.input.question}</p></section><Result key={displayMessage.id} data={(activeAssist?.state==='online_verified'||activeAssist?.state==='mock_verified')?{...data,online_guidance:activeAssist}:data} saved={store.plans.some(p=>p.session_id===session.id&&p.evidence?.evidence?.audit_digest===data.evidence?.audit_digest)} onOpenSource={openSource} onSave={()=>save(displayMessage)} onSupplement={activeForm?focusForm:undefined} onContinue={focusQuestion} onEdit={displayMessage.id===latest?.id?()=>{setManualEdit(session.id);setAck('');requestAnimationFrame(focusForm)}:undefined}/>{health?.mode==='online_assisted'&&!viewingHistory&&<section className="ev-card" aria-label="在线辅助咨询"><h3>在线辅助咨询（逐次确认）</h3><p>政策事实、日期、金额和资格仍由上方本机证据决定；模型只建议咨询目标与下一步。</p>{!activeAssist&&<button className="ev-secondary" disabled={assistBusy} onClick={previewAssist}>预览本轮将发送的内容</button>}{activeAssist?.state==='preview'&&<div role="status"><p>发送目的地：{activeAssist.endpoint}；最高预占 {activeAssist.max_reserved_micro_yuan} 微元。独立总预算上限 {activeAssist.budget_limit_micro_yuan} 微元。</p><p>实际待发送政策问题：<strong>{activeAssist.preview_text}</strong></p><p>{activeAssist.note}</p><details><summary>查看完整发送内容</summary><pre>{JSON.stringify(activeAssist.payload_preview,null,2)}</pre></details><button className="ev-primary" disabled={assistBusy} onClick={confirmAssist}>确认发送以上内容</button><button className="ev-secondary" disabled={assistBusy} onClick={cancelAssist}>撤回，不发送</button></div>}{activeAssist?.state==='fallback'&&<p role="status">本轮未发送或未通过核验（{activeAssist.code}）；以上本地政策依据仍可继续使用。</p>}{(activeAssist?.state==='online_verified'||activeAssist?.state==='mock_verified')&&<p role="status">{activeAssist.state==='mock_verified'?'本机合成建议已返回，仅验证流程；':'在线辅助建议已返回；'}不构成现行政策或个人资格确认。</p>}</section>}</>:!activeForm&&<section className="ev-card ev-empty"><h2>办理前先核对三件事</h2><p>商品是否在范围、对应哪一年度、实际购买或申领情况。信息尚不清楚时，可先直接咨询；当前资格不做推断。</p></section>}
+ <div className="ev-grid"><main>{data?<><section className="ev-card"><h3>{viewingHistory?'已保存的历史答复（不是本轮结果）':'本轮问题'}</h3><p>{displayMessage.input.question}</p></section><Result key={displayMessage.id} data={(activeAssist?.state==='online_verified'||activeAssist?.state==='mock_verified')?{...data,online_guidance:activeAssist}:data} saved={store.plans.some(p=>p.session_id===session.id&&p.evidence?.evidence?.audit_digest===data.evidence?.audit_digest)} onOpenSource={openSource} onSave={()=>save(displayMessage)} onSupplement={activeForm?focusForm:undefined} onContinue={focusQuestion} onEdit={displayMessage.id===latest?.id?()=>{setManualEdit(session.id);setAck('');requestAnimationFrame(focusForm)}:undefined}/>{health?.mode==='online_assisted'&&!viewingHistory&&<section className="ev-card ev-assist-card" aria-label="在线辅助咨询"><h3>在线辅助咨询（需确认）</h3><p>政策事实、日期、金额及资格仍由本地证据决定；辅助模型只能选择咨询目标和下一步。</p>
+ <div className={'ev-assist-inline '+availability.tone}><span className={'ev-assist-dot '+availability.tone} aria-hidden="true"/>{availability.label}</div>
+ {(!activeAssist||recovery?.canPreviewAgain)&&availability.canPreview&&<button type="button" className="ev-secondary" disabled={assistBusy} onClick={previewAssist}>{activeAssist?'重新创建本地预览':'预览本轮将发送的内容'}</button>}
+ {!availability.canPreview&&!activeAssist&&<p>{availability.detail}</p>}
+ {activeAssist?.state==='preview'&&<div aria-label="本轮发送预览" className="ev-assist-preview"><h4>确认之前，请核对本轮信息</h4><div className="ev-assist-preview-meta"><div><span>发送目的地</span><strong>{activeAssist.endpoint}</strong></div><div><span>单次最高预占</span><strong>{budgetLabel(activeAssist.max_reserved_micro_yuan)}</strong></div><div><span>独立预算上限</span><strong>{budgetLabel(activeAssist.budget_limit_micro_yuan)}</strong></div></div><p>实际传输的问题词：<strong>{activeAssist.preview_text}</strong></p><p>{activeAssist.note}</p><details><summary>查看完整请求内容</summary><pre>{JSON.stringify(activeAssist.payload_preview,null,2)}</pre></details><div className="ev-assist-buttons"><button type="button" className="ev-primary" disabled={assistBusy||!availability.canPreview} onClick={confirmAssist}>确认发送以上内容</button><button type="button" className="ev-secondary" disabled={assistBusy} onClick={cancelAssist}>撤回，不发送</button></div></div>}
+ {recovery&&<div role="status" className="ev-assist-recovery"><strong>{recovery.title}</strong><p>{recovery.detail}</p></div>}
+ {(activeAssist?.state==='online_verified'||activeAssist?.state==='mock_verified')&&<div role="status" className="ev-assist-recovery ok"><strong>{activeAssist.state==='mock_verified'?'本机合成建议已返回（仅验证流程）':'在线辅助建议已返回'}</strong><p>仅供查询方向参考，不新增政策事实或个人资格确认。</p></div>}
+ </section>}</>:!activeForm&&<section className="ev-card ev-empty"><h2>办理前先核对三件事</h2><p>商品是否在范围、对应哪一年度、实际购买或申领情况。信息尚不清楚时，可先直接咨询；当前资格不做推断。</p></section>}
   {activeForm&&<section className="ev-card" id="purchase-confirmation"><h3>{pendingYear?'请确认实际购买日期':'请确认购买信息'}</h3><p>{pendingYear?'填写真实购买日后会按对应年度重新查询。尚未购买时请直接继续咨询计划购买年份，系统不会推断申请资格。':editing?'修改你已经确认的购买信息，重新估算。':'核对你刚才提到的信息。不需要重复手打；你可以确认使用或修改，未知项暂时留空。'}</p>{completeCandidates&&!pendingYear&&<div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-lg"><p>请核对从你刚才的问题中识别的四项信息：</p><p className="font-semibold !text-slate-800">{candidates.product_category} · {candidates.purchase_date} · {candidates.energy_level} · ¥{Number(candidates.purchase_amount).toLocaleString('zh-CN')}</p><button type="button" className="ev-primary mt-2" disabled={allCandidatesFilled} onClick={acceptAllCandidates}>{allCandidatesFilled?'已填入以上信息':'核对并使用以上信息'}</button></div>}
  <form className="ev-facts" onSubmit={verifyFacts}>{formFields.map(([k,l])=><div key={k}><label htmlFor={'confirm-field-'+k}>{l}</label>{k in candidates?<div className="flex flex-wrap items-center gap-2 mt-1"><span className="text-xs font-normal text-slate-500">你刚才提到：{candidates[k]}{String(facts[k])===candidates[k]?'（已确认使用）':'（尚未确认）'}</span>{String(facts[k])!==candidates[k]&&<button type="button" className="ev-secondary !mt-0" aria-label={`确认使用${l}`} onClick={()=>acceptCandidate(k)}>确认使用</button>}<button type="button" className="ev-secondary !mt-0" aria-label={`修改${l}`} onClick={()=>document.getElementById('confirm-field-'+k)?.focus()}>修改</button></div>:k==='purchase_date'&&<span className="block text-xs font-normal text-slate-500 mt-1">没有可确认的实际购买日期，请填写真实购买日；咨询、开票或预计购买日期不能代替。</span>}{k==='energy_level'?<select id={'confirm-field-'+k} aria-label="能效等级" value={facts[k]} onChange={e=>editField(k,e.target.value)}><option value="">请选择</option>{['1级能效','2级能效','1级水效','无能效'].map(x=><option key={x}>{x}</option>)}</select>:<input id={'confirm-field-'+k} aria-label={l} type={k==='purchase_date'?'date':k==='purchase_amount'?'number':'text'} min={k==='purchase_amount'?'0.01':undefined} step={k==='purchase_amount'?'0.01':undefined} value={facts[k]} onChange={e=>editField(k,e.target.value)} placeholder={k==='product_category'?'例如：电冰箱':undefined}/>}</div>)}
   <label className="flex items-start gap-2"><input aria-label="我确认填写的是实际购买信息" type="checkbox" checked={ack===formKey} onChange={e=>setAck(e.target.checked?formKey:'')} style={{width:'auto',marginTop:3}}/><span>我确认填写的是实际购买信息，未知项可以留空。</span></label><button type="submit" className="ev-primary" disabled={ack!==formKey||(pendingYear?!facts.purchase_date:!Object.values(facts).some(x=>String(x).trim()))}>{pendingYear?'按购买日期继续查询':editing?'按修改后的信息重新估算':'提交已确认的信息'}</button></form></section>}</main>

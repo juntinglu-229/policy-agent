@@ -40,6 +40,33 @@ def enabled():
             and (transport == "mock" or transport == "official" and os.environ.get("POLICY_ASSISTED_REAL_ENABLED") == "1"))
 
 
+def local_status():
+    """Describe local configuration and existing reservation state, never provider connectivity.
+
+    This read-only endpoint does not access either key, create a ledger or contact a model.
+    An explicit official configuration is not a verified provider connection.
+    """
+    transport=os.environ.get("POLICY_ASSISTED_TRANSPORT", "off")
+    status={"state":"disabled", "transport":"none", "external_connection_verified":False,
+            "confirmation_required":True, "budget_limit_micro_yuan":0, "ledger_state":"not_applicable"}
+    if os.environ.get("POLICY_ASSISTED_ENABLED") != "1": return status
+    if not enabled(): return {**status,"state":"invalid_config"}
+    budget=_budget()
+    status.update(state="mock_ready" if transport=="mock" else "official_configured_unverified",
+                  transport=transport,budget_limit_micro_yuan=budget,ledger_state="available")
+    if not LEDGER.exists(): return status
+    try:
+        db=sqlite3.connect(LEDGER.resolve().as_uri()+"?mode=ro",uri=True,timeout=1)
+        try:
+            if db.execute("SELECT 1 FROM stop LIMIT 1").fetchone():status["ledger_state"]="stopped"
+            elif db.execute("SELECT 1 FROM attempts WHERE state='reserved' LIMIT 1").fetchone():status["ledger_state"]="pending_settlement"
+            else:
+                count,reserved=db.execute("SELECT COUNT(*),COALESCE(SUM(reserve),0) FROM attempts").fetchone()
+                if count>=MAX_ATTEMPTS or reserved+RESERVE_MICROYUAN>budget:status["ledger_state"]="budget"
+        finally:db.close()
+    except (sqlite3.Error,OSError,ValueError):status["ledger_state"]="ledger_unavailable"
+    return status
+
 def _safe_question(question):
     if len(question) > 180 or _privacy.search(question) or re.search(r"[A-Za-z0-9_.+-]{12,}", question):
         return None
@@ -137,8 +164,12 @@ def _mock(payload, result):
 def confirm(ticket, digest, *, transport=None):
     with _lock:
         item = _previews.pop(ticket, None)
-    if not item or item["digest"] != digest or time.monotonic() - item["created"] > TTL_SECONDS:
-        return {"state": "fallback", "code": "preview_expired"}
+        if not item or item["digest"] != digest:
+            # Missing may mean already consumed or a restart; never promise safe retry.
+            return {"state": "fallback", "code": "preview_expired"}
+        if time.monotonic() - item["created"] > TTL_SECONDS:
+            # This matching, unconsumed ticket was held until this locked check.
+            return {"state": "fallback", "code": "preview_expired_unused"}
     if not enabled():
         return {"state": "fallback", "code": "not_configured"}
     try:
