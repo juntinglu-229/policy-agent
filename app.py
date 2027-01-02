@@ -20,12 +20,12 @@ from datetime import datetime, timedelta
 import hashlib
 
 AGENT_MODE = os.getenv("POLICY_AGENT_MODE", "agent").lower()
-if AGENT_MODE not in {"agent", "evidence"}:
-    raise RuntimeError("POLICY_AGENT_MODE 只支持 agent 或 evidence")
+if AGENT_MODE not in {"agent", "evidence", "online_evaluation", "online_assisted"}:
+    raise RuntimeError("POLICY_AGENT_MODE 只支持 agent、evidence、online_evaluation 或 online_assisted")
 
 def agent_unavailable_detail():
     return ("当前为本机离线证据模式；通用 Agent 和模型未启用。历史政策请使用 /api/answer。"
-            if AGENT_MODE == "evidence" else "智能体未初始化")
+            if AGENT_MODE in ("evidence","online_evaluation","online_assisted") else "智能体未初始化")
 
 # 创建FastAPI应用
 app = FastAPI(
@@ -156,7 +156,7 @@ async def check_rate_limit(request: Request):
 async def startup_event():
     """启动时初始化智能体"""
     global agent
-    if AGENT_MODE == "evidence":
+    if AGENT_MODE in ("evidence","online_evaluation","online_assisted"):
         print("本机离线证据模式：跳过 Agent、BGE 和 FAISS 初始化。")
         return
     from agent import PolicyAgent
@@ -240,8 +240,8 @@ async def health_check():
             kb_ready = False
 
     return {
-        "status": "healthy" if agent is not None or AGENT_MODE == "evidence" else "initializing",
-        "mode": "offline_evidence" if AGENT_MODE == "evidence" else "agent",
+        "status": "healthy" if agent is not None or AGENT_MODE in ("evidence","online_evaluation","online_assisted") else "initializing",
+        "mode": AGENT_MODE if AGENT_MODE in ("online_evaluation","online_assisted") else "offline_evidence" if AGENT_MODE == "evidence" else "agent",
         "agent_ready": agent is not None,
         "kb_ready": kb_ready,
         "kb_doc_count": kb_doc_count,
@@ -294,11 +294,43 @@ async def policy_evidence_query(request: EvidenceRequest):
 
 from product_answer_api import ProductAnswerRequest, ProductAnswerResponse, build_product_answer
 
+class AssistedTicket(BaseModel):
+    ticket: str = Field(min_length=32, max_length=32)
+
+class AssistedConfirmation(AssistedTicket):
+    digest: str = Field(min_length=64, max_length=64)
+
+@api_router.post("/assist/preview")
+async def assisted_preview(request: ProductAnswerRequest):
+    if AGENT_MODE != "online_assisted":
+        raise HTTPException(status_code=503, detail="在线辅助未启用；本地政策咨询仍可用。")
+    from policy_online_assisted import preview
+    local = await asyncio.to_thread(build_product_answer, request)
+    return await asyncio.to_thread(preview, request, local)
+
+@api_router.post("/assist/confirm")
+async def assisted_confirm(request: AssistedConfirmation):
+    if AGENT_MODE != "online_assisted":
+        raise HTTPException(status_code=503, detail="在线辅助未启用；本地政策咨询仍可用。")
+    from policy_online_assisted import confirm
+    return await asyncio.to_thread(confirm, request.ticket, request.digest)
+
+@api_router.post("/assist/cancel")
+async def assisted_cancel(request: AssistedTicket):
+    from policy_online_assisted import cancel
+    await asyncio.to_thread(cancel, request.ticket)
+    return {"state": "cancelled"}
+
 @api_router.post("/answer", response_model=ProductAnswerResponse)
 async def product_answer_query(request: ProductAnswerRequest):
     if not request.question.strip():
         raise HTTPException(status_code=400,detail="请输入政策问题")
-    return await asyncio.to_thread(build_product_answer,request)
+    result=await asyncio.to_thread(build_product_answer,request)
+    if AGENT_MODE=="online_evaluation":
+        from policy_online_guidance import guide
+        try:result["online_guidance"]=await asyncio.to_thread(guide,request,result)
+        except Exception:result["online_guidance"]={"state":"fallback","code":"service_unavailable"}
+    return result
 
 
 class EvidenceReplayRequest(BaseModel):

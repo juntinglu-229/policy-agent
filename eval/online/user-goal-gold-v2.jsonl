@@ -1,0 +1,18 @@
+{"case_id": "D1-01", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit range categories", "source_original": "Y02", "user_goal": "scope"}
+{"case_id": "D1-02", "guarded_facts_gold_unchanged": true, "label_rationale": "personal amount requested; invoice date not purchase", "source_original": "Y05", "user_goal": "amount_estimate"}
+{"case_id": "D1-03", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit pause timing", "source_original": "B05", "user_goal": "timing"}
+{"case_id": "D1-04", "guarded_facts_gold_unchanged": true, "label_rationale": "whether qualifies at 6000, not amount requested; execution remains documents", "source_original": "Y11", "user_goal": "eligibility"}
+{"case_id": "D1-05", "guarded_facts_gold_unchanged": true, "label_rationale": "national support category range", "source_original": "B11", "user_goal": "scope"}
+{"case_id": "D1-06", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit local new purchase amount, current unknown", "source_original": "B10", "user_goal": "amount_estimate"}
+{"case_id": "D2-01", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit re-estimate, pre-pause synthetic", "source_original": "B01", "user_goal": "amount_estimate"}
+{"case_id": "D2-02", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit re-estimate, suspended date must refuse amount", "source_original": "B02", "user_goal": "amount_estimate"}
+{"case_id": "D2-03", "guarded_facts_gold_unchanged": true, "label_rationale": "old-order installation cutoff/fulfillment", "source_original": "Y09", "user_goal": "timing"}
+{"case_id": "D2-04", "guarded_facts_gold_unchanged": true, "label_rationale": "claim process", "source_original": "Y06", "user_goal": "procedure"}
+{"case_id": "D2-05", "guarded_facts_gold_unchanged": true, "label_rationale": "invoice requirements", "source_original": "Y23", "user_goal": "materials"}
+{"case_id": "D2-06", "guarded_facts_gold_unchanged": true, "label_rationale": "change across two annual category scopes", "source_original": "Y13", "user_goal": "comparison"}
+{"case_id": "D3-01", "guarded_facts_gold_unchanged": true, "label_rationale": "general how to handle refrigerator subsidy; year unspecified", "source_original": "Y01", "user_goal": "procedure"}
+{"case_id": "D3-02", "guarded_facts_gold_unchanged": true, "label_rationale": "generic historical subsidy standard, not personal estimate", "source_original": "Y03", "user_goal": "amount_rule"}
+{"case_id": "D3-03", "guarded_facts_gold_unchanged": true, "label_rationale": "annual application process differences", "source_original": "Y14", "user_goal": "comparison"}
+{"case_id": "D3-04", "guarded_facts_gold_unchanged": true, "label_rationale": "compare amounts across years, no merged calculation", "source_original": "Y17", "user_goal": "comparison"}
+{"case_id": "D3-05", "guarded_facts_gold_unchanged": true, "label_rationale": "explicit unknown-year product scope", "source_original": "Y21", "user_goal": "scope"}
+{"case_id": "D3-06", "guarded_facts_gold_unchanged": true, "label_rationale": "voucher deadline", "source_original": "Y08", "user_goal": "timing"}

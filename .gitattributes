@@ -1,2 +1,5 @@
 rules/subsidy_rules.json -text whitespace=cr-at-eol
 rules/policy_web_2026.json -text whitespace=cr-at-eol
+rules/policy_boundary_supplement.json -text whitespace=cr-at-eol
+eval/online/three-day-gold.jsonl -text whitespace=cr-at-eol
+eval/online/user-goal-gold-v2.jsonl -text whitespace=cr-at-eol

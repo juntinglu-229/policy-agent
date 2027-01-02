@@ -37,7 +37,7 @@ def setup(page):
  page.on('request',lambda r:calls.append(r.post_data_json) if r.url==BASE+'/api/answer' and r.method=='POST' else None)
 def enter(p):
  p.goto(BASE+'/',wait_until='networkidle')
- p.get_by_role('button',name='进入系统',exact=True).click()
+ if p.get_by_role('button',name='进入系统',exact=True).is_visible():p.get_by_role('button',name='进入系统',exact=True).click()
  p.get_by_role('heading',name='你想办理什么？').wait_for()
 def new(p):p.get_by_role('button',name='＋ 新建咨询').click()
 def select(p,year):p.get_by_label('咨询政策年份').select_option(year)
@@ -122,6 +122,7 @@ try:
   browser=pw.chromium.launch(headless=True,executable_path=EDGE)
   p=browser.new_page(viewport={'width':1440,'height':900});setup(p);enter(p)
   guide=p.get_by_label('首次咨询操作指引');assert guide.is_visible()
+  if guide.evaluate('(e)=>e.tagName==="DETAILS"&&!e.open'):guide.locator('summary').click()
   assert '只补必要信息' in guide.inner_text() and '查看办理下一步' in guide.inner_text()
   p.get_by_label('咨询政策年份').focus();p.get_by_label('咨询政策年份').press('Home');p.get_by_label('咨询政策年份').press('ArrowDown');assert p.get_by_label('咨询政策年份').input_value()=='2025'
   shot(p,'01-first-guide.png');mark('first guide, native year selector keyboard and historical limits')

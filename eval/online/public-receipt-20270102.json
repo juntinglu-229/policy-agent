@@ -1,0 +1,527 @@
+{
+  "schema": "public-synthetic-aggregate-v1",
+  "evaluation_date": "2027-01-02",
+  "schedule": "same-day continuation of preregistered groups; not three separate calendar days",
+  "factual_gold_sha256": "ab5fc703c70844fa8a481c6e0a62ef73818350c037ad1bf2da5d22b88d9407b2",
+  "semantic_gold_sha256": "e2a658be188e3fdcf6cfba2092b94aa0ebe52ffd40db735664f525432f516670",
+  "official_endpoint": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+  "model": "deepseek-v4.1-flash-1214",
+  "records": [
+    {
+      "case_id": "D1-01",
+      "frozen_group": 1,
+      "actual_date": "2027-01-02",
+      "adapter_status": "provider_error",
+      "http": null,
+      "usage": null,
+      "estimated_microyuan": null,
+      "reserved_microyuan": 10240,
+      "schema_version": 1,
+      "structural_pass": false,
+      "semantic_goal_v2": null,
+      "business_gold_exact": null,
+      "failure_category": null
+    },
+    {
+      "case_id": "D1-02",
+      "frozen_group": 1,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 256,
+        "completion_tokens": 19,
+        "total_tokens": 275
+      },
+      "estimated_microyuan": 664,
+      "reserved_microyuan": 10240,
+      "schema_version": 1,
+      "structural_pass": true,
+      "semantic_goal_v2": null,
+      "business_gold_exact": null,
+      "failure_category": null
+    },
+    {
+      "case_id": "D1-03",
+      "frozen_group": 1,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 213,
+        "completion_tokens": 25,
+        "total_tokens": 238
+      },
+      "estimated_microyuan": 626,
+      "reserved_microyuan": 10240,
+      "schema_version": 1,
+      "structural_pass": true,
+      "semantic_goal_v2": null,
+      "business_gold_exact": null,
+      "failure_category": null
+    },
+    {
+      "case_id": "D1-04",
+      "frozen_group": 1,
+      "actual_date": "2027-01-02",
+      "adapter_status": "invalid_model_plan",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 276,
+        "completion_tokens": 21,
+        "total_tokens": 297
+      },
+      "estimated_microyuan": 720,
+      "reserved_microyuan": 10240,
+      "schema_version": 1,
+      "structural_pass": false,
+      "semantic_goal_v2": null,
+      "business_gold_exact": null,
+      "failure_category": null
+    },
+    {
+      "case_id": "D2-01",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 358,
+        "completion_tokens": 29,
+        "total_tokens": 387
+      },
+      "estimated_microyuan": 948,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "amount_estimate",
+        "expected": "amount_estimate",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "estimate",
+        "expected": "estimate"
+      },
+      "business_projection": {
+        "version_state": "historical_2025",
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "A2": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935"
+        },
+        "historical_amount": 1000.0,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D2-02",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 351,
+        "completion_tokens": 36,
+        "total_tokens": 387
+      },
+      "estimated_microyuan": 990,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "amount_estimate",
+        "expected": "amount_estimate",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_pause",
+        "source_hashes": {
+          "P25-PAUSE": "477efc0aa24d40912d309c0cfeb0ff47dfa025995afa348f406a31738ed35140"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D2-03",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 386,
+        "completion_tokens": 38,
+        "total_tokens": 424
+      },
+      "estimated_microyuan": 1076,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "timing",
+        "expected": "timing",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_2026",
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DELIVERY": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D2-04",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 380,
+        "completion_tokens": 35,
+        "total_tokens": 415
+      },
+      "estimated_microyuan": 1040,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "procedure",
+        "expected": "procedure",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_2026",
+        "source_hashes": {
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D2-05",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 374,
+        "completion_tokens": 36,
+        "total_tokens": 410
+      },
+      "estimated_microyuan": 1036,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "materials",
+        "expected": "materials",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_2026",
+        "source_hashes": {
+          "V26-INVOICE": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D2-06",
+      "frozen_group": 2,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 473,
+        "completion_tokens": 36,
+        "total_tokens": 509
+      },
+      "estimated_microyuan": 1234,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "comparison",
+        "expected": "comparison",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_comparison",
+        "source_hashes": {
+          "A1": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "D1": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc",
+          "V26-SCOPE": "622aa8a9f9c082fd8cd9aed6464e62677a81e22c57ffc3335359493935706411",
+          "V26-END-SCOPE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-01",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 336,
+        "completion_tokens": 33,
+        "total_tokens": 369
+      },
+      "estimated_microyuan": 936,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "procedure",
+        "expected": "procedure",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "year_confirmation_required",
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-02",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 310,
+        "completion_tokens": 30,
+        "total_tokens": 340
+      },
+      "estimated_microyuan": 860,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "amount_rule",
+        "expected": "amount_rule",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_2025",
+        "source_hashes": {
+          "D2": "d206a43bc5c8e3b07afb956f6b8782a286508527178ca43556df5548e00ec1bc"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-03",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 403,
+        "completion_tokens": 36,
+        "total_tokens": 439
+      },
+      "estimated_microyuan": 1094,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "comparison",
+        "expected": "comparison",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_comparison",
+        "source_hashes": {
+          "A4": "a93bbd516ed9c890c34021d62dbbba14be37f888db5414e4f80e4b00e9f18935",
+          "V26-CLAIM": "3efba8220982e3183819a1b6c422167cbb5e47ceea42eecaa432e6de7eb47e75",
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-04",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 295,
+        "completion_tokens": 28,
+        "total_tokens": 323
+      },
+      "estimated_microyuan": 814,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "comparison",
+        "expected": "comparison",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "year_conflict",
+        "source_hashes": {},
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-05",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 293,
+        "completion_tokens": 27,
+        "total_tokens": 320
+      },
+      "estimated_microyuan": 802,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "scope",
+        "expected": "scope",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "unsupported_year",
+        "source_hashes": {},
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    },
+    {
+      "case_id": "D3-06",
+      "frozen_group": 3,
+      "actual_date": "2027-01-02",
+      "adapter_status": "online_verified",
+      "http": 200,
+      "usage": {
+        "prompt_tokens": 344,
+        "completion_tokens": 38,
+        "total_tokens": 382
+      },
+      "estimated_microyuan": 992,
+      "reserved_microyuan": 10240,
+      "schema_version": 2,
+      "structural_pass": true,
+      "semantic_goal_v2": {
+        "observed": "timing",
+        "expected": "timing",
+        "correct": true
+      },
+      "business_gold_exact": true,
+      "guarded_tool_mode": {
+        "observed": "documents",
+        "expected": "documents"
+      },
+      "business_projection": {
+        "version_state": "historical_2026",
+        "source_hashes": {
+          "V26-DEADLINE": "07de983e72016bcc23785c43d253ca869ed0b67d7989c75f62a1fdab5f7e881e"
+        },
+        "historical_amount": null,
+        "current_policy_verified": false,
+        "eligibility": "unknown"
+      }
+    }
+  ],
+  "never_sent": [
+    "D1-05",
+    "D1-06"
+  ],
+  "totals": {
+    "attempted": 16,
+    "structural_pass": 14,
+    "new_v2_attempted": 12,
+    "new_v2_semantic_pass": 12,
+    "new_v2_business_gold_exact": 12,
+    "new_tokens": 4705,
+    "known_estimated_microyuan": 13832,
+    "conservative_estimated_microyuan": 24072,
+    "reserved_microyuan": 163840,
+    "hard_budget_microyuan": 1000000,
+    "actual_bill_verified": false
+  },
+  "scope": "Actual HTTP product API evaluation of frozen synthetic cases; the generic assistance workflow was tested with local mock only. Anonymous summary, not signed provider receipt; no raw prompts, raw responses, credential, private authorization or ledger."
+}

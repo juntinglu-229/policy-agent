@@ -43,6 +43,7 @@ class ProductAnswerResponse(BaseModel):
     next_step: str
     evidence: dict
     selection: dict
+    online_guidance: dict | None=None
 
 
 def _intent(question, mode, facts, classified):
